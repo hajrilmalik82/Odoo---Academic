@@ -336,3 +336,20 @@ class TestPortalRoutes(CampusHttpCommon):
         add_loc = add_resp.headers.get('Location', '')
         self.assertNotIn('error=', add_loc)
         self.assertIn('alert-danger', self._get(add_loc).text)
+
+    def test_freshman_sees_24_max_credits_and_inactive_krs_error_wording(self):
+        self.assertEqual(self.student.graded_credits, 0)
+        self.sign_in_as_student()
+        detail_html = self._get('/my/krs/%s' % self.krs.id).text
+        self.assertIn('/ 24 max', detail_html)
+        token = self._csrf_token(detail_html)
+
+        self.student.student_status = 'leave'
+        resp = self.url_open(
+            '/my/krs/%s/submit' % self.krs.id,
+            data={'csrf_token': token},
+            allow_redirects=False,
+        )
+        self.assertIn(resp.status_code, (302, 303))
+        err_html = self._get(resp.headers.get('Location', '')).text
+        self.assertIn('Only active students can modify a KRS.', err_html)

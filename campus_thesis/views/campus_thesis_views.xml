@@ -161,20 +161,20 @@
                                     </header>
                                     <group>
                                         <group>
-                                            <field name="stage"/>
-                                            <field name="date"/>
-                                            <field name="milestone"/>
-                                            <field name="progress_percent"/>
+                                            <field name="stage" readonly="id"/>
+                                            <field name="date" readonly="id"/>
+                                            <field name="milestone" readonly="id"/>
+                                            <field name="progress_percent" readonly="id"/>
                                         </group>
                                         <group>
                                             <field name="attachment_filename" invisible="1"/>
-                                            <field name="attachment" filename="attachment_filename"/>
+                                            <field name="attachment" filename="attachment_filename" readonly="id"/>
                                             <field name="reviewed_by_id"/>
                                             <field name="reviewed_date"/>
                                         </group>
                                     </group>
                                     <group>
-                                        <field name="description"/>
+                                        <field name="description" readonly="id"/>
                                         <field name="supervisor_note"/>
                                     </group>
                                 </form>

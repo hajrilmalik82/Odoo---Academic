@@ -162,6 +162,26 @@ class TestPublicAdmissionApi(CampusHttpCommon):
                 resp = self._submit(**overrides)
                 self.assertEqual(resp.status_code, 400)
 
+    def test_cors_allowlist_and_strict_json_content_type_enforced(self):
+        self.env['ir.config_parameter'].sudo().set_param(
+            'campus_pmb.cors_origin', 'https://pmb.kampus.ac.id',
+        )
+        opt_resp = self.url_open(
+            '/api/admission/options',
+            headers={'Origin': 'https://pmb.kampus.ac.id'},
+        )
+        self.assertEqual(
+            opt_resp.headers.get('Access-Control-Allow-Origin'),
+            'https://pmb.kampus.ac.id',
+        )
+
+        form_resp = self.url_open(
+            '/api/admission/submit',
+            data={'fullName': 'Form Post', 'email': 'zz.form@contoh.test', 'studyProgramId': str(self.program.id)},
+        )
+        self.assertEqual(form_resp.status_code, 400)
+        self.assertFalse(self._admission('zz.form@contoh.test'))
+
 
 @tagged('post_install', '-at_install')
 class TestPmbMenu(CampusHttpCommon):

@@ -1,6 +1,10 @@
+import zlib
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import SQL
+
+_SCHEDULE_SLOT_LOCK_NS = 0x43534348  # 'CSCH' advisory lock namespace
 
 
 class AcademicClassSchedule(models.Model):
@@ -15,7 +19,7 @@ class AcademicClassSchedule(models.Model):
     # display_name itself is computed below.
     _rec_names_search = ['class_code', 'class_id.name', 'room_id.name']
 
-    class_id = fields.Many2one('academic.class', string='Class', required=True, ondelete='cascade', index=True)
+    class_id = fields.Many2one('academic.class', string='Class', required=True, ondelete='restrict', index=True)
     class_program_id = fields.Many2one('academic.program', related='class_id.subject_id.program_id')
     class_faculty_id = fields.Many2one('academic.faculty', related='class_id.subject_id.faculty_id')
     class_code = fields.Char(string='Class Code (A/B/C)', required=True, default="A")
@@ -241,6 +245,18 @@ class AcademicClassSchedule(models.Model):
         if not relevant:
             return
         years = relevant.class_id.academic_year_id
+        # Serialize concurrent schedule edits on the same (year, day, room/lecturer)
+        # so REPEATABLE READ transactions cannot double-book an identical slot.
+        lock_keys = set()
+        for rec in relevant:
+            yid = rec.class_id.academic_year_id.id
+            if rec.room_id:
+                lock_keys.add(zlib.crc32(f"{yid}:{rec.day_of_week}:r:{rec.room_id.id}".encode()) & 0x7FFFFFFF)
+            if rec.lecturer_id:
+                lock_keys.add(zlib.crc32(f"{yid}:{rec.day_of_week}:l:{rec.lecturer_id.id}".encode()) & 0x7FFFFFFF)
+        for key in sorted(lock_keys):
+            self.env.cr.execute(SQL("SELECT pg_advisory_xact_lock(%s, %s)", _SCHEDULE_SLOT_LOCK_NS, key))
+        self.flush_recordset()
         candidates = self.sudo().search([
             ('day_of_week', 'in', list(set(relevant.mapped('day_of_week')))),
             ('class_id.academic_year_id', 'in', years.ids),
@@ -271,3 +287,35 @@ class AcademicClassSchedule(models.Model):
                         'other_class': other.class_id.display_name,
                         'other_schedule': other.display_name,
                     })
+
+        # Also protect already-enrolled students: moving an existing schedule's
+        # day/time must not create a timetable clash on any submitted/approved/locked KRS.
+        saved_relevant = relevant.filtered(lambda rec: isinstance(rec.id, int))
+        if saved_relevant:
+            enrolled_lines = self.env['academic.krs.line'].sudo().search([
+                ('schedule_id', 'in', saved_relevant.ids),
+                ('state', 'in', self._ENROLLED_KRS_STATES),
+            ])
+            if enrolled_lines:
+                sibling_lines = self.env['academic.krs.line'].sudo().search([
+                    ('krs_id', 'in', enrolled_lines.krs_id.ids),
+                    ('schedule_id', '!=', False),
+                ])
+                lines_by_krs = {}
+                for line in sibling_lines:
+                    lines_by_krs.setdefault(line.krs_id.id, []).append(line)
+                for line in enrolled_lines:
+                    sched = line.schedule_id
+                    for other_line in lines_by_krs.get(line.krs_id.id, ()):
+                        if other_line.id == line.id or other_line.schedule_id == sched:
+                            continue
+                        if sched._overlaps_with(other_line.schedule_id):
+                            raise ValidationError(_(
+                                "Cannot move schedule %(schedule)s: enrolled student %(student)s "
+                                "already has %(other)s at an overlapping time on KRS %(krs)s."
+                            ) % {
+                                'schedule': sched.display_name,
+                                'student': line.student_id.display_name,
+                                'other': other_line.schedule_id.display_name,
+                                'krs': line.krs_id.name,
+                            })

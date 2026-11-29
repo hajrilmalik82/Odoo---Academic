@@ -48,6 +48,11 @@ class KrsGeneratorWizard(models.TransientModel):
             raise ValidationError(_("The selected course package has no subjects."))
         if not self.student_ids:
             raise ValidationError(_("Please select at least one student."))
+        non_students = self.student_ids.filtered(lambda student: not student.is_student)
+        if non_students:
+            raise ValidationError(_(
+                "Only contacts marked as Student can receive a KRS package (invalid: %s)."
+            ) % ', '.join(non_students.mapped('display_name')))
         inactive = self.student_ids.filtered(lambda student: student.student_status != 'active')
         if inactive:
             raise ValidationError(_(

@@ -13,6 +13,7 @@
                     <button name="action_accept" string="Accept" type="object" class="btn-success" invisible="state != 'document_review'"/>
                     <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="state in ('registered', 'rejected')"/>
                     <button name="action_register" type="object" string="Register Student" class="oe_highlight" invisible="state != 'accepted'"/>
+                    <button name="action_send_portal_invite" type="object" string="Send Portal Invite" class="btn-secondary" invisible="state != 'registered' or not user_id"/>
                     <!-- Not clickable on purpose: clicking the statusbar writes `state`
                          directly and bypasses every action_* method. Jumping to
                          'registered' this way would never run _create_account(), leaving
@@ -156,7 +157,7 @@
         <field name="code">
 eligible = records.filtered(lambda r: r.state == 'draft')
 if not eligible:
-    raise UserError("No Draft admissions selected.")
+    raise UserError(env._("No Draft admissions selected."))
 eligible.action_submit()
         </field>
     </record>
@@ -171,7 +172,7 @@ eligible.action_submit()
         <field name="code">
 eligible = records.filtered(lambda r: r.state == 'submitted')
 if not eligible:
-    raise UserError("No Submitted admissions selected.")
+    raise UserError(env._("No Submitted admissions selected."))
 eligible.action_start_document_review()
         </field>
     </record>
@@ -186,7 +187,7 @@ eligible.action_start_document_review()
         <field name="code">
 eligible = records.filtered(lambda r: r.state == 'document_review')
 if not eligible:
-    raise UserError("No Document Review admissions selected.")
+    raise UserError(env._("No Document Review admissions selected."))
 eligible.action_accept()
         </field>
     </record>
@@ -201,7 +202,7 @@ eligible.action_accept()
         <field name="code">
 eligible = records.filtered(lambda r: r.state in ('draft', 'submitted', 'document_review', 'accepted'))
 if not eligible:
-    raise UserError("No rejectable admissions selected.")
+    raise UserError(env._("No rejectable admissions selected."))
 eligible.action_reject()
         </field>
     </record>
@@ -216,7 +217,7 @@ eligible.action_reject()
         <field name="code">
 eligible = records.filtered(lambda r: r.state == 'accepted')
 if not eligible:
-    raise UserError("No Accepted admissions selected.")
+    raise UserError(env._("No Accepted admissions selected."))
 eligible.action_register()
         </field>
     </record>

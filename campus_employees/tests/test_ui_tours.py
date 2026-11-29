@@ -75,6 +75,3 @@ class TestCampusEmployeesUiTours(CampusHttpCommon):
             'campus_employees_kanban_ui_tour',
             login=self.hr_admin_user.login,
         )
-
-    def test_05_public_homepage_employees_tab_ui_tour(self):
-        self.start_tour('/', 'campus_employees_homepage_tab_ui_tour')

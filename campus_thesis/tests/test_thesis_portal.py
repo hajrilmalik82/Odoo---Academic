@@ -191,11 +191,6 @@ class TestThesisPortal(ThesisFixtureMixin, CampusHttpCommon):
         pdf_resp = self.url_open('/my/thesis/%s/report' % thesis.id)
         self.assertNotIn('application/pdf', pdf_resp.headers.get('Content-Type', ''))
 
-    def test_website_homepage_renders_thesis_docs_tab(self):
-        resp = self.url_open('/')
-        self.assertEqual(resp.status_code, 200)
-        self.assertIn('Campus Thesis', resp.text)
-
     def test_portal_upload_validation_reupload_resets_received_and_cancelled_reset_blocked(self):
         self._record_metopen_grade(self.student, score=88.0)
         self._enroll_thesis_krs(self.student, approve=True)

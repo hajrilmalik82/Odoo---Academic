@@ -1,10 +1,13 @@
 import logging
+import zlib
 from odoo import _, api, fields, models, Command
 from odoo.exceptions import ValidationError
+from odoo.tools import SQL
 from datetime import datetime, time, timedelta
 import pytz
 
 _logger = logging.getLogger(__name__)
+_SESSION_SLOT_LOCK_NS = 0x43534553  # 'CSES' advisory lock namespace
 
 
 class AcademicClass(models.Model):
@@ -150,6 +153,19 @@ class AcademicClass(models.Model):
         self.write({'session_ids': sessions})
         _logger.info("Generated %d sessions for class %s", len(sessions), self.name)
 
+    def copy(self, default=None):
+        raise ValidationError(_(
+            "Academic classes cannot be duplicated directly because each subject can only have one class per academic year."
+        ))
+
+    def unlink(self):
+        # Invoke schedule_ids.unlink() explicitly before SQL cascade would run,
+        # so AcademicClassSchedule.unlink() blocks deletion whenever KRS or KHS
+        # grade lines still reference any schedule of this class.
+        if self.schedule_ids:
+            self.schedule_ids.unlink()
+        return super().unlink()
+
 
 
 class AcademicClassSession(models.Model):
@@ -203,6 +219,18 @@ class AcademicClassSession(models.Model):
         relevant = self.filtered(lambda s: s.start_datetime and s.end_datetime)
         if not relevant:
             return
+        # Serialize concurrent session bookings for the same room or lecturer
+        # under REPEATABLE READ via deterministic sorted advisory locks.
+        lock_keys = sorted({
+            zlib.crc32(f"room:{rid}".encode()) & 0x7FFFFFFF
+            for rid in relevant.room_id.ids
+        } | {
+            zlib.crc32(f"lec:{lid}".encode()) & 0x7FFFFFFF
+            for lid in relevant.lecturer_id.ids
+        })
+        for key in lock_keys:
+            self.env.cr.execute(SQL("SELECT pg_advisory_xact_lock(%s, %s)", _SESSION_SLOT_LOCK_NS, key))
+        self.flush_recordset()
         # One window covering the batch. Narrower than "every session", and it
         # cannot miss a clash: anything overlapping a record in self must start
         # before the latest end and end after the earliest start.

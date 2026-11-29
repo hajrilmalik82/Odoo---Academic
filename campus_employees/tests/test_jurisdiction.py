@@ -586,3 +586,97 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
             ('id', '=', non_academic.id),
         ])
         self.assertFalse(visible)
+
+    def test_combined_faculty_and_program_jurisdiction_preserves_own_partner_and_non_students(self):
+        sibling_program = self.env['academic.program'].create({
+            'name': '%s Prodi Sibling FTI' % TAG,
+            'code': 'ZSB',
+            'faculty_id': self.faculty.id,
+        })
+        sibling_student = self.env['res.partner'].create({
+            'name': '%s Mahasiswa Sibling' % TAG,
+            'is_student': True,
+            'student_status': 'active',
+            'program_id': sibling_program.id,
+        })
+        vendor = self.env['res.partner'].create({'name': '%s PT Mitra' % TAG})
+        self.env['campus.jurisdiction'].sudo().create({
+            'employee_id': self.staff_employee.id,
+            'scope': 'academic',
+            'faculty_ids': [(6, 0, [self.faculty.id])],
+            'program_ids': [(6, 0, [self.program.id])],
+        })
+
+        # Officer can still edit their own res.partner and read non-students
+        self.staff_user.partner_id.with_user(self.staff_user).write({'phone': '0812345000'})
+        visible_partners = self.env['res.partner'].with_user(self.staff_user).search([
+            ('id', 'in', [vendor.id, self.student.id, sibling_student.id]),
+        ])
+        self.assertIn(vendor, visible_partners)
+        self.assertIn(self.student, visible_partners)
+        self.assertNotIn(sibling_student, visible_partners)
+        with self.assertRaises(AccessError):
+            sibling_student.with_user(self.staff_user).write({'phone': '0899999'})
+
+    def test_archived_employee_cannot_leak_jurisdiction_via_active_test_false(self):
+        self.env['campus.jurisdiction'].sudo().create({
+            'employee_id': self.staff_employee.id,
+            'scope': 'academic',
+            'all_faculties': True,
+            'all_programs': True,
+        })
+        krs = self._make_krs(student=self.student)
+        self.assertIn(krs, self.env['academic.krs'].with_user(self.staff_user).search([]))
+
+        # Keep group manually on a second user/scenario while archiving the employee
+        self.staff_employee.active = False
+        self.staff_user.write({'group_ids': [(4, self.staff_group.id)]})
+        leaked = (
+            self.env['academic.krs']
+            .with_user(self.staff_user)
+            .with_context(active_test=False)
+            .search([('id', '=', krs.id)])
+        )
+        self.assertFalse(leaked)
+
+    def test_krs_without_advisor_blocks_staff_approval_and_dual_role_works(self):
+        self.env['campus.jurisdiction'].sudo().create({
+            'employee_id': self.staff_employee.id,
+            'scope': 'academic',
+            'faculty_ids': [(6, 0, [self.faculty.id])],
+            'all_programs': True,
+        })
+        unadvised = self.env['res.partner'].create({
+            'name': '%s Mahasiswa Tanpa PA' % TAG,
+            'is_student': True,
+            'student_status': 'active',
+            'program_id': self.program.id,
+        })
+        krs = self._make_krs(student=unadvised)
+        krs.with_user(self.staff_user).action_submit()
+        with self.assertRaises(AccessError):
+            krs.with_user(self.staff_user).action_approve()
+
+        # Dual-role Lecturer + Academic Staff retains full Staff KRS & Session access
+        self.staff_user.write({'group_ids': [(4, self.lecturer_group.id)]})
+        self.assertIn(krs, self.env['academic.krs'].with_user(self.staff_user).search([('id', '=', krs.id)]))
+        sess = self.env['academic.class.session'].with_user(self.staff_user).create({
+            'class_id': self.schedule.class_id.id,
+            'schedule_id': self.schedule.id,
+            'lecturer_id': self.advisor.id,
+            'room_id': self.room.id,
+            'start_datetime': '2026-10-10 08:00:00',
+            'end_datetime': '2026-10-10 10:00:00',
+        })
+        self.assertTrue(sess.exists())
+
+    def test_colleague_hr_chatter_is_masked_from_non_hr_campus_users(self):
+        self.advisor.message_post(body="CONFIDENTIAL HR DISCIPLINARY NOTE")
+        data = self.advisor.with_user(self.staff_user).read(['message_ids', 'activity_ids'])
+        self.assertEqual(data[0]['message_ids'], [])
+        self.assertEqual(data[0]['activity_ids'], [])
+        direct_msgs = self.env['mail.message'].with_user(self.staff_user).search([
+            ('model', '=', 'hr.employee'),
+            ('res_id', '=', self.advisor.id),
+        ])
+        self.assertFalse(direct_msgs)

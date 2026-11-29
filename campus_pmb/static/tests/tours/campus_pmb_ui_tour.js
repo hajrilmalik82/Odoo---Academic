@@ -59,18 +59,3 @@ registry.category("web_tour.tours").add("campus_pmb_list_or_kanban_to_form_ui_to
         },
     ],
 });
-
-registry.category("web_tour.tours").add("campus_pmb_homepage_tab_ui_tour", {
-    url: "/",
-    steps: () => [
-        {
-            content: "Click PMB portfolio tab on homepage",
-            trigger: "#tab-pmb",
-            run: "click",
-        },
-        {
-            content: "Verify PMB tab pane becomes active",
-            trigger: "#content-pmb.active",
-        },
-    ],
-});

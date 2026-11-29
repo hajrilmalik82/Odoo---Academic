@@ -78,13 +78,14 @@ class HrEmployee(models.Model):
         ('lektor', 'Lektor'),
         ('lektor_kepala', 'Lektor Kepala'),
         ('guru_besar', 'Guru Besar')
-    ], string="Academic Rank")
-    faculty_id = fields.Many2one('academic.faculty', string="Faculty", index=True)
+    ], string="Academic Rank", copy=False)
+    faculty_id = fields.Many2one('academic.faculty', string="Faculty", index=True, copy=False)
     program_id = fields.Many2one(
         'academic.program', 
         string="Program", 
         domain="[('faculty_id', '=', faculty_id)]",
         index=True,
+        copy=False,
     )
 
     # NOTE: the PMB jurisdiction fields (pmb_all_faculties, pmb_faculty_ids,
@@ -317,7 +318,7 @@ class HrEmployee(models.Model):
         # hijacking an academic employee's jurisdiction or lecturer/dean identity
         # by reassigning user_id or toggling active.
         if {'user_id', 'active'}.intersection(vals):
-            if any(emp.academic_role or emp.sudo().jurisdiction_ids for emp in self):
+            if self.filtered('academic_role') or self.sudo().jurisdiction_ids:
                 self._check_may_grant_academic_groups()
 
         to_check = self._filtered_moving(vals)
@@ -328,7 +329,10 @@ class HrEmployee(models.Model):
         sync_needed = {'academic_role', 'user_id', 'active'}.intersection(vals)
         cache_needed = sync_needed or ('company_id' in vals)
         had_role = self.filtered('academic_role') if cache_needed else self.browse()
-        had_jurisdiction = self.filtered(lambda e: e.sudo().jurisdiction_ids) if cache_needed else self.browse()
+        had_jurisdiction = (
+            self.sudo().jurisdiction_ids.mapped('employee_id')
+            if cache_needed else self.browse()
+        )
         previous_users = (had_role | had_jurisdiction).mapped('user_id') if cache_needed else self.env['res.users']
 
         stale = self.browse()
@@ -346,16 +350,28 @@ class HrEmployee(models.Model):
         else:
             res = super().write(vals)
 
-        # If a lecturer's faculty/program was filled in from empty, ensure any
-        # pre-existing schedules or sessions still match the assigned unit.
+        # Remove stale jurisdiction rows when an employee's campus role is cleared
+        # so non-campus employees never retain dormant scopes.
+        if 'academic_role' in vals and not vals['academic_role']:
+            stale_juris = self.sudo().jurisdiction_ids
+            if stale_juris:
+                stale_juris.unlink()
+
+        # If a lecturer's faculty/program was filled in from empty (or moved
+        # after semester end), ensure any active schedules or active/future
+        # sessions still match the assigned unit without blocking on history.
         if 'faculty_id' in vals or 'program_id' in vals:
             assigned_schedules = self.env['academic.class.schedule'].sudo().search([
                 ('lecturer_id', 'in', self.ids),
+                ('class_id.academic_year_id.active', '=', True),
             ])
             if assigned_schedules:
                 assigned_schedules._check_lecturer_eligible()
             assigned_sessions = self.env['academic.class.session'].sudo().search([
                 ('lecturer_id', 'in', self.ids),
+                '|',
+                ('class_id.academic_year_id.active', '=', True),
+                ('end_datetime', '>=', fields.Datetime.now()),
             ])
             if assigned_sessions:
                 assigned_sessions._check_lecturer_eligible()
@@ -368,10 +384,10 @@ class HrEmployee(models.Model):
         return res
 
     def unlink(self):
-        if any(emp.academic_role or emp.sudo().jurisdiction_ids for emp in self):
+        if self.filtered('academic_role') or self.sudo().jurisdiction_ids:
             self._check_may_grant_academic_groups()
         self.with_context(_campus_unlink_check=True)._assert_nothing_still_attached()
-        had_academic_or_juris = bool(self.filtered(lambda e: e.academic_role or e.sudo().jurisdiction_ids))
+        had_academic_or_juris = bool(self.filtered('academic_role') or self.sudo().jurisdiction_ids)
         affected_users = self.filtered('academic_role').mapped('user_id')
         res = super().unlink()
         if affected_users:
@@ -516,16 +532,50 @@ class HrEmployee(models.Model):
                 items="\n".join("  - %s" % item for item in attached),
             ))
 
-    def _jurisdiction(self, scope):
-        """This employee's assignment for one purpose, or an empty recordset."""
-        employees = self.sudo()
-        if not employees:
-            return self.env['campus.jurisdiction']
-        return employees.jurisdiction_ids.filtered(lambda row: row.scope == scope)[:1]
+    _PRIVATE_CHATTER_DEFAULTS = {
+        'message_ids': list,
+        'activity_ids': list,
+        'message_follower_ids': list,
+        'message_partner_ids': list,
+        'message_main_attachment_id': lambda: False,
+        'message_attachment_count': lambda: 0,
+        'message_is_follower': lambda: False,
+        'message_needaction': lambda: False,
+        'message_needaction_counter': lambda: 0,
+        'message_has_error': lambda: False,
+        'message_has_error_counter': lambda: 0,
+        'activity_state': lambda: False,
+        'activity_user_id': lambda: False,
+        'activity_type_id': lambda: False,
+        'activity_type_icon': lambda: False,
+        'activity_date_deadline': lambda: False,
+        'my_activity_date_deadline': lambda: False,
+        'activity_summary': lambda: False,
+        'activity_exception_decoration': lambda: False,
+        'activity_exception_icon': lambda: False,
+    }
+
+    def read(self, fields=None, load='_classic_read'):
+        rows = super().read(fields=fields, load=load)
+        if (
+            rows
+            and not self.env.su
+            and not self.env.user.has_group('hr.group_hr_user')
+            and not self.env.user.has_group('campus_core.group_campus_administrator')
+        ):
+            own_ids = set(self.env.user.employee_ids.sudo().with_context(active_test=False).ids)
+            for row in rows:
+                if row.get('id') not in own_ids:
+                    for key, factory in self._PRIVATE_CHATTER_DEFAULTS.items():
+                        if key in row:
+                            row[key] = factory()
+        return rows
 
     def _jurisdiction_domain(self, scope, program_path):
-        """Record-rule domain across all matching active employee records."""
-        employees = self.sudo()
+        """Record-rule domain across all active campus employee records."""
+        employees = self.sudo().with_context(active_test=True).filtered(
+            lambda emp: emp.active and bool(emp.academic_role)
+        )
         if not employees:
             return [(0, '=', 1)]
         rows = employees.jurisdiction_ids.filtered(lambda row: row.scope == scope)
@@ -539,6 +589,30 @@ class HrEmployee(models.Model):
     def _academic_jurisdiction_domain(self, program_path='program_id'):
         """Domain for an Academic Staff member, called from ir.rule.domain_force."""
         return self._jurisdiction_domain('academic', program_path)
+
+    def _academic_partner_read_domain(self):
+        """Read domain on res.partner: non-students OR in-jurisdiction students."""
+        return list(
+            Domain('is_student', '=', False)
+            | Domain(self._academic_jurisdiction_domain('program_id'))
+        )
+
+    def _academic_partner_write_domain(self):
+        """Write domain on res.partner: own partner OR in-jurisdiction students."""
+        return list(
+            Domain('id', '=', self.env.user.partner_id.id)
+            | (
+                Domain('is_student', '=', True)
+                & Domain(self._academic_jurisdiction_domain('program_id'))
+            )
+        )
+
+    def _academic_partner_create_domain(self):
+        """Create domain on res.partner: in-jurisdiction students only."""
+        return list(
+            Domain('is_student', '=', True)
+            & Domain(self._academic_jurisdiction_domain('program_id'))
+        )
 
     def _check_may_grant_academic_groups(self):
         """Campus group membership stays an administrator's decision.

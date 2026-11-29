@@ -114,6 +114,3 @@ class TestCampusPmbUiTours(CampusHttpCommon):
                 'campus_pmb_list_only_ui_tour',
                 login=self.pmb_user.login,
             )
-
-    def test_04_public_homepage_pmb_tab_ui_tour(self):
-        self.start_tour('/', 'campus_pmb_homepage_tab_ui_tour')

@@ -13,8 +13,8 @@ class ResPartner(models.Model):
         "Student ID (NIM) must be unique!",
     )
 
-    is_student = fields.Boolean(string="Is a Student", default=False, index=True)
-    nim = fields.Char(string="Student ID (NIM)")
+    is_student = fields.Boolean(string="Is a Student", default=False, index=True, copy=False)
+    nim = fields.Char(string="Student ID (NIM)", copy=False)
     
     academic_advisor_id = fields.Many2one(
         'hr.employee',
@@ -38,7 +38,7 @@ class ResPartner(models.Model):
         ('leave', 'On Leave'),
         ('graduated', 'Graduated'),
         ('dropout', 'Drop Out')
-    ], default='active', string="Student Status", index=True)
+    ], default='active', string="Student Status", index=True, tracking=True, copy=False)
     batch_year = fields.Char(string="Batch / Generation")
 
     khs_ids = fields.One2many(
@@ -84,11 +84,11 @@ class ResPartner(models.Model):
             partner.khs_count = khs_counts.get(partner.id, 0)
     cgpa = fields.Float(
         string='CGPA', compute='_compute_cgpa', store=True,
-        digits=(5, 2), readonly=True
+        digits=(5, 2), readonly=True, copy=False,
     )
 
     graded_credits = fields.Integer(
-        string='Total Graded Credits', compute='_compute_cgpa', store=True,
+        string='Total Graded Credits', compute='_compute_cgpa', store=True, copy=False,
         help="Credits counted towards the CGPA: one attempt per subject, the best one.",
     )
     # Deliberately not stored. It depends on the configured passing grade point,
@@ -105,78 +105,105 @@ class ResPartner(models.Model):
     _COMPUTED_ACADEMIC_FIELDS = frozenset(('cgpa', 'graded_credits'))
 
     def write(self, vals):
+        is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not self.env.su and self._COMPUTED_ACADEMIC_FIELDS.intersection(vals):
             raise AccessError(_("Student CGPA and graded credits are computed automatically and cannot be modified directly."))
-        if 'is_student' in vals and not vals['is_student'] and not self.env.su:
-            has_records = self.filtered(
-                lambda p: p.is_student and (
-                    p.nim
-                    or self.env['academic.krs'].sudo().search_count([('student_id', '=', p.id)])
-                    or self.env['academic.khs'].sudo().search_count([('student_id', '=', p.id)])
-                )
-            )
-            if has_records:
-                raise ValidationError(_(
-                    "Cannot remove Student status from contacts that already have a NIM, KRS, or KHS record."
+        if not is_admin and 'student_status' in vals and vals['student_status'] != 'graduated':
+            if self.filtered(lambda p: p.is_student and p.student_status == 'graduated'):
+                raise AccessError(_(
+                    "Only Campus Administrators can reopen or change the status of a graduated student."
                 ))
+        if 'is_student' in vals and not vals['is_student'] and not self.env.su:
+            student_candidates = self.filtered('is_student')
+            if student_candidates:
+                with_krs = {
+                    partner.id
+                    for (partner,) in self.env['academic.krs'].sudo()._read_group(
+                        [('student_id', 'in', student_candidates.ids)], ['student_id'],
+                    )
+                    if partner
+                }
+                with_khs = {
+                    partner.id
+                    for (partner,) in self.env['academic.khs'].sudo()._read_group(
+                        [('student_id', 'in', student_candidates.ids)], ['student_id'],
+                    )
+                    if partner
+                }
+                if student_candidates.filtered(lambda p: p.nim or p.id in with_krs or p.id in with_khs):
+                    raise ValidationError(_(
+                        "Cannot remove Student status from contacts that already have a NIM, KRS, or KHS record."
+                    ))
         return super().write(vals)
 
-    def _recognised_khs_lines(self):
-        """The attempt that counts for each subject: one per subject, the best.
-
-        Uses sudo() when reading the student's grade lines so that stored CGPA,
-        earned_credits, and printed academic transcripts always agree rather
-        than printing a partial list for a teaching lecturer who only holds
-        read access to one subject.
-        """
-        self.ensure_one()
-        best_per_subject = {}
-        khs_records = self.sudo().khs_ids
-        for khs in khs_records:
-            term_rank = 0 if khs.academic_year_id.term_type == 'odd' else 1
-            year_name = khs.academic_year_id.name or ''
-            for line in khs.line_ids:
-                if not line.is_graded or not line.subject_id:
-                    continue
-                kept = best_per_subject.get(line.subject_id.id)
-                line_key = (round(line.grade_points, 2), year_name, term_rank, line.id)
+    def _recognised_khs_lines_by_student(self):
+        """Return {partner_id: [best KHS lines]} for the whole ``self`` batch."""
+        saved = self.filtered(lambda p: isinstance(p.id, int))
+        if not saved:
+            return {}
+        all_lines = self.env['academic.khs.line'].sudo().search([
+            ('khs_id.student_id', 'in', saved.ids),
+            ('is_graded', '=', True),
+            ('subject_id', '!=', False),
+        ])
+        best_by_student = {}
+        for line in all_lines:
+            student_id = line.khs_id.student_id.id
+            per_subject = best_by_student.setdefault(student_id, {})
+            year = line.khs_id.academic_year_id
+            term_rank = 0 if year.term_type == 'odd' else 1
+            year_name = year.name or ''
+            line_key = (round(line.grade_points, 2), year_name, term_rank, line.id)
+            kept = per_subject.get(line.subject_id.id)
+            if kept is not None:
+                kept_year = kept.khs_id.academic_year_id
                 kept_key = (
-                    (
-                        round(kept.grade_points, 2),
-                        kept.khs_id.academic_year_id.name or '',
-                        0 if kept.khs_id.academic_year_id.term_type == 'odd' else 1,
-                        kept.id,
-                    )
-                    if kept else None
+                    round(kept.grade_points, 2),
+                    kept_year.name or '',
+                    0 if kept_year.term_type == 'odd' else 1,
+                    kept.id,
                 )
-                if kept_key is None or line_key > kept_key:
-                    best_per_subject[line.subject_id.id] = line
-        return sorted(
-            best_per_subject.values(),
-            key=lambda line: (
-                line.khs_id.academic_year_id.name or '',
-                0 if line.khs_id.academic_year_id.term_type == 'odd' else 1,
-                line.subject_id.code or '',
-            ),
-        )
+            else:
+                kept_key = None
+            if kept_key is None or line_key > kept_key:
+                per_subject[line.subject_id.id] = line
+
+        result = {}
+        for student_id, per_subject in best_by_student.items():
+            result[student_id] = sorted(
+                per_subject.values(),
+                key=lambda ln: (
+                    ln.khs_id.academic_year_id.name or '',
+                    0 if ln.khs_id.academic_year_id.term_type == 'odd' else 1,
+                    ln.subject_id.code or '',
+                ),
+            )
+        return result
+
+    def _recognised_khs_lines(self):
+        """The attempt that counts for each subject: one per subject, the best."""
+        self.ensure_one()
+        return self._recognised_khs_lines_by_student().get(self.id, [])
 
     @api.depends('khs_ids.line_ids.grade_points', 'khs_ids.line_ids.credits',
                  'khs_ids.line_ids.is_graded', 'khs_ids.line_ids.subject_id')
     def _compute_earned_credits(self):
         """SKS Lulus: credits from subjects actually passed."""
         pass_grade_point = self.env['res.config.settings']._get_pass_grade_point()
+        by_student = self._recognised_khs_lines_by_student()
         for record in self:
             record.earned_credits = sum(
                 line.credits
-                for line in record._recognised_khs_lines()
+                for line in by_student.get(record.id, ())
                 if float_compare(line.grade_points, pass_grade_point, precision_digits=2) >= 0
             )
 
     @api.depends('khs_ids.line_ids.grade_points', 'khs_ids.line_ids.credits',
                  'khs_ids.line_ids.is_graded', 'khs_ids.line_ids.subject_id')
     def _compute_cgpa(self):
+        by_student = self._recognised_khs_lines_by_student()
         for record in self:
-            counted = record._recognised_khs_lines()
+            counted = by_student.get(record.id, ())
             credits = sum(line.credits for line in counted)
             points = sum(line.credits * line.grade_points for line in counted)
             record.graded_credits = credits

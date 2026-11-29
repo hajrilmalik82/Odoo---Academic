@@ -55,18 +55,3 @@ registry.category("web_tour.tours").add("campus_employees_kanban_to_form_ui_tour
         },
     ],
 });
-
-registry.category("web_tour.tours").add("campus_employees_homepage_tab_ui_tour", {
-    url: "/",
-    steps: () => [
-        {
-            content: "Click Campus Employees portfolio tab on homepage",
-            trigger: "#tab-employee",
-            run: "click",
-        },
-        {
-            content: "Verify Campus Employees tab pane becomes active",
-            trigger: "#content-employee.active",
-        },
-    ],
-});

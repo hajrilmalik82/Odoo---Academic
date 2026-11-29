@@ -35,6 +35,14 @@ class ResConfigSettings(models.TransientModel):
             if record.campus_sessions_per_term < 1 or record.campus_sessions_per_term > 52:
                 raise ValidationError(_("Sessions per Term must be between 1 and 52."))
 
+    def set_values(self):
+        super().set_values()
+        # res.config.settings deletes float config_parameters when set to 0.0
+        # (falsy), which would make _get_pass_grade_point fall back to 2.0.
+        self.env['ir.config_parameter'].sudo().set_param(
+            'campus_core.pass_grade_point', repr(self.campus_pass_grade_point or 0.0),
+        )
+
     @api.model
     def _get_pass_grade_point(self):
         """Passing grade point, falling back to the long-standing default."""

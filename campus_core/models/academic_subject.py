@@ -37,11 +37,11 @@ class AcademicSubject(models.Model):
         domain="[('program_id', '=', program_id)]",
     )
     program_id = fields.Many2one(
-        'academic.program', string='Program', required=True,
+        'academic.program', string='Program', required=True, index=True, ondelete='restrict',
     )
     faculty_id = fields.Many2one(
         'academic.faculty', string='Faculty',
-        related='program_id.faculty_id', store=True
+        related='program_id.faculty_id', store=True, index=True,
     )
 
     _code_program_unique = models.Constraint(
@@ -57,7 +57,7 @@ class AcademicSubject(models.Model):
 
     @api.constrains('prerequisite_ids', 'program_id')
     def _check_prerequisite_cycle(self):
-        """A subject must not require itself or a prerequisite from another program."""
+        """A subject must not require itself or cross study programs in either direction."""
         if self._has_cycle('prerequisite_ids'):
             raise ValidationError(_(
                 "A subject cannot be its own prerequisite, directly or through a chain "
@@ -76,6 +76,26 @@ class AcademicSubject(models.Model):
                     'pre': cross_program[0].display_name,
                     'subject': record.display_name,
                 })
+            if isinstance(record.id, int):
+                reverse_deps = self.sudo().search([
+                    ('prerequisite_ids', 'in', [record.id]),
+                    ('program_id', '!=', record.program_id.id),
+                ], limit=1)
+                if reverse_deps:
+                    raise ValidationError(_(
+                        "Cannot move '%(subject)s' to '%(program)s' while '%(dependent)s' "
+                        "still lists it as a prerequisite."
+                    ) % {
+                        'subject': record.display_name,
+                        'program': record.program_id.display_name,
+                        'dependent': reverse_deps.display_name,
+                    })
+
+    def copy(self, default=None):
+        default = dict(default or {})
+        default.setdefault('code', '%s-COPY' % (self.code or 'SUB'))
+        default.setdefault('name', _("%s (Copy)") % self.name)
+        return super().copy(default)
 
 
 class AcademicYear(models.Model):
@@ -107,10 +127,48 @@ class AcademicYear(models.Model):
                     "The KRS period cannot end before it starts."
                 ))
 
+    @api.constrains('term_type')
+    def _check_term_type_dependents(self):
+        saved = self.filtered(lambda y: isinstance(y.id, int) and y.term_type)
+        if not saved:
+            return
+        for record in saved:
+            bad_class = self.env['academic.class'].sudo().search([
+                ('academic_year_id', '=', record.id),
+                ('subject_id.term_type', 'not in', ('both', record.term_type)),
+            ], limit=1)
+            if bad_class:
+                raise ValidationError(_(
+                    "Cannot change term type of '%(year)s': class '%(klass)s' requires the other term."
+                ) % {'year': record.display_name, 'klass': bad_class.display_name})
+            bad_pkg = self.env['academic.course.package.line'].sudo().search([
+                ('package_id.academic_year_id', '=', record.id),
+                ('subject_id.term_type', 'not in', ('both', record.term_type)),
+            ], limit=1)
+            if bad_pkg:
+                raise ValidationError(_(
+                    "Cannot change term type of '%(year)s': course package '%(pkg)s' contains subjects for the other term."
+                ) % {'year': record.display_name, 'pkg': bad_pkg.package_id.display_name})
+            bad_krs_line = self.env['academic.krs.line'].sudo().search([
+                ('krs_id.academic_year_id', '=', record.id),
+                ('subject_id.term_type', 'not in', ('both', record.term_type)),
+            ], limit=1)
+            if bad_krs_line:
+                raise ValidationError(_(
+                    "Cannot change term type of '%(year)s': existing KRS '%(krs)s' contains subjects for the other term."
+                ) % {'year': record.display_name, 'krs': bad_krs_line.krs_id.display_name})
+
+    @api.model
+    def _campus_today(self):
+        """Return today's date in the institution's timezone (never the caller's personal TZ)."""
+        company = self.env.company.sudo()
+        tz = company.resource_calendar_id.tz or company.partner_id.tz or 'UTC'
+        return fields.Date.context_today(self.with_context(tz=tz))
+
     @api.model
     def _get_krs_period_open(self):
         """The academic year whose KRS registration window covers today."""
-        today = fields.Date.context_today(self)
+        today = self._campus_today()
         return self.search([
             ('active', '=', True),
             ('krs_start_date', '<=', today),

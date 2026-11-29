@@ -7,9 +7,12 @@ from werkzeug.exceptions import HTTPException
 from odoo import _
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
+from odoo.tools import str2bool
 
 _FLASH_ERROR_KEY = 'campus_portal_error'
 _FLASH_SUCCESS_KEY = 'campus_portal_success'
+
+_ALLOWED_REPORT_TYPES = frozenset({'pdf', 'html'})
 
 # PostgreSQL SQLSTATE codes that Odoo's HTTP dispatcher retries automatically
 # on a fresh REPEATABLE READ snapshot (serialization_failure, deadlock_detected,
@@ -30,12 +33,37 @@ def redirect_with_success(url, message):
     return request.redirect(url)
 
 
-def pop_flash_messages():
+def pop_flash_error():
+    """Consume only the error flash message without touching success banners."""
+    return request.session.pop(_FLASH_ERROR_KEY, None)
+
+
+def pop_flash_messages(include_success=True):
     """Consume one-shot portal flash banners from the user's session."""
     return {
         'error': request.session.pop(_FLASH_ERROR_KEY, None),
-        'success': request.session.pop(_FLASH_SUCCESS_KEY, None),
+        'success': request.session.pop(_FLASH_SUCCESS_KEY, None) if include_success else None,
     }
+
+
+def ensure_active_student(partner, message=None):
+    """Raise UserError unless ``partner`` is an active student.
+
+    Defined as a module-level function rather than a CustomerPortal method so
+    multiple portal controllers never overwrite each other in CustomerPortal's
+    merged runtime MRO.
+    """
+    if not partner.is_student or partner.student_status != 'active':
+        raise UserError(message or _("Only active students can perform this action."))
+
+
+def normalize_report_params(report_type, download):
+    """Whitelist ``report_type`` to pdf/html and safely coerce ``download``."""
+    if report_type not in _ALLOWED_REPORT_TYPES:
+        report_type = 'pdf'
+    if not isinstance(download, bool):
+        download = str2bool(str(download), default=False)
+    return report_type, download
 
 
 def report_errors_to(url_for, logger=None, integrity_message=None):

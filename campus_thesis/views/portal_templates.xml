@@ -361,9 +361,12 @@
                             </form>
                         </t>
                         <t t-else="">
-                            <a href="/my/krs" class="btn btn-warning">
+                            <a t-if="has_campus_portal" href="/my/krs" class="btn btn-warning">
                                 <i class="fa fa-edit me-1"/> Go to My KRS to Enroll in Thesis Subject
                             </a>
+                            <span t-else="" class="text-muted small">
+                                Please contact Academic Staff to enroll in the Thesis subject on your KRS.
+                            </span>
                         </t>
                     </div>
                 </div>

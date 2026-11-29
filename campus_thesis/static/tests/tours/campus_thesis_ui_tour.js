@@ -108,18 +108,3 @@ registry.category("web_tour.tours").add("campus_thesis_list_only_ui_tour", {
         },
     ],
 });
-
-registry.category("web_tour.tours").add("campus_thesis_homepage_tab_ui_tour", {
-    url: "/",
-    steps: () => [
-        {
-            content: "Click Final Thesis portfolio tab on homepage",
-            trigger: "#tab-thesis",
-            run: "click",
-        },
-        {
-            content: "Verify Final Thesis tab pane becomes active",
-            trigger: "#content-thesis.active",
-        },
-    ],
-});

@@ -546,3 +546,39 @@ class TestAdmission(CampusCommon):
         self.assertFalse(admission.activity_ids)
         with self.assertRaises(UserError):
             admission.copy()
+
+    def test_portal_signup_token_prepared_and_cross_program_hijack_refused(self):
+        adm = self._register(self._applicant(email='zz.onboard.c5@contoh.test'))
+        self.assertTrue(adm.partner_id.sudo().signup_type)
+        self.assertIn(self.env.company, adm.user_id.sudo().company_ids)
+
+        other_faculty = self.env['academic.faculty'].create({
+            'name': '%s Fakultas Hijack C6' % TAG, 'code': 'ZHC',
+        })
+        other_program = self.env['academic.program'].create({
+            'name': '%s Prodi Hijack C6' % TAG, 'code': 'ZHP',
+            'faculty_id': other_faculty.id,
+        })
+        cross_adm = self._applicant(
+            email='zz.onboard.c5@contoh.test',
+            faculty_id=other_faculty.id,
+            program_id=other_program.id,
+            academic_year_id=self.year_retake.id,
+        )
+        with self.assertRaises(UserError):
+            self._register(cross_adm)
+        self.assertEqual(adm.partner_id.program_id, self.program)
+
+    def test_document_reparenting_blocked_and_fee_increase_resets_paid_flag(self):
+        adm_a = self._applicant(email='zz.reparent.a@contoh.test', admission_path='regular')
+        adm_b = self._applicant(email='zz.reparent.b@contoh.test', admission_path='regular')
+        with self.assertRaises(ValidationError):
+            adm_a.document_line_ids[0].write({'admission_id': adm_b.id})
+
+        adm_a.write({'registration_fee_paid': True})
+        with self.assertRaises(ValidationError):
+            adm_a.unlink()
+
+        # Switching regular -> transfer increases registration fee and must reset paid flag
+        adm_a.write({'admission_path': 'transfer'})
+        self.assertFalse(adm_a.registration_fee_paid)

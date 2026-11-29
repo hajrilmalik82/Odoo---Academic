@@ -57,6 +57,7 @@ class CampusThesisProgress(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         for vals in vals_list:
             thesis_id = vals.get('thesis_id')
             stage = vals.get('stage', 'proposal')
@@ -65,6 +66,11 @@ class CampusThesisProgress(models.Model):
                 raise AccessError(_(
                     "Only the assigned Thesis Supervisor(s) or Campus Administrator may create progress logs."
                 ))
+            if not is_admin:
+                if vals.get('state', 'submitted') != 'submitted' or 'reviewed_by_id' in vals or 'reviewed_date' in vals:
+                    raise AccessError(_(
+                        "New progress logs must start in Waiting Review and cannot pre-fill review fields."
+                    ))
             if thesis and thesis.state != stage:
                 raise ValidationError(_(
                     "Cannot log %(stage)s progress while the thesis is in '%(state)s' status.",

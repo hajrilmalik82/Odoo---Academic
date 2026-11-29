@@ -21,7 +21,6 @@
         'campus_employees',
         'portal',
         'website',
-        'campus_website',
     ],
     'data': [
         'security/thesis_security.xml',
@@ -40,7 +39,6 @@
         'views/hr_employee_views.xml',
         'views/menus.xml',
         'views/portal_templates.xml',
-        'views/website_homepage_thesis.xml',
     ],
     'demo': [
         'demo/campus_demo_thesis.xml',

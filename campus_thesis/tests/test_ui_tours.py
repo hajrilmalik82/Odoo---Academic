@@ -89,6 +89,3 @@ class TestCampusThesisUiTours(ThesisFixtureMixin, CampusHttpCommon):
             'campus_thesis_list_only_ui_tour',
             login=self.admin_user.login,
         )
-
-    def test_05_public_homepage_thesis_tab_ui_tour(self):
-        self.start_tour('/', 'campus_thesis_homepage_tab_ui_tour')

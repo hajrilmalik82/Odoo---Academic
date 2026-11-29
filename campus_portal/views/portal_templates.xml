@@ -66,9 +66,12 @@
                      POST carrying the CSRF token, matching add_line and submit below. -->
                 <form t-if="is_student" action="/my/krs/register" method="post" class="d-inline">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <button type="submit" class="btn btn-primary"
-                            t-att-disabled="'disabled' if not can_register_krs else None"
-                            t-att-title="'Register a study plan for the active term' if can_register_krs else 'KRS registration is only available for active students during an open KRS period.'">
+                    <button t-if="can_register_krs" type="submit" class="btn btn-primary"
+                            title="Register a study plan for the active term">
+                        <i class="fa fa-edit"/> Register KRS Now
+                    </button>
+                    <button t-else="" type="submit" class="btn btn-primary" disabled="disabled"
+                            title="KRS registration is only available for active students during an open KRS period.">
                         <i class="fa fa-edit"/> Register KRS Now
                     </button>
                 </form>

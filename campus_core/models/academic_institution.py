@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .hr_department import _MIRROR_SYNC_TOKEN
+
 
 def _normalize_code(code):
     """Trim surrounding whitespace and uppercase an explicit institution code."""
@@ -37,7 +39,7 @@ def _drop_linked_departments(departments):
         ) % {
             'names': ', '.join(occupied.mapped('name')),
         })
-    departments.with_context(campus_mirror_sync=True).unlink()
+    departments.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).unlink()
 
 
 def _derive_code(name):
@@ -142,20 +144,19 @@ class AcademicFaculty(models.Model):
             if not faculty.department_id:
                 continue
             if 'name' in vals:
-                faculty.department_id.with_context(campus_mirror_sync=True).name = faculty.name
+                faculty.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).name = faculty.name
             if 'dean_id' in vals:
-                # Written even when the Dean is cleared. hr.department answers a
-                # manager change by re-parenting the employees of that department
-                # whose manager was the outgoing dean, and only those: a colleague
-                # who reports to somebody else keeps their manager. An earlier fix
-                # here refused to write a blank manager, on the belief that it wiped
-                # the manager of everyone in the faculty. It does not, and the
-                # refusal left the department showing a dean the faculty no longer
-                # had, with the faculty's staff still reporting to them.
-                faculty.department_id.with_context(campus_mirror_sync=True).manager_id = faculty.dean_id.id
+                faculty.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).manager_id = faculty.dean_id.id
                 for program in programs_by_faculty.get(faculty.id, ()):
                     program._set_head_reports_to(faculty.dean_id, outgoing_deans.get(faculty.id))
         return res
+
+    def copy(self, default=None):
+        default = dict(default or {})
+        default.setdefault('name', _("%s (Copy)") % self.name)
+        default.setdefault('code', False)
+        default.setdefault('department_id', False)
+        return super().copy(default)
 
     def unlink(self):
         departments = self.department_id
@@ -293,11 +294,11 @@ class AcademicProgram(models.Model):
         for program in self:
             if program.department_id:
                 if 'name' in vals:
-                    program.department_id.with_context(campus_mirror_sync=True).name = program.name
+                    program.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).name = program.name
                 if 'head_id' in vals:
-                    program.department_id.with_context(campus_mirror_sync=True).manager_id = program.head_id.id
+                    program.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).manager_id = program.head_id.id
                 if 'faculty_id' in vals:
-                    program.department_id.with_context(campus_mirror_sync=True).parent_id = (
+                    program.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).parent_id = (
                         program.faculty_id.department_id.id if program.faculty_id.department_id else False
                     )
             if 'head_id' in vals:
@@ -321,6 +322,13 @@ class AcademicProgram(models.Model):
             elif 'faculty_id' in vals:
                 program._set_head_reports_to(program.faculty_id.dean_id, outgoing_deans.get(program.id))
         return res
+
+    def copy(self, default=None):
+        default = dict(default or {})
+        default.setdefault('name', _("%s (Copy)") % self.name)
+        default.setdefault('code', False)
+        default.setdefault('department_id', False)
+        return super().copy(default)
 
     def unlink(self):
         departments = self.department_id

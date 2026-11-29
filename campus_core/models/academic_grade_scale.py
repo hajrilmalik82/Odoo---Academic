@@ -35,6 +35,7 @@ class AcademicGradeScale(models.Model):
     )
     description = fields.Char(
         string='Description',
+        translate=True,
         help="Wording printed beside this band on the official transcript, "
              "for example Excellent or Pass.",
     )

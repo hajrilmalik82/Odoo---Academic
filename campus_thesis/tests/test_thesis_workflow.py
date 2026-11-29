@@ -572,3 +572,83 @@ class TestThesisWorkflow(ThesisFixtureMixin, CampusCommon):
         t2 = self._make_thesis(student_id=s2.id)
         with self.assertRaises(ValidationError):
             t2.write({'graduation_id': sched.id})
+
+    def test_computed_fields_doc_reparent_dual_role_jurisdiction_and_krs_thesis_guard(self):
+        self._record_metopen_grade(self.student, score=88.0)
+        krs = self._enroll_thesis_krs(self.student, approve=True)
+        thesis = self._make_thesis()
+
+        # C-7: Computed fields protected on thesis and graduation schedule
+        staff_group = self.env.ref('campus_core.group_campus_academic_staff')
+        internal = self.env.ref('base.group_user')
+        other_fac = self.env['academic.faculty'].create({'name': '%s Fak Luar T' % TAG, 'code': 'ZFT'})
+        other_prog = self.env['academic.program'].create({
+            'name': '%s Prodi Luar T' % TAG, 'code': 'ZPT', 'faculty_id': other_fac.id,
+        })
+        dual_user = self.env['res.users'].create({
+            'name': '%s Dual CoSup Staff' % TAG,
+            'login': 'zz.dual.cosup@contoh.test',
+            'group_ids': [(6, 0, [internal.id, staff_group.id, self.env.ref('campus_core.group_campus_lecturer').id])],
+        })
+        cosup_emp = self.env['hr.employee'].create({
+            'name': '%s CoSup Lecturer' % TAG,
+            'academic_role': 'lecturer',
+            'faculty_id': other_fac.id,
+            'program_id': other_prog.id,
+            'user_id': dual_user.id,
+        })
+        self.env['campus.jurisdiction'].create({
+            'employee_id': cosup_emp.id,
+            'scope': 'academic',
+            'faculty_ids': [(6, 0, [other_fac.id])],
+            'all_programs': True,
+        })
+        thesis.write({'co_supervisor_id': cosup_emp.id})
+
+        # H-Ths-4: Dual-role user can see thesis as co-supervisor but cannot run Staff actions outside jurisdiction
+        with self.assertRaises(AccessError):
+            thesis.with_user(dual_user).action_cancel()
+        with self.assertRaises(AccessError):
+            thesis.with_user(dual_user).write({'title': 'Tampered Across Faculty'})
+        with self.assertRaises(AccessError):
+            thesis.with_user(dual_user).write({'documents_complete': True})
+
+        thesis.action_submit_supervisor()
+        thesis.with_user(self.supervisor_user).action_supervisor_approve()
+        thesis.with_user(dual_user).action_supervisor_approve()
+        self.assertEqual(thesis.state, 'proposal')
+
+        # H-Ths-1: Supervisor cannot pre-approve progress log on create()
+        with self.assertRaises(AccessError):
+            self.env['campus.thesis.progress'].with_user(self.supervisor_user).create({
+                'thesis_id': thesis.id,
+                'stage': 'proposal',
+                'milestone': 'Spoof Approved',
+                'description': 'Attempt bypass',
+                'state': 'approved',
+            })
+
+        thesis.with_user(self.supervisor_user).action_approve_proposal()
+        self.assertEqual(thesis.state, 'thesis')
+
+        # Dropping/unlocking Thesis KRS while in thesis stage must fail
+        krs.action_lock()
+        with self.assertRaises(ValidationError):
+            krs.action_unlock_to_draft()
+
+        # C-8: Document reparenting blocked
+        thesis.with_user(self.supervisor_user).action_approve_thesis()
+        s3 = self.env['res.partner'].create({
+            'name': '%s Mhs Doc Target' % TAG,
+            'is_student': True, 'student_status': 'active',
+            'program_id': self.program.id, 'academic_advisor_id': self.advisor.id,
+        })
+        self._record_metopen_grade(s3, score=88.0)
+        self._enroll_thesis_krs(s3, approve=True)
+        t_other = self._make_thesis(student_id=s3.id)
+        t_other.action_submit_supervisor()
+        t_other.with_user(self.supervisor_user).action_supervisor_approve()
+        t_other.with_user(self.supervisor_user).action_approve_proposal()
+        t_other.with_user(self.supervisor_user).action_approve_thesis()
+        with self.assertRaises(ValidationError):
+            thesis.yudisium_document_ids[0].write({'thesis_id': t_other.id})

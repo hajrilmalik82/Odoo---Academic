@@ -183,8 +183,10 @@ class CampusJurisdiction(models.Model):
             # Symmetric guard: all_programs=True with all_faculties=False and zero selected
             # faculties must also fail closed instead of unlocking every faculty.
             return [(0, '=', 1)]
-        # A bare list of leaves is AND'ed by Odoo. Empty means both dimensions
-        # are explicitly unrestricted (all_faculties=True and all_programs=True).
+        # Return explicit Polish-prefix '&' when two leaves are present so
+        # callers that combine this domain never suffer operator-precedence bugs.
+        if len(domain) == 2:
+            return ['&', domain[0], domain[1]]
         return domain or [(1, '=', 1)]
 
     def _covers_program(self, program):

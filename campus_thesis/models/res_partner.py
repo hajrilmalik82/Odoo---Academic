@@ -2,7 +2,7 @@ from odoo import _, api, fields, models
 
 
 class ResPartner(models.Model):
-    """Thesis linkage and curriculum eligibility queries on student contacts."""
+    """Thesis linkage, curriculum eligibility queries, and advisor activity resync."""
 
     _inherit = 'res.partner'
 
@@ -33,7 +33,7 @@ class ResPartner(models.Model):
         """Return the set of partner IDs who passed a Research Methodology subject."""
         if not partner_ids:
             return set()
-        pass_grade_point = self.env['res.config.settings']._get_pass_grade_point()
+        pass_grade_point = self.env['res.config.settings']._get_pass_grade_point() - 1e-6
         groups = self.env['academic.khs.line'].sudo()._read_group(
             [
                 ('khs_id.student_id', 'in', list(partner_ids)),
@@ -61,19 +61,35 @@ class ResPartner(models.Model):
         return {student.id for (student,) in groups if student}
 
     def _has_passed_research_method(self):
-        """Whether this student has passed a Research Methodology subject in KHS.
-
-        Evaluated with sudo() so a portal student or a prospective Thesis
-        Supervisor (who has no KHS read rule on subjects they do not teach) gets
-        an accurate eligibility decision without bypassing any guard.
-        """
         self.ensure_one()
         return self.id in self._students_passed_research_method([self.id])
 
     def _has_enrolled_thesis_subject(self):
-        """Whether this student is enrolled in a Thesis subject in an approved/locked KRS."""
         self.ensure_one()
         return self.id in self._students_enrolled_thesis_subject([self.id])
+
+    def write(self, vals):
+        changed_advisors = (
+            self.filtered(
+                lambda p: (p.academic_advisor_id.id or False) != (vals['academic_advisor_id'] or False)
+            )
+            if 'academic_advisor_id' in vals else self.browse()
+        )
+        res = super().write(vals)
+        if changed_advisors:
+            pending_theses = self.env['campus.thesis'].sudo().search([
+                ('student_id', 'in', changed_advisors.ids),
+                ('state', '=', 'yudisium_advisor'),
+            ])
+            for thesis in pending_theses:
+                thesis._close_thesis_activities(['campus_thesis.mail_activity_type_yudisium_approval'])
+                if thesis.advisor_id:
+                    thesis._schedule_thesis_activity(
+                        'campus_thesis.mail_activity_type_yudisium_approval',
+                        thesis.advisor_id,
+                        _("Yudisium Step 2: Academic Advisor approval for %s") % thesis.student_id.name,
+                    )
+        return res
 
     def action_open_thesis(self):
         self.ensure_one()
@@ -85,3 +101,30 @@ class ResPartner(models.Model):
             'domain': [('student_id', '=', self.id)],
             'context': dict(self.env.context, default_student_id=self.id),
         }
+
+
+class AcademicFaculty(models.Model):
+    """Keep Yudisium Step 3 activities aligned when a Faculty Dean changes."""
+
+    _inherit = 'academic.faculty'
+
+    def write(self, vals):
+        changed_deans = (
+            self.filtered(lambda f: (f.dean_id.id or False) != (vals['dean_id'] or False))
+            if 'dean_id' in vals else self.browse()
+        )
+        res = super().write(vals)
+        if changed_deans:
+            pending_theses = self.env['campus.thesis'].sudo().search([
+                ('faculty_id', 'in', changed_deans.ids),
+                ('state', '=', 'yudisium_dean'),
+            ])
+            for thesis in pending_theses:
+                thesis._close_thesis_activities(['campus_thesis.mail_activity_type_yudisium_approval'])
+                if thesis.dean_id:
+                    thesis._schedule_thesis_activity(
+                        'campus_thesis.mail_activity_type_yudisium_approval',
+                        thesis.dean_id,
+                        _("Yudisium Step 3: Dean approval for %s") % thesis.student_id.name,
+                    )
+        return res

@@ -1,17 +1,15 @@
 {
     'name': 'Campus Website',
     'version': '19.0.1.0.0',
-    'summary': 'Public site, login panel and documentation for the campus suite',
+    'summary': 'Public site and user documentation for the campus suite',
     'description': """
-        Everything the campus suite puts on the public website: the chrome
-        (header, footer, copyright), the login panel, the documentation page,
-        and the one-off setup that skips Odoo's website configurator.
-
-        It exists so campus_core does not have to. A core module carries the
-        academic domain - faculties, study plans, grades - and should install on
-        a database that has no website at all. Keeping these templates there
-        forced 'website' into its dependencies for reasons that had nothing to
-        do with academics.
+        Production public website layer for the Campus Academic SIAKAD suite:
+        - Clean university copyright bar respecting Website Builder settings
+        - Complete multi-module user guide on '/' without forcing backend modules
+          (campus_employees, campus_pmb, campus_thesis, campus_portal) to depend
+          on campus_website
+        - Automatic Indonesian language availability on websites while preserving
+          English as default
     """,
     'category': 'Education',
     'author': 'Hajril Malik',
@@ -19,19 +17,22 @@
     'data': [
         'data/website_configurator_bypass.xml',
         'views/website_homepage_core.xml',
+        'views/website_homepage_employees.xml',
+        'views/website_homepage_pmb.xml',
+        'views/website_homepage_portal.xml',
+        'views/website_homepage_thesis.xml',
         'views/website_layout_core.xml',
-        'views/website_login_templates.xml',
     ],
     'assets': {
         'web.assets_frontend': [
             'campus_website/static/src/scss/campus_website.scss',
-            'campus_website/static/src/js/campus_website.js',
         ],
         'web.assets_tests': [
             'campus_website/static/tests/**/*',
         ],
     },
     'post_init_hook': 'post_init_hook',
+    'uninstall_hook': 'uninstall_hook',
     'installable': True,
     'application': False,
     'auto_install': False,

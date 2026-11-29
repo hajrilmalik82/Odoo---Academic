@@ -1,5 +1,8 @@
+import collections
 import json
 import logging
+import threading
+import time
 
 from psycopg2 import IntegrityError
 
@@ -10,6 +13,10 @@ from odoo.http import request
 _logger = logging.getLogger(__name__)
 
 _MAX_API_BODY_BYTES = 16 * 1024  # 16 KB cap against unauthenticated RAM DoS
+_RATE_WINDOW_SECONDS = 60.0
+_DEFAULT_SUBMIT_LIMIT_PER_MIN = 30
+_RATE_LOCK = threading.Lock()
+_SUBMIT_TIMESTAMPS = collections.defaultdict(collections.deque)
 
 
 class CampusPMBWebsite(http.Controller):
@@ -17,12 +24,58 @@ class CampusPMBWebsite(http.Controller):
 
     @staticmethod
     def _cors_origin():
-        return (
+        configured = (
             request.env['ir.config_parameter']
             .sudo()
             .get_param('campus_pmb.cors_origin', '*')
             or '*'
+        ).strip()
+        if configured == '*':
+            return '*'
+        allowed = {item.strip() for item in configured.split(',') if item.strip()}
+        req_origin = (request.httprequest.headers.get('Origin') or '').strip()
+        if req_origin and req_origin in allowed:
+            return req_origin
+        return next(iter(allowed), '')
+
+    def _cors_headers(self, extra=None):
+        headers = {'Vary': 'Origin, Accept-Language'}
+        origin = self._cors_origin()
+        if origin:
+            headers['Access-Control-Allow-Origin'] = origin
+        if extra:
+            headers.update(extra)
+        return headers
+
+    @staticmethod
+    def _check_submit_rate_limit():
+        raw_limit = (
+            request.env['ir.config_parameter']
+            .sudo()
+            .get_param('campus_pmb.submit_rate_limit_per_minute')
         )
+        try:
+            limit = int(raw_limit) if raw_limit not in (None, False, '') else _DEFAULT_SUBMIT_LIMIT_PER_MIN
+        except (TypeError, ValueError):
+            limit = _DEFAULT_SUBMIT_LIMIT_PER_MIN
+        if limit <= 0:
+            return True
+        client_ip = request.httprequest.remote_addr or 'unknown'
+        bucket_key = (request.env.cr.dbname, client_ip)
+        now = time.monotonic()
+        cutoff = now - _RATE_WINDOW_SECONDS
+        with _RATE_LOCK:
+            bucket = _SUBMIT_TIMESTAMPS[bucket_key]
+            while bucket and bucket[0] < cutoff:
+                bucket.popleft()
+            if len(bucket) >= limit:
+                return False
+            bucket.append(now)
+            if len(_SUBMIT_TIMESTAMPS) > 4096:
+                stale_keys = [k for k, dq in _SUBMIT_TIMESTAMPS.items() if not dq or dq[-1] < cutoff]
+                for k in stale_keys:
+                    _SUBMIT_TIMESTAMPS.pop(k, None)
+        return True
 
     @staticmethod
     def _track_descriptions():
@@ -42,16 +95,14 @@ class CampusPMBWebsite(http.Controller):
     @http.route(
         '/api/admission/options',
         type='http', auth='public', methods=['GET', 'OPTIONS'],
-        csrf=False, cors='*', readonly=True,
+        csrf=False, readonly=True,
     )
     def api_admission_options(self, **kw):
-        origin = self._cors_origin()
         if request.httprequest.method == 'OPTIONS':
-            return request.make_response('', headers={
-                'Access-Control-Allow-Origin': origin,
+            return request.make_response('', headers=self._cors_headers({
                 'Access-Control-Allow-Methods': 'GET, OPTIONS',
                 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
-            })
+            }))
         faculties = request.env['academic.faculty'].sudo().search([])
         programs = request.env['academic.program'].sudo().search([])
         Fee = request.env['campus.admission.fee'].sudo()
@@ -122,43 +173,51 @@ class CampusPMBWebsite(http.Controller):
                     'defaultReRegistrationFee': base_rereg,
                 },
             },
-            headers={'Cache-Control': 'public, max-age=60'},
+            headers=self._cors_headers({'Cache-Control': 'public, max-age=60'}),
         )
 
     def _extract_payload(self):
+        content_type = (request.httprequest.content_type or '').lower()
+        if 'application/json' not in content_type:
+            raise ValidationError(_("Content-Type must be application/json."))
         content_length = request.httprequest.content_length
         if content_length and content_length > _MAX_API_BODY_BYTES:
             raise ValidationError(_("Request payload is too large."))
-        raw_bytes = request.httprequest.get_data(cache=False)
+        raw_bytes = request.httprequest.stream.read(_MAX_API_BODY_BYTES + 1)
         if len(raw_bytes) > _MAX_API_BODY_BYTES:
             raise ValidationError(_("Request payload is too large."))
-        raw = raw_bytes.decode('utf-8', errors='strict') if raw_bytes else ''
-        content_type = (request.httprequest.content_type or '').lower()
-        if raw:
-            try:
-                parsed = json.loads(raw)
-                if isinstance(parsed, dict):
-                    return parsed
-                if 'application/json' in content_type:
-                    raise ValidationError(_("Invalid JSON request payload."))
-            except ValueError:
-                if 'application/json' in content_type:
-                    raise ValidationError(_("Invalid JSON request payload."))
-        return dict(request.params)
+        if not raw_bytes:
+            raise ValidationError(_("Invalid JSON request payload."))
+        raw = raw_bytes.decode('utf-8', errors='strict')
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            raise ValidationError(_("Invalid JSON request payload."))
+        if not isinstance(parsed, dict):
+            raise ValidationError(_("Invalid JSON request payload."))
+        return parsed
 
     @http.route(
         '/api/admission/submit',
         type='http', auth='public', methods=['POST', 'OPTIONS'],
-        csrf=False, cors='*',
+        csrf=False,
     )
     def api_admission_submit(self, **post):
-        origin = self._cors_origin()
+        cors_headers = self._cors_headers()
         if request.httprequest.method == 'OPTIONS':
-            return request.make_response('', headers={
-                'Access-Control-Allow-Origin': origin,
+            return request.make_response('', headers=self._cors_headers({
                 'Access-Control-Allow-Methods': 'POST, OPTIONS',
                 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
-            })
+            }))
+        if not self._check_submit_rate_limit():
+            return request.make_json_response(
+                {
+                    'status': 'error',
+                    'message': _("Too many admission submissions from this address. Please wait a minute and try again."),
+                },
+                headers=cors_headers,
+                status=429,
+            )
         try:
             payload = self._extract_payload()
             normalized = {
@@ -198,6 +257,7 @@ class CampusPMBWebsite(http.Controller):
                         'state': admission.state,
                     },
                 },
+                headers=cors_headers,
                 status=201,
             )
         except (ValidationError, UserError, UnicodeDecodeError) as error:
@@ -208,6 +268,7 @@ class CampusPMBWebsite(http.Controller):
             )
             return request.make_json_response(
                 {'status': 'error', 'message': user_msg},
+                headers=cors_headers,
                 status=400,
             )
         except IntegrityError as err:
@@ -219,6 +280,7 @@ class CampusPMBWebsite(http.Controller):
                 )
                 return request.make_json_response(
                     {'status': 'error', 'message': user_msg},
+                    headers=cors_headers,
                     status=400,
                 )
             _logger.exception("Admission API submit hit unexpected IntegrityError")
@@ -227,6 +289,7 @@ class CampusPMBWebsite(http.Controller):
                     'status': 'error',
                     'message': _("Submission failed because of a system error. Please try again later."),
                 },
+                headers=cors_headers,
                 status=500,
             )
         except Exception:
@@ -236,5 +299,6 @@ class CampusPMBWebsite(http.Controller):
                     'status': 'error',
                     'message': _("Submission failed because of a system error. Please try again later."),
                 },
+                headers=cors_headers,
                 status=500,
             )

@@ -3,6 +3,7 @@
     <template id="report_thesis_document">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
+                <t t-set="thesis_sudo" t-value="o.sudo()"/>
                 <t t-call="web.external_layout">
                     <div class="page" style="font-family: 'Times New Roman', Times, serif;">
                         <div class="text-center mb-4">
@@ -10,34 +11,34 @@
                                 Thesis &amp; Yudisium Clearance Record
                             </h3>
                             <p style="font-size: 10.5pt; color: #555; margin-bottom: 0;">
-                                Reference: <strong><t t-out="o.name"/></strong>
+                                Reference: <strong><t t-out="thesis_sudo.name"/></strong>
                             </p>
                             <hr style="border-top: 2px solid #000; margin-top: 10px;"/>
                         </div>
 
                         <t t-call="campus_core.report_campus_student_header">
-                            <t t-set="student" t-value="o.student_id"/>
-                            <t t-set="faculty" t-value="o.faculty_id"/>
-                            <t t-set="program" t-value="o.program_id"/>
+                            <t t-set="student" t-value="thesis_sudo.student_id"/>
+                            <t t-set="faculty" t-value="thesis_sudo.faculty_id"/>
+                            <t t-set="program" t-value="thesis_sudo.program_id"/>
                             <tr>
                                 <td style="padding: 3px 0;">Academic Year</td>
                                 <td>:</td>
-                                <td><t t-out="o.academic_year_id.display_name or '-'"/></td>
+                                <td><t t-out="thesis_sudo.academic_year_id.display_name or '-'"/></td>
                                 <td style="padding: 3px 0;">Advisor (PA)</td>
                                 <td>:</td>
-                                <td><t t-out="(o.yudisium_advisor_by_id or o.advisor_id).sudo().name or '-'"/></td>
+                                <td><t t-out="(thesis_sudo.yudisium_advisor_by_id or thesis_sudo.advisor_id).name or '-'"/></td>
                             </tr>
                             <tr>
                                 <td style="padding: 3px 0;">Status</td>
                                 <td>:</td>
                                 <td>
                                     <strong>
-                                        <t t-out="dict(o._fields['state']._description_selection(o.env)).get(o.state, o.state)"/>
+                                        <t t-out="dict(thesis_sudo._fields['state']._description_selection(thesis_sudo.env)).get(thesis_sudo.state, thesis_sudo.state)"/>
                                     </strong>
                                 </td>
                                 <td style="padding: 3px 0;">Overall Progress</td>
                                 <td>:</td>
-                                <td><t t-out="int(o.overall_progress or 0)"/>%</td>
+                                <td><t t-out="int(thesis_sudo.overall_progress or 0)"/>%</td>
                             </tr>
                         </t>
 
@@ -45,36 +46,36 @@
                             <tbody>
                                 <tr>
                                     <th style="width: 28%; background-color: #f4f6f8;">Thesis Title</th>
-                                    <td><strong><t t-out="o.title"/></strong></td>
+                                    <td><strong><t t-out="thesis_sudo.title"/></strong></td>
                                 </tr>
                                 <tr>
                                     <th style="background-color: #f4f6f8;">Primary Supervisor</th>
-                                    <td><t t-out="(o.yudisium_supervisor_by_id or o.supervisor_id).sudo().name or '-'"/></td>
+                                    <td><t t-out="(thesis_sudo.yudisium_supervisor_by_id or thesis_sudo.supervisor_id).name or '-'"/></td>
                                 </tr>
-                                <tr t-if="o.co_supervisor_id">
+                                <tr t-if="thesis_sudo.co_supervisor_id">
                                     <th style="background-color: #f4f6f8;">Co-Supervisor</th>
-                                    <td><t t-out="o.co_supervisor_id.sudo().name"/></td>
+                                    <td><t t-out="thesis_sudo.co_supervisor_id.name"/></td>
                                 </tr>
                                 <tr>
                                     <th style="background-color: #f4f6f8;">Proposal Approved Date</th>
                                     <td>
-                                        <span t-if="o.proposal_approved_date" t-field="o.proposal_approved_date"/>
+                                        <span t-if="thesis_sudo.proposal_approved_date" t-field="thesis_sudo.proposal_approved_date"/>
                                         <t t-else="">-</t>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th style="background-color: #f4f6f8;">Thesis Approved Date</th>
                                     <td>
-                                        <span t-if="o.thesis_approved_date" t-field="o.thesis_approved_date"/>
+                                        <span t-if="thesis_sudo.thesis_approved_date" t-field="thesis_sudo.thesis_approved_date"/>
                                         <t t-else="">-</t>
                                     </td>
                                 </tr>
-                                <tr t-if="o.graduation_id">
+                                <tr t-if="thesis_sudo.graduation_id">
                                     <th style="background-color: #f4f6f8;">Graduation Schedule</th>
                                     <td>
-                                        <strong><t t-out="o.graduation_id.display_name"/></strong>
-                                        <t t-if="o.graduation_location">
-                                            — <t t-out="o.graduation_location"/>
+                                        <strong><t t-out="thesis_sudo.graduation_id.display_name"/></strong>
+                                        <t t-if="thesis_sudo.graduation_location">
+                                            — <t t-out="thesis_sudo.graduation_location"/>
                                         </t>
                                     </td>
                                 </tr>
@@ -93,11 +94,11 @@
                             <tbody>
                                 <tr>
                                     <td style="padding: 12px;">
-                                        <div><strong t-out="(o.yudisium_supervisor_by_id or o.supervisor_id).sudo().name or '-'"/></div>
+                                        <div><strong t-out="(thesis_sudo.yudisium_supervisor_by_id or thesis_sudo.supervisor_id).name or '-'"/></div>
                                         <div style="margin-top: 8px;">
-                                            <t t-if="o.yudisium_supervisor_approved">
+                                            <t t-if="thesis_sudo.yudisium_supervisor_approved">
                                                 <span style="color: #198754; font-weight: bold;">APPROVED</span><br/>
-                                                <small t-if="o.yudisium_supervisor_date" t-field="o.yudisium_supervisor_date"/>
+                                                <small t-if="thesis_sudo.yudisium_supervisor_date" t-field="thesis_sudo.yudisium_supervisor_date"/>
                                             </t>
                                             <t t-else="">
                                                 <span style="color: #6c757d;">Pending</span>
@@ -105,11 +106,11 @@
                                         </div>
                                     </td>
                                     <td style="padding: 12px;">
-                                        <div><strong t-out="(o.yudisium_advisor_by_id or o.advisor_id).sudo().name or '-'"/></div>
+                                        <div><strong t-out="(thesis_sudo.yudisium_advisor_by_id or thesis_sudo.advisor_id).name or '-'"/></div>
                                         <div style="margin-top: 8px;">
-                                            <t t-if="o.yudisium_advisor_approved">
+                                            <t t-if="thesis_sudo.yudisium_advisor_approved">
                                                 <span style="color: #198754; font-weight: bold;">APPROVED</span><br/>
-                                                <small t-if="o.yudisium_advisor_date" t-field="o.yudisium_advisor_date"/>
+                                                <small t-if="thesis_sudo.yudisium_advisor_date" t-field="thesis_sudo.yudisium_advisor_date"/>
                                             </t>
                                             <t t-else="">
                                                 <span style="color: #6c757d;">Pending</span>
@@ -117,11 +118,11 @@
                                         </div>
                                     </td>
                                     <td style="padding: 12px;">
-                                        <div><strong t-out="(o.yudisium_dean_by_id or o.dean_id).sudo().name or '-'"/></div>
+                                        <div><strong t-out="(thesis_sudo.yudisium_dean_by_id or thesis_sudo.dean_id).name or '-'"/></div>
                                         <div style="margin-top: 8px;">
-                                            <t t-if="o.yudisium_dean_approved">
+                                            <t t-if="thesis_sudo.yudisium_dean_approved">
                                                 <span style="color: #198754; font-weight: bold;">APPROVED</span><br/>
-                                                <small t-if="o.yudisium_dean_date" t-field="o.yudisium_dean_date"/>
+                                                <small t-if="thesis_sudo.yudisium_dean_date" t-field="thesis_sudo.yudisium_dean_date"/>
                                             </t>
                                             <t t-else="">
                                                 <span style="color: #6c757d;">Pending</span>

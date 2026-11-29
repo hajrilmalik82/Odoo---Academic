@@ -81,18 +81,3 @@ registry.category("web_tour.tours").add("campus_portal_khs_transcript_ui_tour", 
         },
     ],
 });
-
-registry.category("web_tour.tours").add("campus_portal_homepage_tab_ui_tour", {
-    url: "/",
-    steps: () => [
-        {
-            content: "Click Student Portal portfolio tab on homepage",
-            trigger: "#tab-portal",
-            run: "click",
-        },
-        {
-            content: "Verify Student Portal tab pane becomes active",
-            trigger: "#content-portal.active",
-        },
-    ],
-});

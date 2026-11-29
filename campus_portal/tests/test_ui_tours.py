@@ -39,6 +39,3 @@ class TestCampusPortalUiTours(CampusHttpCommon):
             'campus_portal_khs_transcript_ui_tour',
             login=self.student_user.login,
         )
-
-    def test_04_public_homepage_portal_tab_ui_tour(self):
-        self.start_tour('/', 'campus_portal_homepage_tab_ui_tour')

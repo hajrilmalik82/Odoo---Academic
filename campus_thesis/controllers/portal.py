@@ -9,6 +9,8 @@ import zipfile
 
 from odoo import http, _
 from odoo.addons.campus_core.portal_utils import (
+    ensure_active_student,
+    normalize_report_params,
     pop_flash_messages,
     redirect_with_error as _redirect_with_error,
     redirect_with_success as _redirect_with_success,
@@ -17,14 +19,15 @@ from odoo.addons.campus_core.portal_utils import (
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
-from odoo.tools import str2bool
 
 _logger = logging.getLogger(__name__)
 
 _MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB safety cap
 _MAX_FILENAME_LEN = 180
+_MAX_TITLE_LEN = 300
+_MAX_MILESTONE_LEN = 255
+_MAX_TEXT_LEN = 10000
 _MAX_PROGRESS_LOGS = 100
-_ALLOWED_REPORT_TYPES = frozenset({'pdf', 'html'})
 _ALLOWED_UPLOAD_EXTENSIONS = {'.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'}
 _DANGEROUS_UPLOAD_PREFIXES = (
     b'<!doctype html',
@@ -48,17 +51,6 @@ def _thesis_page(thesis_id, *_args, **_kwargs):
 
 
 class CampusThesisPortal(CustomerPortal):
-
-    def _ensure_active_student(self, partner):
-        if not partner.is_student or partner.student_status != 'active':
-            raise UserError(_("Only active students can modify thesis records."))
-
-    def _normalize_report_params(self, report_type, download):
-        if report_type not in _ALLOWED_REPORT_TYPES:
-            report_type = 'pdf'
-        if not isinstance(download, bool):
-            download = str2bool(str(download), default=False)
-        return report_type, download
 
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
@@ -124,7 +116,13 @@ class CampusThesisPortal(CustomerPortal):
                 except zipfile.BadZipFile:
                     signature_ok = False
         elif ext == '.doc':
-            signature_ok = raw.startswith(b'\xd0\xcf\x11\xe0')
+            signature_ok = (
+                raw.startswith(b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1')
+                and (
+                    b'WordDocument' in raw
+                    or b'W\x00o\x00r\x00d\x00D\x00o\x00c\x00u\x00m\x00e\x00n\x00t' in raw
+                )
+            )
         else:
             signature_ok = False
         if not signature_ok:
@@ -199,6 +197,8 @@ class CampusThesisPortal(CustomerPortal):
         research_topic = (post.get('research_topic') or '').strip()
         if not title:
             raise ValidationError(_("Thesis title is required."))
+        if len(title) > _MAX_TITLE_LEN or len(research_topic) > _MAX_TEXT_LEN:
+            raise ValidationError(_("Thesis title or research topic exceeds the maximum allowed length."))
 
         supervisor_id, co_supervisor_id = self._parse_supervisor_ids(post)
 
@@ -238,9 +238,11 @@ class CampusThesisPortal(CustomerPortal):
         proposal_logs = thesis.progress_line_ids.filtered(lambda l: l.stage == 'proposal')
         thesis_logs = thesis.progress_line_ids.filtered(lambda l: l.stage == 'thesis')
 
+        has_campus_portal = 'campus_portal' in request.env['ir.module.module'].sudo()._installed()
         values = self._prepare_portal_layout_values()
         values.update({
             'thesis': thesis,
+            'has_campus_portal': has_campus_portal,
             'primary_lecturers': primary_lecturers,
             'co_lecturers': co_lecturers,
             'thesis_course_enrolled': thesis_course_enrolled,
@@ -258,18 +260,21 @@ class CampusThesisPortal(CustomerPortal):
         thesis = self._get_own_thesis(thesis_id)
         if not thesis:
             return _redirect_with_error('/my/thesis', _("That thesis record is not available."))
-        self._ensure_active_student(request.env.user.partner_id)
+        ensure_active_student(request.env.user.partner_id, _("Only active students can modify thesis records."))
 
         if thesis.state not in ('draft', 'supervisor_rejected', 'proposal'):
             raise UserError(_("Thesis details can no longer be modified in the current status."))
 
         title = (post.get('title') or '').strip()
+        research_topic = (post.get('research_topic') or '').strip()
         if not title:
             raise ValidationError(_("Thesis title cannot be empty."))
+        if len(title) > _MAX_TITLE_LEN or len(research_topic) > _MAX_TEXT_LEN:
+            raise ValidationError(_("Thesis title or research topic exceeds the maximum allowed length."))
 
         vals = {
             'title': title,
-            'research_topic': (post.get('research_topic') or '').strip(),
+            'research_topic': research_topic,
         }
         if thesis.state in ('draft', 'supervisor_rejected'):
             supervisor_id, co_supervisor_id = self._parse_supervisor_ids(post)
@@ -287,7 +292,7 @@ class CampusThesisPortal(CustomerPortal):
         thesis = self._get_own_thesis(thesis_id)
         if not thesis:
             return _redirect_with_error('/my/thesis', _("That thesis record is not available."))
-        self._ensure_active_student(request.env.user.partner_id)
+        ensure_active_student(request.env.user.partner_id, _("Only active students can modify thesis records."))
         thesis.action_submit_supervisor()
         return _redirect_with_success(
             '/my/thesis/%s' % thesis.id,
@@ -300,7 +305,7 @@ class CampusThesisPortal(CustomerPortal):
         thesis = self._get_own_thesis(thesis_id)
         if not thesis:
             return _redirect_with_error('/my/thesis', _("That thesis record is not available."))
-        self._ensure_active_student(request.env.user.partner_id)
+        ensure_active_student(request.env.user.partner_id, _("Only active students can modify thesis records."))
         if thesis.state != 'supervisor_rejected':
             raise UserError(_(
                 "Only rejected supervision requests can be returned to Draft from the student portal."
@@ -317,7 +322,7 @@ class CampusThesisPortal(CustomerPortal):
         thesis = self._get_own_thesis(thesis_id)
         if not thesis:
             return _redirect_with_error('/my/thesis', _("That thesis record is not available."))
-        self._ensure_active_student(request.env.user.partner_id)
+        ensure_active_student(request.env.user.partner_id, _("Only active students can modify thesis records."))
         if thesis.state not in ('proposal', 'thesis'):
             raise UserError(_("Progress logs can only be added during Proposal or Thesis stages."))
         if len(thesis.progress_line_ids) >= _MAX_PROGRESS_LOGS:
@@ -330,6 +335,8 @@ class CampusThesisPortal(CustomerPortal):
         description = (post.get('description') or '').strip()
         if not milestone or not description:
             raise ValidationError(_("Milestone and progress notes are required."))
+        if len(milestone) > _MAX_MILESTONE_LEN or len(description) > _MAX_TEXT_LEN:
+            raise ValidationError(_("Milestone or progress notes exceed the maximum allowed length."))
 
         try:
             progress_percent = float(post.get('progress_percent') or 0.0)
@@ -363,7 +370,7 @@ class CampusThesisPortal(CustomerPortal):
         thesis = self._get_own_thesis(thesis_id)
         if not thesis:
             return _redirect_with_error('/my/thesis', _("That thesis record is not available."))
-        self._ensure_active_student(request.env.user.partner_id)
+        ensure_active_student(request.env.user.partner_id, _("Only active students can modify thesis records."))
         thesis.action_start_thesis()
         return _redirect_with_success(
             '/my/thesis/%s' % thesis.id,
@@ -379,7 +386,7 @@ class CampusThesisPortal(CustomerPortal):
         thesis = self._get_own_thesis(thesis_id)
         if not thesis:
             return _redirect_with_error('/my/thesis', _("That thesis record is not available."))
-        self._ensure_active_student(request.env.user.partner_id)
+        ensure_active_student(request.env.user.partner_id, _("Only active students can modify thesis records."))
         if thesis.state != 'yudisium_docs':
             raise UserError(_("Yudisium documents can only be uploaded during Yudisium Filing."))
 
@@ -408,7 +415,7 @@ class CampusThesisPortal(CustomerPortal):
         thesis = self._get_own_thesis(thesis_id)
         if not thesis:
             return _redirect_with_error('/my/thesis', _("That thesis record is not available."))
-        self._ensure_active_student(request.env.user.partner_id)
+        ensure_active_student(request.env.user.partner_id, _("Only active students can modify thesis records."))
         thesis.action_submit_yudisium()
         return _redirect_with_success(
             '/my/thesis/%s' % thesis.id,
@@ -420,7 +427,7 @@ class CampusThesisPortal(CustomerPortal):
         thesis = self._get_own_thesis(thesis_id)
         if not thesis:
             return _redirect_with_error('/my/thesis', _("That thesis record is not available."))
-        report_type, download = self._normalize_report_params(report_type, download)
+        report_type, download = normalize_report_params(report_type, download)
         return self._show_report(
             model=thesis,
             report_type=report_type,

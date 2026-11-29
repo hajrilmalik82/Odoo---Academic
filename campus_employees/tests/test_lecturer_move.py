@@ -206,3 +206,12 @@ class TestLecturerMove(CampusCommon):
         student.student_status = 'graduated'
         self.mover.program_id = self.elsewhere_program
         self.assertEqual(self.mover.program_id, self.elsewhere_program)
+
+    def test_completed_archived_semester_schedules_do_not_block_lecturer_transfer(self):
+        self._teaches()
+        self.year.active = False
+        self.mover.write({
+            'faculty_id': self.elsewhere.id,
+            'program_id': self.elsewhere_program.id,
+        })
+        self.assertEqual(self.mover.program_id, self.elsewhere_program)

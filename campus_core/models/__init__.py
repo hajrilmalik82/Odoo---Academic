@@ -6,7 +6,9 @@ from . import academic_facility
 from . import academic_subject
 from . import academic_class
 from . import academic_class_schedule
+from . import academic_course_package
 from . import academic_krs
+from . import academic_krs_line
 from . import academic_khs
 from . import hr_department
 from . import res_partner

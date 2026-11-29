@@ -13,8 +13,13 @@ class CampusBuilding(models.Model):
     )
 
     name = fields.Char(string='Name', required=True)
-    code = fields.Char(string='Code')
+    code = fields.Char(string='Code', copy=False)
     location = fields.Char(string='Location', required=True, help="Example: Campus A Sudirman")
+
+    def copy(self, default=None):
+        default = dict(default or {})
+        default.setdefault('name', _("%s (Copy)") % self.name)
+        return super().copy(default)
 
 
 class CampusRoom(models.Model):
@@ -28,7 +33,7 @@ class CampusRoom(models.Model):
     )
 
     name = fields.Char(string='Name', required=True)
-    building_id = fields.Many2one('campus.building', string='Building', required=True)
+    building_id = fields.Many2one('campus.building', string='Building', required=True, ondelete='restrict')
     capacity = fields.Integer(string='Capacity', required=True)
     room_type = fields.Selection([
         ('theory', 'Theory'),
@@ -40,3 +45,29 @@ class CampusRoom(models.Model):
         for record in self:
             if record.capacity <= 0:
                 raise ValidationError(_("Room capacity must be greater than zero."))
+        saved = self.filtered(lambda r: isinstance(r.id, int))
+        if not saved:
+            return
+        schedules = self.env['academic.class.schedule'].sudo().search([
+            ('room_id', 'in', saved.ids),
+        ])
+        if schedules:
+            schedules._lock_for_enrolment()
+            counts = schedules._enrolled_counts()
+            for schedule in schedules:
+                enrolled = counts.get(schedule.id, 0)
+                if enrolled and schedule.room_id.capacity < enrolled:
+                    raise ValidationError(_(
+                        "Cannot lower capacity of room '%(room)s' to %(capacity)s: schedule "
+                        "'%(schedule)s' already has %(enrolled)s enrolled student(s)."
+                    ) % {
+                        'room': schedule.room_id.display_name,
+                        'capacity': schedule.room_id.capacity,
+                        'schedule': schedule.display_name,
+                        'enrolled': enrolled,
+                    })
+
+    def copy(self, default=None):
+        default = dict(default or {})
+        default.setdefault('name', _("%s (Copy)") % self.name)
+        return super().copy(default)

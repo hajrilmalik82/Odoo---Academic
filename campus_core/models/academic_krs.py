@@ -4,111 +4,12 @@ from odoo import _, api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_compare
 
-from .academic_subject import SEMESTER_SELECTION
-
 _logger = logging.getLogger(__name__)
 
 # Unforgeable per-process sentinel: guarantees that transitioning a KRS into
 # 'locked' happens exclusively through action_lock() so the corresponding KHS
 # and grade-entry activities are always generated.
 _KRS_LOCK_TOKEN = object()
-
-
-class AcademicCoursePackage(models.Model):
-    _name = 'academic.course.package'
-    _description = 'Academic Course Package'
-
-    name = fields.Char(string='Name', required=True)
-    program_id = fields.Many2one('academic.program', string='Program', required=True)
-    academic_year_id = fields.Many2one('academic.year', string='Academic Year', required=True)
-    semester = fields.Selection(SEMESTER_SELECTION, string='Semester')
-    total_credits = fields.Integer(string='Total Credits', compute='_compute_total_credits', store=True)
-    line_ids = fields.One2many('academic.course.package.line', 'package_id', string='Lines')
-
-    @api.constrains('program_id', 'academic_year_id')
-    def _check_lines_program(self):
-        for package in self:
-            mismatched = package.line_ids.filtered(
-                lambda line: line.subject_id.program_id and line.subject_id.program_id != package.program_id
-            )
-            if mismatched:
-                raise ValidationError(_(
-                    "Subject '%(subject)s' does not belong to program '%(program)s'."
-                ) % {
-                    'subject': mismatched[0].subject_id.display_name,
-                    'program': package.program_id.display_name,
-                })
-            if package.academic_year_id:
-                term_mismatch = package.line_ids.filtered(
-                    lambda line: line.subject_id.term_type
-                    and line.subject_id.term_type not in ('both', package.academic_year_id.term_type)
-                )
-                if term_mismatch:
-                    raise ValidationError(_(
-                        "Subject '%(subject)s' is not offered in the %(term)s term."
-                    ) % {
-                        'subject': term_mismatch[0].subject_id.display_name,
-                        'term': package.academic_year_id.display_name,
-                    })
-
-    @api.depends('line_ids.credits', 'line_ids.subject_id.credits')
-    def _compute_total_credits(self):
-        for record in self:
-            record.total_credits = sum(record.line_ids.mapped('credits'))
-
-    @api.depends('name', 'academic_year_id')
-    def _compute_display_name(self):
-        for record in self:
-            if record.name and record.academic_year_id:
-                record.display_name = f"{record.name} - {record.academic_year_id.display_name}"
-            else:
-                record.display_name = record.name or ""
-
-
-class AcademicCoursePackageLine(models.Model):
-    _name = 'academic.course.package.line'
-    _description = 'Academic Course Package Line'
-
-    package_id = fields.Many2one('academic.course.package', string='Package', required=True, ondelete='cascade')
-    program_id = fields.Many2one(related='package_id.program_id', string='Program')
-    subject_id = fields.Many2one(
-        'academic.subject', 
-        string='Subject', 
-        required=True,
-        domain="[('program_id', '=', program_id)]"
-    )
-    credits = fields.Integer(related='subject_id.credits', string='Credits')
-
-    _unique_subject_per_package = models.Constraint(
-        'UNIQUE (package_id, subject_id)',
-        "A subject can only appear once in a course package.",
-    )
-
-    @api.constrains('package_id', 'subject_id')
-    def _check_subject_program(self):
-        for line in self:
-            if (
-                line.package_id.program_id
-                and line.subject_id.program_id
-                and line.subject_id.program_id != line.package_id.program_id
-            ):
-                raise ValidationError(_(
-                    "Subject '%(subject)s' does not belong to program '%(program)s'."
-                ) % {
-                    'subject': line.subject_id.display_name,
-                    'program': line.package_id.program_id.display_name,
-                })
-            if (
-                line.package_id.academic_year_id
-                and line.subject_id.term_type
-                and line.subject_id.term_type not in ('both', line.package_id.academic_year_id.term_type)
-            ):
-                raise ValidationError(_(
-                    "Subject '%(subject)s' is not offered in the %(term)s term."
-                ) % {
-                    'subject': line.subject_id.display_name,
-                    'term': line.package_id.academic_year_id.display_name,
-                })
 
 
 class AcademicKrs(models.Model):
@@ -119,18 +20,11 @@ class AcademicKrs(models.Model):
 
     name = fields.Char(string='KRS Number', required=True, copy=False, readonly=True, default=lambda self: 'New')
     student_id = fields.Many2one('res.partner', string='Student', required=True, domain=[('is_student', '=', True)], ondelete='restrict', index=True)
-    
     academic_year_id = fields.Many2one('academic.year', string='Academic Year', required=True, ondelete='restrict', index=True)
-
     advisor_id = fields.Many2one('hr.employee', related='student_id.academic_advisor_id', string='Academic Advisor', readonly=True)
-    # Snapshot, not a live mirror of where the student studies today. Same
-    # reasoning as `credits` on the KRS line below: depending on student_id
-    # alone copies the faculty and programme when the KRS is created, and never
-    # again. Depending on student_id.program_id meant a programme transfer
-    # rewrote every KRS that student had ever had, locked plans from previous
-    # years included — and a KRS records which programme they were enrolled in
-    # THAT term. The printed document, the PMB jurisdiction rule and every
-    # per-programme report read these as history.
+
+    # Snapshot fields: copied from student_id when created, preserving history
+    # if the student later transfers study programs.
     faculty_id = fields.Many2one(
         'academic.faculty', string='Faculty', compute='_compute_student_info',
         store=True, readonly=False, ondelete='restrict', index=True,
@@ -140,18 +34,48 @@ class AcademicKrs(models.Model):
         store=True, readonly=False, ondelete='restrict', index=True,
     )
 
+    package_id = fields.Many2one('academic.course.package', string='Course Package', ondelete='set null')
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('submitted', 'Waiting for Approval'),
+        ('approved', 'Approved'),
+        ('revision', 'Needs Revision'),
+        ('rejected', 'Rejected'),
+        ('locked', 'Locked'),
+    ], string='Status', default='draft', group_expand=True, tracking=True, index=True, copy=False)
+
+    total_credits = fields.Integer(string='Total Credits', compute='_compute_total_credits', store=True)
+    line_ids = fields.One2many('academic.krs.line', 'krs_id', string='KRS Lines')
+
+    _unique_student_academic_year_term = models.Constraint(
+        'UNIQUE (student_id, academic_year_id)',
+        "A student can only have one KRS per academic year.",
+    )
+
     @api.depends('student_id')
     def _compute_student_info(self):
         for record in self:
-            # Assigned unconditionally, so picking a different student on a
-            # draft replaces both, and clearing the student clears them.
             record.program_id = record.student_id.program_id
             record.faculty_id = record.student_id.faculty_id
+
+    @api.constrains('student_id')
+    def _check_student_is_student(self):
+        for record in self:
+            if record.student_id and not record.student_id.is_student:
+                raise ValidationError(_("A KRS can only be assigned to a contact marked as Student."))
 
     @api.constrains('student_id', 'program_id', 'faculty_id')
     def _check_program_faculty_consistency(self):
         """Prevent cross-faculty spoofing and ensure program/faculty match the student."""
         for record in self:
+            if record.faculty_id and not record.program_id:
+                raise ValidationError(_(
+                    "KRS cannot specify a Faculty without a Study Program."
+                ))
+            if record.program_id and not record.faculty_id:
+                raise ValidationError(_(
+                    "KRS must specify the Faculty matching Study Program '%s'."
+                ) % record.program_id.display_name)
             if record.program_id and record.faculty_id and record.program_id.faculty_id != record.faculty_id:
                 raise ValidationError(_(
                     "Program '%(program)s' does not belong to Faculty '%(faculty)s'."
@@ -162,45 +86,19 @@ class AcademicKrs(models.Model):
             if (
                 record.state in self._EDITABLE_STATES
                 and record.student_id.program_id
-                and record.program_id
                 and record.program_id != record.student_id.program_id
             ):
                 raise ValidationError(_(
                     "KRS study program '%(krs_program)s' must match student %(student)s's "
                     "study program '%(student_program)s'."
                 ) % {
-                    'krs_program': record.program_id.display_name,
+                    'krs_program': record.program_id.display_name or '-',
                     'student': record.student_id.display_name,
                     'student_program': record.student_id.program_id.display_name,
                 })
 
-
-
-    package_id = fields.Many2one('academic.course.package', string='Course Package')
-    state = fields.Selection([
-        ('draft', 'Draft'), 
-        ('submitted', 'Waiting for Approval'), 
-        ('approved', 'Approved'),
-        ('revision', 'Needs Revision'),
-        ('rejected', 'Rejected'),
-        ('locked', 'Locked')
-    ], string='Status', default='draft', group_expand=True, tracking=True, index=True, copy=False)
-    
-    total_credits = fields.Integer(string='Total Credits', compute='_compute_total_credits', store=True)
-    line_ids = fields.One2many('academic.krs.line', 'krs_id', string='KRS Lines')
-
-    _unique_student_academic_year_term = models.Constraint(
-        'UNIQUE (student_id, academic_year_id)',
-        "A student can only have one KRS per academic year.",
-    )
-
     def _get_report_base_filename(self):
-        """Filename for a KRS downloaded from the portal.
-
-        Not a base-model method: portal's _show_report calls it when building the
-        Content-Disposition header, and every model printed that way defines its
-        own. Without it a student downloading their KRS would hit an AttributeError.
-        """
+        """Filename for a KRS downloaded from the portal."""
         self.ensure_one()
         return 'KRS - %s' % (self.student_id.name or self.name)
 
@@ -248,7 +146,6 @@ class AcademicKrs(models.Model):
             ))
         return max_credits
 
-    # A KRS is only editable while the student is still filling it in.
     _EDITABLE_STATES = ('draft', 'revision')
 
     def _check_content_write_allowed(self, vals):
@@ -262,9 +159,7 @@ class AcademicKrs(models.Model):
         if not is_admin and 'name' in vals:
             raise AccessError(_("Only Campus Administrators can modify a KRS number."))
         if not is_registrar and self.env.user.has_group('base.group_user'):
-            # Lecturers only hold write access on academic.krs to review
-            # (approve / request revision / reject) their advisees' submitted plans.
-            disallowed = set(vals) - {'state'}
+            disallowed = set(vals) - {'state', 'message_main_attachment_id'}
             if disallowed:
                 raise AccessError(_(
                     "Lecturers cannot modify KRS details (%s); only Academic Staff or "
@@ -307,10 +202,20 @@ class AcademicKrs(models.Model):
         ('submitted', 'rejected'),
     }
 
+    def _is_assigned_advisor(self, user):
+        """Return True iff ``user`` has an active employee record equal to ``self.advisor_id``.
+
+        Avoids ``record.advisor_id in user.employee_ids`` directly because in
+        Odoo ORM an empty recordset ``hr.employee()`` is considered a subset of
+        every recordset (`set().issubset(...) == True`).
+        """
+        self.ensure_one()
+        if not self.advisor_id:
+            return False
+        active_employees = user.with_context(active_test=True).employee_ids.sudo().filtered('active')
+        return self.advisor_id.id in active_employees.ids
+
     def _check_state_transition_allowed(self, new_state):
-        # The state graph is a data-integrity rule, not a permission, so it holds
-        # for everyone: administrators and sudo'd code included. Only the role
-        # checks further down are relaxed.
         for record in self:
             if record.state == new_state:
                 continue
@@ -342,7 +247,7 @@ class AcademicKrs(models.Model):
                 ))
             if transition in self._ADMIN_STATE_TRANSITIONS:
                 raise AccessError(_("Only Campus Administrators can perform this KRS status change."))
-            if transition in self._ADVISOR_REVIEW_TRANSITIONS and record.advisor_id not in user.employee_ids:
+            if transition in self._ADVISOR_REVIEW_TRANSITIONS and not record._is_assigned_advisor(user):
                 raise AccessError(_("Only the assigned Academic Advisor or Academic Admin can review this KRS."))
 
     def write(self, vals):
@@ -369,22 +274,11 @@ class AcademicKrs(models.Model):
 
     @api.constrains('state')
     def _check_submission_requirements(self):
-        """Enforce the submission rules on every path into 'submitted'.
-
-        These checks used to live inside action_submit() only, so a student
-        could skip all of them by writing the field directly over RPC
-        (/web/dataset/call_kw is auth="user", and portal users are users).
-        As a constraint they run on any write, import or server action, and
-        crucially they still run under sudo(), unlike access rules.
-        """
         submitted = self.filtered(lambda record: record.state == 'submitted')
         if submitted:
             submitted._validate_for_submission()
 
     # --- submission rules -------------------------------------------------
-    # Split out of a single ~110-line method of numbered comment blocks.
-    # Each rule is named, so a failure points at a rule instead of a line number,
-    # and each can be called on its own from a test.
 
     def _passed_subject_ids(self):
         """Subjects each student has already passed, in one query for the batch."""
@@ -408,18 +302,19 @@ class AcademicKrs(models.Model):
 
     def _check_student_active(self):
         self.ensure_one()
-        if self.student_id.student_status != 'active':
+        if not self.student_id.is_student or self.student_id.student_status != 'active':
             raise ValidationError(_("Student status must be active to submit a KRS."))
 
     def _check_registration_period(self):
-        """Enforced for students only: staff may register on their behalf late."""
+        """Enforced for students only, evaluated in the institution's timezone."""
         self.ensure_one()
         if self.env.user.has_group('base.group_user'):
             return
         year = self.academic_year_id
         if not year.active or not year.krs_start_date or not year.krs_end_date:
             raise ValidationError(_("Academic year KRS period is not configured."))
-        if not (year.krs_start_date <= fields.Date.context_today(self) <= year.krs_end_date):
+        today = self.env['academic.year']._campus_today()
+        if not (year.krs_start_date <= today <= year.krs_end_date):
             raise ValidationError(_("Current date is outside the allowed KRS period."))
 
     def _check_advisor_assigned(self):
@@ -472,15 +367,17 @@ class AcademicKrs(models.Model):
                     }
                 )
 
-    def _check_section_quota(self):
-        """Seats belong to the section's room, not to the class as a whole.
-
-        This KRS is excluded from the count so the student is not measured
-        against the seat they already hold.
-        """
+    def _check_section_quota(self, all_enrolled_counts=None):
+        """Seats belong to the section's room, not to the class as a whole."""
         self.ensure_one()
         schedules = self.line_ids.mapped('schedule_id')
-        taken_by_schedule = schedules._enrolled_counts(exclude_krs=self)
+        if all_enrolled_counts is None:
+            taken_by_schedule = schedules._enrolled_counts(exclude_krs=self)
+            subtract_self = False
+        else:
+            taken_by_schedule = all_enrolled_counts
+            subtract_self = self.state in self.env['academic.class.schedule']._ENROLLED_KRS_STATES
+
         for line in self.line_ids:
             schedule = line.schedule_id
             capacity = schedule.room_capacity
@@ -488,7 +385,7 @@ class AcademicKrs(models.Model):
                 raise ValidationError(
                     _("Schedule '%s' has no room capacity set.") % schedule.display_name
                 )
-            taken = taken_by_schedule.get(schedule.id, 0)
+            taken = taken_by_schedule.get(schedule.id, 0) - (1 if subtract_self else 0)
             if taken >= capacity:
                 raise ValidationError(
                     _("Class '%(name)s' is full (%(taken)s / %(capacity)s seats taken).") % {
@@ -512,10 +409,7 @@ class AcademicKrs(models.Model):
                     )
 
     def _validate_for_submission(self):
-        """Every rule a KRS must satisfy to be submitted for approval."""
-        # Claim the seat locks before counting anything, so two students
-        # submitting into the same section cannot both read the last seat as free.
-        self.mapped('line_ids.schedule_id')._lock_for_enrolment()
+        """Validate cheap invariants first, then acquire seat locks & verify quotas."""
         passed_by_student = self._passed_subject_ids()
         for record in self:
             record._check_lines_ready()
@@ -524,41 +418,45 @@ class AcademicKrs(models.Model):
             record._check_advisor_assigned()
             record._check_credit_limit()
             record._check_subjects_valid(passed_by_student.get(record.student_id.id, set()))
-            record._check_section_quota()
             record._check_no_schedule_overlap()
 
+        # Acquire row locks only after local checks pass to minimize contention
+        # during peak KRS registration, then compute seat counts once for the batch.
+        all_schedules = self.mapped('line_ids.schedule_id')
+        all_schedules._lock_for_enrolment()
+        batch_counts = all_schedules._enrolled_counts()
+        added_per_schedule = {}
+        for record in self:
+            record._check_section_quota(all_enrolled_counts=batch_counts)
+            # Account for seats claimed earlier in the same multi-record batch
+            # when two students in one batch submit into the same section.
+            if record.state not in self.env['academic.class.schedule']._ENROLLED_KRS_STATES:
+                for sched in record.line_ids.mapped('schedule_id'):
+                    added_per_schedule[sched.id] = added_per_schedule.get(sched.id, 0) + 1
+                    if batch_counts.get(sched.id, 0) + added_per_schedule[sched.id] > sched.room_capacity:
+                        raise ValidationError(
+                            _("Class '%(name)s' is full (%(taken)s / %(capacity)s seats taken).") % {
+                                'name': sched.display_name,
+                                'taken': sched.room_capacity,
+                                'capacity': sched.room_capacity,
+                            }
+                        )
 
     def action_submit(self):
         if any(record.state not in ('draft', 'revision') for record in self):
             raise ValidationError(_("Only draft or revision KRS records can be submitted."))
-        # The submission checks run from _check_submission_requirements, triggered by
-        # this write. Keeping them in the constraint means the button and a raw
-        # write() are validated identically.
         self.write({'state': 'submitted'})
         self.activity_feedback(['campus_core.mail_activity_type_krs_revision'])
         self._schedule_advisor_review()
 
     def _schedule_advisor_review(self):
-        """Put the submitted KRS on the advisor's activity list.
-
-        data/mail_activity_type_data.xml shipped three activity types whose
-        delay_count encoded a chasing workflow - Review KRS three days after
-        submission - that nothing ever scheduled. They appeared in the Schedule
-        Activity dropdown as manual options nobody was prompted to use, and a
-        reader of the data files reasonably concluded the workflow existed.
-        """
         activity_type = self.env.ref('campus_core.mail_activity_type_krs_review', raise_if_not_found=False)
         if not activity_type:
             return
         for record in self:
             advisor_user = record.advisor_id.user_id
             if not advisor_user:
-                # No account to chase. The advisor-assigned submission rule
-                # already guarantees there IS an advisor; it cannot guarantee
-                # they have a login.
                 continue
-            # The name is bound first: an empty-string literal on the same
-            # line as _() makes the gettext extractor warn about an empty msgid.
             student_name = record.student_id.name or '-'
             record.activity_schedule(
                 'campus_core.mail_activity_type_krs_review',
@@ -572,7 +470,7 @@ class AcademicKrs(models.Model):
         if self.env.su or user.has_group('campus_core.group_campus_administrator'):
             return
         for record in self:
-            if record.advisor_id not in user.employee_ids:
+            if not record._is_assigned_advisor(user):
                 raise AccessError(_(
                     "Only the assigned Academic Advisor or Academic Admin can review this KRS."
                 ))
@@ -592,9 +490,6 @@ class AcademicKrs(models.Model):
                 raise ValidationError(_("Only submitted KRS records can be sent for revision."))
             record._check_advisor_review_rights()
             record.state = 'revision'
-            # Close the review activity this answers. Only schedule a backend
-            # activity if the student account is an internal user; portal users
-            # have no backend activity systray, so notify them via chatter.
             record.activity_feedback(['campus_core.mail_activity_type_krs_review'])
             student_user = record.student_id.user_ids[:1]
             if student_user and revision_type and student_user._is_internal():
@@ -664,19 +559,12 @@ class AcademicKrs(models.Model):
                 )
 
     def action_unlock(self):
-        """Unlock a locked KRS back to Approved state.
-        Restricted to Campus Administrators only. The linked KHS is NOT deleted
-        to preserve any grade data that may have already been entered.
-        """
         if not self.env.su and not self.env.user.has_group('campus_core.group_campus_administrator'):
-            raise AccessError(_(
-                "Only Campus Administrators can unlock a KRS record."
-            ))
+            raise AccessError(_("Only Campus Administrators can unlock a KRS record."))
         for record in self:
             if record.state != 'locked':
                 raise ValidationError(_(
-                    "Only locked KRS records can be unlocked. "
-                    "'%(name)s' is currently '%(state)s'."
+                    "Only locked KRS records can be unlocked. '%(name)s' is currently '%(state)s'."
                 ) % {'name': record.name, 'state': record.state})
         if self:
             self.write({'state': 'approved'})
@@ -693,16 +581,6 @@ class AcademicKrs(models.Model):
             self.write({'state': 'draft'})
 
     def _check_no_orphan_khs(self, action_phrase):
-        """Refuse while a KHS for the same student and term still stands.
-
-        A KHS outlives its KRS on purpose: action_unlock keeps it so entered
-        grades are not lost. But a KHS whose study plan is gone is an orphan. It
-        keeps feeding res.partner._compute_cgpa, keeps setting next term's
-        credit cap through _get_max_credits_allowed, and still prints on the
-        transcript, with nothing left to justify it.
-
-        Shared by write, action_set_draft, and unlink deliberately.
-        """
         if not self:
             return
         existing_pairs = {
@@ -732,146 +610,7 @@ class AcademicKrs(models.Model):
                 self.program_id = self.package_id.program_id
             if self.package_id.academic_year_id:
                 self.academic_year_id = self.package_id.academic_year_id
-                
-            # Clear existing lines and add new ones from package
             lines = [Command.clear()]
             for pkg_line in self.package_id.line_ids:
-                lines.append(Command.create({
-                    'subject_id': pkg_line.subject_id.id,
-                }))
+                lines.append(Command.create({'subject_id': pkg_line.subject_id.id}))
             self.line_ids = lines
-
-class AcademicKrsLine(models.Model):
-    _name = 'academic.krs.line'
-    _description = 'Academic KRS Line'
-
-    krs_id = fields.Many2one('academic.krs', string='KRS', required=True, ondelete='cascade', index=True)
-    student_id = fields.Many2one(related='krs_id.student_id', string='Student', store=True)
-    state = fields.Selection(related='krs_id.state', string='Status', store=True)
-    # Indexed: every seat count groups academic_krs_line by this column, and
-    # the student record rules filter on it. Restrict prevents deleting a class
-    # or schedule that is referenced by an enrolled study plan.
-    schedule_id = fields.Many2one(
-        'academic.class.schedule', string='Schedule', ondelete='restrict', index=True,
-    )
-    class_id = fields.Many2one(related='schedule_id.class_id', store=True)
-    subject_id = fields.Many2one(
-        'academic.subject', string='Subject', compute='_compute_subject_id',
-        store=True, readonly=False, ondelete='restrict',
-    )
-    # Snapshot, not a live related. Depending on subject_id alone means the SKS
-    # is copied when the subject is chosen and never again, so editing a
-    # subject's credits later cannot rewrite study plans that were already
-    # approved; read-only so users/RPC cannot forge arbitrary credit totals.
-    credits = fields.Integer(string='Credits', compute='_compute_credits', store=True, readonly=True)
-
-    _credits_non_negative = models.Constraint(
-        'CHECK (credits >= 0)',
-        "KRS line credits cannot be negative.",
-    )
-
-    @api.depends('schedule_id')
-    def _compute_subject_id(self):
-        for record in self:
-            # Assigned unconditionally so clearing the schedule also clears the
-            # subject it implied, instead of leaving a stale one behind.
-            record.subject_id = record.schedule_id.class_id.subject_id
-
-    @api.depends('subject_id')
-    def _compute_credits(self):
-        for record in self:
-            # Assigned unconditionally, like _compute_subject_id above: with the
-            # `if` in place, clearing the subject left the old SKS behind and the
-            # KRS total kept counting credits for a line that no longer has a
-            # subject. A falsy subject yields 0.
-            record.credits = record.subject_id.credits
-
-    @api.constrains('subject_id', 'schedule_id', 'krs_id')
-    def _check_schedule_subject(self):
-        """Ensure every line names a subject and any assigned schedule matches it."""
-        for record in self:
-            if not record.subject_id:
-                raise ValidationError(_("Each KRS line must specify a subject."))
-            if record.schedule_id and record.schedule_id.class_id.subject_id != record.subject_id:
-                raise ValidationError(_(
-                    "Schedule '%(schedule)s' belongs to a different subject than '%(subject)s'."
-                ) % {
-                    'schedule': record.schedule_id.display_name,
-                    'subject': record.subject_id.display_name,
-                })
-
-    @api.constrains('schedule_id', 'krs_id')
-    def _check_schedule_academic_year(self):
-        """A study plan may only hold classes offered in its own academic year."""
-        for record in self:
-            schedule = record.schedule_id
-            if not schedule or not record.krs_id:
-                continue
-            if schedule.class_id.academic_year_id != record.krs_id.academic_year_id:
-                raise ValidationError(_(
-                    "Schedule '%(schedule)s' belongs to a different academic year "
-                    "than this KRS."
-                ) % {'schedule': schedule.display_name})
-
-    @api.onchange('subject_id')
-    def _onchange_subject_id(self):
-        if self.subject_id and self.schedule_id and self.schedule_id.class_id.subject_id != self.subject_id:
-            self.schedule_id = False
-
-    # class_id is a stored related on schedule_id.class_id and is NULL for every
-    # line created without a schedule (the package onchange and the KRS
-    # generator wizard both do this). A plain UNIQUE would let those NULL rows
-    # duplicate freely, so the index is restricted to rows that actually have a
-    # class.
-    _unique_class_per_krs = models.UniqueIndex(
-        "(krs_id, class_id) WHERE class_id IS NOT NULL",
-        "A class can only appear once in the same KRS.",
-    )
-    # Every seat count is COUNT(*) WHERE schedule_id = ? AND state IN (...).
-    # With both columns in one index that becomes an index-only scan instead of
-    # a heap lookup per row.
-    _schedule_state_index = models.Index("(schedule_id, state)")
-
-    def _check_krs_editable(self):
-        """Lines follow their KRS: once it is submitted, the content is frozen."""
-        editable = self.env['academic.krs']._EDITABLE_STATES
-        if self.filtered(lambda line: line.krs_id.state not in editable):
-            raise ValidationError(_(
-                "KRS subjects can only be changed while the KRS is in Draft or Needs Revision."
-            ))
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        """Guard line creation against frozen KRS records and credit tampering."""
-        is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
-        if not is_admin and any('credits' in vals for vals in vals_list):
-            raise AccessError(_("Only Campus Administrators can manually override KRS line credits."))
-        krs_ids = {vals['krs_id'] for vals in vals_list if vals.get('krs_id')}
-        if krs_ids:
-            frozen = self.env['academic.krs'].browse(list(krs_ids)).filtered(
-                lambda krs: krs.state not in krs._EDITABLE_STATES
-            )
-            if frozen:
-                raise ValidationError(_(
-                    "KRS subjects can only be added while the KRS is in Draft or Needs Revision."
-                ))
-        return super().create(vals_list)
-
-    def write(self, vals):
-        self._check_krs_editable()
-        is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
-        if not is_admin and 'credits' in vals:
-            raise AccessError(_("Only Campus Administrators can manually override KRS line credits."))
-        if 'krs_id' in vals:
-            target_krs = self.env['academic.krs'].browse(vals['krs_id']) if vals['krs_id'] else self.env['academic.krs']
-            if not target_krs or target_krs.state not in self.env['academic.krs']._EDITABLE_STATES:
-                raise ValidationError(_(
-                    "KRS subjects can only be moved to a KRS in Draft or Needs Revision."
-                ))
-            if not is_admin and any(line.student_id != target_krs.student_id for line in self):
-                raise AccessError(_("KRS lines cannot be moved to another student's KRS."))
-        return super().write(vals)
-
-    def unlink(self):
-        self._check_krs_editable()
-        return super().unlink()

@@ -1,12 +1,5 @@
 /**
- * Website frontend interactions for Campus Website.
- *
- * 1. CampusWebsiteChrome: rewrites header#top tel: links to WhatsApp at runtime
- *    and cleanly restores original DOM state on destroy so Website Builder
- *    Edit/Save never persists mutated markup into ir.ui.view.
- * 2. CampusDemoLogin: handles optional portfolio reviewer demo-login buttons
- *    using form.requestSubmit() so HTML5 validation, CSRF, and anti-bot hooks
- *    remain intact without inline onclick handlers.
+ * Optional Portfolio Showcase interactions (only active when campus_portfolio_demo is installed).
  */
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
@@ -14,14 +7,10 @@ import { registry } from "@web/core/registry";
 const WHATSAPP_URL = "https://wa.me/6281178783903";
 const WHATSAPP_DISPLAY = "081178783903";
 
-export class CampusWebsiteChrome extends Interaction {
+export class CampusPortfolioChrome extends Interaction {
     static selector = "header#top";
 
     start() {
-        this.rewritePhoneLinks();
-    }
-
-    rewritePhoneLinks() {
         for (const link of this.el.querySelectorAll('a[href^="tel:"]')) {
             const snapshot = {
                 href: link.getAttribute("href"),
@@ -100,5 +89,5 @@ export class CampusDemoLogin extends Interaction {
     }
 }
 
-registry.category("public.interactions").add("campus_website.chrome", CampusWebsiteChrome);
-registry.category("public.interactions").add("campus_website.demo_login", CampusDemoLogin);
+registry.category("public.interactions").add("campus_portfolio_demo.chrome", CampusPortfolioChrome);
+registry.category("public.interactions").add("campus_portfolio_demo.demo_login", CampusDemoLogin);

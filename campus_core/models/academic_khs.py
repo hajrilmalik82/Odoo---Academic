@@ -120,8 +120,12 @@ class AcademicKhs(models.Model):
                 raise ValidationError(_(
                     "Finalized KHS records cannot be modified. Ask a Campus Administrator to reopen them first."
                 ))
+            if self.filtered(lambda rec: rec.student_id.student_status == 'graduated'):
+                raise ValidationError(_(
+                    "Grades and transcripts of a graduated student can only be modified by a Campus Administrator."
+                ))
         if not is_registrar:
-            disallowed = set(vals) - {'line_ids'}
+            disallowed = set(vals) - {'line_ids', 'message_main_attachment_id'}
             if disallowed:
                 raise AccessError(_(
                     "Lecturers can only update grade lines, not KHS details (%s)."
@@ -136,6 +140,10 @@ class AcademicKhs(models.Model):
         if not is_admin:
             if self.filtered(lambda rec: rec.state == 'locked'):
                 raise ValidationError(_("Finalized KHS records cannot be deleted."))
+            if self.filtered(lambda rec: rec.student_id.student_status == 'graduated'):
+                raise ValidationError(_(
+                    "Transcripts of a graduated student cannot be deleted."
+                ))
             locked_pairs = {
                 (krs.student_id.id, krs.academic_year_id.id)
                 for krs in self.env['academic.krs'].sudo().search([
@@ -151,6 +159,12 @@ class AcademicKhs(models.Model):
                         "Ask a Campus Administrator to unlock the KRS first."
                     ) % record.name)
         return super().unlink()
+
+    @api.constrains('student_id')
+    def _check_student_is_student(self):
+        for record in self:
+            if record.student_id and not record.student_id.is_student:
+                raise ValidationError(_("A KHS can only be assigned to a contact marked as Student."))
 
     @api.constrains('student_id', 'academic_year_id')
     def _check_requires_approved_krs(self):
@@ -279,22 +293,39 @@ class AcademicKhsLine(models.Model):
                 "Grades of a graduated student can only be modified by a Campus Administrator."
             ))
 
+    def _allowed_line_credits(self, khs, subject):
+        """Return valid non-admin credit values: current subject SKS or snapshotted KRS SKS."""
+        allowed = set()
+        if subject:
+            allowed.add(subject.credits)
+        if khs and subject:
+            krs_lines = self.env['academic.krs.line'].sudo().search([
+                ('krs_id.student_id', '=', khs.student_id.id),
+                ('krs_id.academic_year_id', '=', khs.academic_year_id.id),
+                ('krs_id.state', 'in', ('approved', 'locked')),
+                ('subject_id', '=', subject.id),
+            ])
+            allowed.update(krs_lines.mapped('credits'))
+        return allowed
+
     @api.model_create_multi
     def create(self, vals_list):
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not self.env.su and any(self._COMPUTED_PROTECTED_FIELDS.intersection(vals) for vals in vals_list):
             raise AccessError(_("Letter grades and grade points are computed automatically and cannot be overridden."))
+        khs_ids = {vals['khs_id'] for vals in vals_list if vals.get('khs_id')}
+        khs_by_id = self.env['academic.khs'].sudo().browse(list(khs_ids)).grouped('id') if khs_ids else {}
+        if khs_ids:
+            self._check_khs_mutable(self.env['academic.khs'].browse(list(khs_ids)))
         if not is_admin:
             Subject = self.env['academic.subject'].sudo()
             for vals in vals_list:
                 if 'credits' not in vals:
                     continue
                 subject = Subject.browse(vals['subject_id']) if vals.get('subject_id') else Subject.browse()
-                if not subject or vals['credits'] != subject.credits:
+                khs = khs_by_id.get(vals.get('khs_id'))
+                if vals['credits'] not in self._allowed_line_credits(khs, subject):
                     raise AccessError(_("Only Campus Administrators can manually override KHS line credits."))
-        khs_ids = {vals['khs_id'] for vals in vals_list if vals.get('khs_id')}
-        if khs_ids:
-            self._check_khs_mutable(self.env['academic.khs'].browse(list(khs_ids)))
         cleaned_vals_list = []
         for vals in vals_list:
             vals = dict(vals)
@@ -319,7 +350,12 @@ class AcademicKhsLine(models.Model):
                     if vals.get('subject_id')
                     else line.subject_id
                 )
-                if not target_subject or vals['credits'] != target_subject.credits:
+                target_khs = (
+                    self.env['academic.khs'].sudo().browse(vals['khs_id'])
+                    if vals.get('khs_id')
+                    else line.khs_id
+                )
+                if vals['credits'] not in self._allowed_line_credits(target_khs, target_subject):
                     raise AccessError(_("Only Campus Administrators can manually override KHS line credits."))
         self._check_khs_mutable(self.mapped('khs_id'))
         if not is_registrar:

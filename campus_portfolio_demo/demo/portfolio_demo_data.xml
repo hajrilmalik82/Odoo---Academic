@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_user_portfolio_admin" model="res.users">
+        <field name="name">Campus Demo Administrator</field>
+        <field name="login">admin@kampus.test</field>
+        <field name="password">demo123</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('campus_core.group_campus_administrator')])]"/>
+    </record>
+
+    <record id="param_portfolio_demo_show_login" model="ir.config_parameter">
+        <field name="key">campus_portfolio_demo.show_demo_login</field>
+        <field name="value">1</field>
+    </record>
+
+    <record id="param_portfolio_demo_login_email" model="ir.config_parameter">
+        <field name="key">campus_portfolio_demo.demo_login_email</field>
+        <field name="value">admin@kampus.test</field>
+    </record>
+
+    <record id="param_portfolio_demo_login_password" model="ir.config_parameter">
+        <field name="key">campus_portfolio_demo.demo_login_password</field>
+        <field name="value">demo123</field>
+    </record>
+</odoo>

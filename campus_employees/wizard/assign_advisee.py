@@ -36,7 +36,7 @@ class CampusAdviseeAssign(models.TransientModel):
         # a many2one as "different, or not set", so students with no advisor at
         # all are offered too, while the ones this advisor already has are not.
         domain="[('is_student', '=', True),"
-               " ('student_status', '=', 'active'),"
+               " ('student_status', 'in', ('active', 'leave')),"
                " ('program_id', '!=', False),"
                " ('program_id', '=', advisor_program_id),"
                " ('academic_advisor_id', '!=', advisor_id)]",
@@ -56,12 +56,12 @@ class CampusAdviseeAssign(models.TransientModel):
         if not self.student_ids:
             raise ValidationError(_("Pick at least one student to assign."))
         invalid = self.student_ids.filtered(
-            lambda s: not s.is_student or s.student_status != 'active'
+            lambda s: not s.is_student or s.student_status not in ('active', 'leave')
         )
         if invalid:
             raise ValidationError(_(
-                "Only active students can be assigned to an advisor (invalid: %s)."
-            ) % ', '.join(invalid.mapped('name')))
+                "Only active or on-leave students can be assigned to an advisor (invalid: %s)."
+            ) % ', '.join(invalid.mapped('display_name')))
         # One write for the whole selection: assigning a cohort of forty used to
         # be the obvious place for a loop, and a loop here is forty round trips.
         self.student_ids.write({'academic_advisor_id': self.advisor_id.id})

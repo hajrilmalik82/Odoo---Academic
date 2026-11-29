@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .academic_records_security import _check_program_in_academic_jurisdiction
+
 
 class ResPartner(models.Model):
     """An academic advisor belongs to the student's own programme.
@@ -73,7 +75,28 @@ class ResPartner(models.Model):
                     student_program=student.program_id.name or _("no programme"),
                 ))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            Program = self.env['academic.program'].sudo()
+            for vals in vals_list:
+                if vals.get('is_student'):
+                    prog = Program.browse(vals['program_id']) if vals.get('program_id') else Program
+                    _check_program_in_academic_jurisdiction(self.env, prog)
+        return super().create(vals_list)
+
     def write(self, vals):
+        if not self.env.su and ('program_id' in vals or 'is_student' in vals):
+            Program = self.env['academic.program'].sudo()
+            for partner in self:
+                will_be_student = vals.get('is_student', partner.is_student)
+                if will_be_student or partner.id != self.env.user.partner_id.id:
+                    target_prog = (
+                        Program.browse(vals['program_id'])
+                        if 'program_id' in vals and vals['program_id']
+                        else (Program if 'program_id' in vals else partner.program_id)
+                    )
+                    _check_program_in_academic_jurisdiction(self.env, target_prog)
         res = super().write(vals)
         if not self.env.su and ('program_id' in vals or 'is_student' in vals):
             # Flush before re-checking write access so the DB reflects the new

@@ -1,11 +1,20 @@
-from odoo import _, models
+from odoo import _, api, models
 from odoo.exceptions import AccessError
+from odoo.fields import Domain
+
+
+def _active_academic_jurisdiction_rows(env):
+    """Return active ``academic``-scoped jurisdiction rows for ``env.user``."""
+    employees = env.user.employee_ids.sudo().with_context(active_test=True).filtered(
+        lambda emp: emp.active and bool(emp.academic_role)
+    )
+    return employees.jurisdiction_ids.filtered(lambda j: j.scope == 'academic')
 
 
 def _check_program_in_academic_jurisdiction(env, program):
-    """Ensure Academic Staff cannot move records to a program outside their jurisdiction.
+    """Ensure Academic Staff cannot create or move records outside their jurisdiction.
 
-    Enforced before ORM business constraints so out-of-scope transfers always
+    Enforced before ORM business constraints so out-of-scope operations always
     fail with AccessError rather than leaking foreign program/faculty metadata
     through ValidationError.
     """
@@ -14,15 +23,41 @@ def _check_program_in_academic_jurisdiction(env, program):
         return
     if not user.has_group('campus_core.group_campus_academic_staff'):
         return
-    rows = user.employee_ids.sudo().jurisdiction_ids.filtered(lambda j: j.scope == 'academic')
+    rows = _active_academic_jurisdiction_rows(env)
     if not any(row._covers_program(program) for row in rows):
         raise AccessError(_(
-            "You are not authorized to transfer academic records outside your assigned jurisdiction."
+            "You are not authorized to manage academic records outside your assigned jurisdiction."
         ))
+
+
+def _can_read_all_employee_chatter(env):
+    return (
+        env.su
+        or env.user.has_group('hr.group_hr_user')
+        or env.user.has_group('campus_core.group_campus_administrator')
+    )
+
+
+def _own_employee_ids(env):
+    return env.user.employee_ids.sudo().with_context(active_test=False).ids
 
 
 class AcademicKrs(models.Model):
     _inherit = 'academic.krs'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            Program = self.env['academic.program'].sudo()
+            Partner = self.env['res.partner'].sudo()
+            for vals in vals_list:
+                prog = (
+                    Program.browse(vals['program_id'])
+                    if vals.get('program_id')
+                    else (Partner.browse(vals['student_id']).program_id if vals.get('student_id') else Program)
+                )
+                _check_program_in_academic_jurisdiction(self.env, prog)
+        return super().create(vals_list)
 
     def write(self, vals):
         if not self.env.su:
@@ -48,7 +83,22 @@ class AcademicKrs(models.Model):
 class AcademicKrsLine(models.Model):
     _inherit = 'academic.krs.line'
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            Krs = self.env['academic.krs'].sudo()
+            for vals in vals_list:
+                krs = Krs.browse(vals['krs_id']) if vals.get('krs_id') else Krs
+                _check_program_in_academic_jurisdiction(self.env, krs.program_id)
+        return super().create(vals_list)
+
     def write(self, vals):
+        if not self.env.su and 'krs_id' in vals:
+            target_krs = (
+                self.env['academic.krs'].sudo().browse(vals['krs_id'])
+                if vals['krs_id'] else self.env['academic.krs']
+            )
+            _check_program_in_academic_jurisdiction(self.env, target_krs.program_id)
         res = super().write(vals)
         if not self.env.su and 'krs_id' in vals:
             self.flush_recordset()
@@ -59,7 +109,22 @@ class AcademicKrsLine(models.Model):
 class AcademicKhs(models.Model):
     _inherit = 'academic.khs'
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            Partner = self.env['res.partner'].sudo()
+            for vals in vals_list:
+                student = Partner.browse(vals['student_id']) if vals.get('student_id') else Partner
+                _check_program_in_academic_jurisdiction(self.env, student.program_id)
+        return super().create(vals_list)
+
     def write(self, vals):
+        if not self.env.su and 'student_id' in vals:
+            target_student = (
+                self.env['res.partner'].sudo().browse(vals['student_id'])
+                if vals['student_id'] else self.env['res.partner']
+            )
+            _check_program_in_academic_jurisdiction(self.env, target_student.program_id)
         res = super().write(vals)
         if not self.env.su and 'student_id' in vals:
             self.flush_recordset()
@@ -70,9 +135,72 @@ class AcademicKhs(models.Model):
 class AcademicKhsLine(models.Model):
     _inherit = 'academic.khs.line'
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            Khs = self.env['academic.khs'].sudo()
+            for vals in vals_list:
+                khs = Khs.browse(vals['khs_id']) if vals.get('khs_id') else Khs
+                _check_program_in_academic_jurisdiction(self.env, khs.student_id.program_id)
+        return super().create(vals_list)
+
     def write(self, vals):
+        if not self.env.su and 'khs_id' in vals:
+            target_khs = (
+                self.env['academic.khs'].sudo().browse(vals['khs_id'])
+                if vals['khs_id'] else self.env['academic.khs']
+            )
+            _check_program_in_academic_jurisdiction(self.env, target_khs.student_id.program_id)
         res = super().write(vals)
         if not self.env.su and 'khs_id' in vals:
             self.flush_recordset()
             self.check_access('write')
         return res
+
+
+class MailMessage(models.Model):
+    """Prevent non-HR campus users from reading HR chatter on colleagues' employee records."""
+    _inherit = 'mail.message'
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        if not _can_read_all_employee_chatter(self.env):
+            own_ids = _own_employee_ids(self.env)
+            guard = Domain('model', '!=', 'hr.employee') | Domain('res_id', 'in', own_ids)
+            domain = Domain(domain) & guard
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
+
+
+class MailActivity(models.Model):
+    """Prevent non-HR campus users from reading HR activities on colleagues' employee records."""
+    _inherit = 'mail.activity'
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        if not _can_read_all_employee_chatter(self.env):
+            own_ids = _own_employee_ids(self.env)
+            guard = Domain('res_model', '!=', 'hr.employee') | Domain('res_id', 'in', own_ids)
+            domain = Domain(domain) & guard
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
+
+
+class IrAttachment(models.Model):
+    """Prevent non-HR campus users from reading HR attachments on colleagues while allowing avatars."""
+    _inherit = 'ir.attachment'
+
+    _PUBLIC_EMPLOYEE_IMAGE_FIELDS = (
+        'avatar_1920', 'avatar_1024', 'avatar_512', 'avatar_256', 'avatar_128',
+        'image_1920', 'image_1024', 'image_512', 'image_256', 'image_128',
+    )
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        if not _can_read_all_employee_chatter(self.env):
+            own_ids = _own_employee_ids(self.env)
+            guard = (
+                Domain('res_model', '!=', 'hr.employee')
+                | Domain('res_id', 'in', own_ids)
+                | Domain('res_field', 'in', self._PUBLIC_EMPLOYEE_IMAGE_FIELDS)
+            )
+            domain = Domain(domain) & guard
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)

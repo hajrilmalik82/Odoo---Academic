@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portfolio_layout_footer" inherit_id="website.layout"
+              name="Campus Portfolio Showcase Footer" priority="90">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" t-if="not no_footer" class="bg-dark text-white pt-5 pb-4 border-top border-4 border-primary">
+                <div class="container text-center text-md-start">
+                    <div class="row text-center text-md-start">
+                        <div class="col-md-5 col-lg-5 col-xl-5 mx-auto mt-3">
+                            <h5 class="text-uppercase mb-4 fw-bold text-white">Campus Academic SIAKAD</h5>
+                            <p class="text-light">
+                                Integrated Academic Information System built using modern Odoo technology.
+                                Supports full management of New Student Admissions, Academic Portal, Thesis, and Employee Management.
+                            </p>
+                        </div>
+
+                        <div class="col-md-5 col-lg-5 col-xl-5 mx-auto mt-3">
+                            <h5 class="text-uppercase mb-4 fw-bold text-white">Developed By</h5>
+                            <p>
+                                <i class="fa fa-user me-3 text-primary" aria-hidden="true"/> <strong>Hajril Malik</strong>
+                            </p>
+                            <p>
+                                <a href="mailto:hajrilmalik82@gmail.com" class="text-light text-decoration-none">
+                                    <i class="fa fa-envelope me-3 text-warning" aria-hidden="true"/> hajrilmalik82@gmail.com
+                                </a>
+                            </p>
+                            <p>
+                                <a href="https://wa.me/6281178783903" class="text-light text-decoration-none" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa fa-whatsapp me-3 text-success" aria-hidden="true"/> 081178783903
+                                </a>
+                            </p>
+                            <p>
+                                <a href="https://www.linkedin.com/in/hajrilmalik/" class="text-light text-decoration-none" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa fa-linkedin me-3 text-info" aria-hidden="true"/> LinkedIn Profile
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div id="oe_structure_campus_footer_bottom" class="oe_structure oe_empty"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

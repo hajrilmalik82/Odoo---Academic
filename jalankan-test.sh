@@ -34,6 +34,7 @@
 set -euo pipefail
 
 SEMUA_MODUL="campus_core,campus_website,campus_employees,campus_pmb,campus_portal,campus_thesis"
+MODUL_OPSIONAL="campus_portfolio_demo"
 
 ODOO_DIR="${ODOO_DIR:-$HOME/odoo-dev/odoo-19}"
 PYTHON="${PYTHON:-$ODOO_DIR/venv-19/bin/python}"
@@ -112,10 +113,10 @@ fi
 # would otherwise just log "module not found" and carry on to run nothing.
 IFS=',' read -r -a DAFTAR <<< "$MODULES"
 for modul in "${DAFTAR[@]}"; do
-    case ",$SEMUA_MODUL," in
+    case ",$SEMUA_MODUL,$MODUL_OPSIONAL," in
         *",$modul,"*) ;;
         *) echo "Bukan modul kampus: '$modul'" >&2
-           echo "Pilihannya: ${SEMUA_MODUL//,/ }" >&2
+           echo "Pilihannya: ${SEMUA_MODUL//,/ } ${MODUL_OPSIONAL//,/ }" >&2
            exit 1 ;;
     esac
 done

@@ -1,6 +1,10 @@
 from odoo import _, models
 from odoo.exceptions import UserError
 
+# Unforgeable per-process sentinel so external RPC callers cannot pass
+# context={'campus_mirror_sync': True} to mutate mirrored HR departments.
+_MIRROR_SYNC_TOKEN = object()
+
 
 class HrDepartment(models.Model):
     """Guard the departments that mirror a faculty or a programme.
@@ -40,9 +44,12 @@ class HrDepartment(models.Model):
                 owners[record.department_id.id] = record
         return owners
 
+    def _is_mirror_sync(self):
+        return self.env.context.get('_campus_mirror_token') is _MIRROR_SYNC_TOKEN
+
     def write(self, vals):
         guarded = [name for name in self._MIRRORED_FIELDS if name in vals]
-        if guarded and not self.env.context.get('campus_mirror_sync'):
+        if guarded and not self._is_mirror_sync():
             for department, owner in self._academic_owner().items():
                 raise UserError(_(
                     "“%(department)s” mirrors %(owner)s and is kept in step with it. "
@@ -56,7 +63,7 @@ class HrDepartment(models.Model):
 
     def unlink(self):
         owners = self._academic_owner()
-        if owners and not self.env.context.get('campus_mirror_sync'):
+        if owners and not self._is_mirror_sync():
             raise UserError(_(
                 "These departments mirror academic records and cannot be deleted "
                 "from here: %(names)s. Delete the faculty or programme instead and "

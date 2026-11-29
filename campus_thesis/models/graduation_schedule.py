@@ -2,14 +2,11 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import SQL
 
+_SCHEDULE_STATE_TOKEN = object()
+
 
 class CampusGraduationSchedule(models.Model):
-    """Scheduled graduation ceremony (Wisuda) batches.
-
-    Once a student clears the final Dean approval on Yudisium, the thesis
-    workflow looks up the nearest open graduation schedule that still has
-    capacity and before its registration deadline, and assigns the student to it.
-    """
+    """Scheduled graduation ceremony (Wisuda) batches."""
 
     _name = 'campus.graduation.schedule'
     _description = 'Graduation Schedule (Wisuda)'
@@ -36,12 +33,12 @@ class CampusGraduationSchedule(models.Model):
         ('open', 'Open'),
         ('closed', 'Closed'),
         ('completed', 'Completed'),
-    ], string='Status', default='open', required=True, tracking=True, index=True)
+    ], string='Status', default='open', required=True, tracking=True, index=True, copy=False)
     thesis_ids = fields.One2many(
         'campus.thesis', 'graduation_id', string='Graduating Theses',
     )
     participant_count = fields.Integer(
-        string='Participants', compute='_compute_participant_count', store=True,
+        string='Participants', compute='_compute_participant_count', store=True, copy=False,
     )
 
     @api.depends('thesis_ids.state')
@@ -72,11 +69,7 @@ class CampusGraduationSchedule(models.Model):
                 record.display_name = record.name or ""
 
     def _lock_for_quota(self):
-        """Serialize concurrent batch assignment under PostgreSQL REPEATABLE READ.
-
-        Acquires row locks in ascending ID order so multi-schedule operations
-        cannot deadlock against each other.
-        """
+        """Serialize concurrent batch assignment under PostgreSQL REPEATABLE READ."""
         ids = tuple(sorted(self.ids))
         if not ids:
             return
@@ -113,10 +106,32 @@ class CampusGraduationSchedule(models.Model):
                     record.participant_count,
                 ))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        is_token = self.env.context.get('_schedule_state_token') is _SCHEDULE_STATE_TOKEN
+        for vals in vals_list:
+            if not self.env.su and 'participant_count' in vals:
+                raise AccessError(_("Participant count is computed automatically and cannot be set directly."))
+            if not self.env.su and not is_token and vals.get('state') and vals['state'] != 'open':
+                raise ValidationError(_("New graduation schedules must start in Open status."))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        is_token = self.env.context.get('_schedule_state_token') is _SCHEDULE_STATE_TOKEN
+        if not self.env.su and 'participant_count' in vals:
+            raise AccessError(_("Participant count is computed automatically and cannot be modified directly."))
+        if 'state' in vals and not is_token:
+            changing = self.filtered(lambda r: r.state != vals['state'])
+            if changing:
+                raise ValidationError(_(
+                    "Graduation schedule status cannot be changed directly; use the Close, Reopen, or Complete buttons."
+                ))
+        return super().write(vals)
+
     @api.model
     def _get_nearest_schedule(self, as_of=None, lock=False):
         """Return the earliest open graduation schedule accepting graduates."""
-        today = as_of or fields.Date.context_today(self)
+        today = as_of or self.env['academic.year']._campus_today()
         candidates = self.search([
             ('state', '=', 'open'),
             ('graduation_date', '>=', today),
@@ -125,7 +140,6 @@ class CampusGraduationSchedule(models.Model):
             ('registration_deadline', '>=', today),
         ], order='graduation_date asc, id asc')
         for schedule in candidates:
-            # Skip already-full schedules before acquiring a row lock.
             if schedule.quota > 0 and schedule.participant_count >= schedule.quota:
                 continue
             if lock:
@@ -148,23 +162,26 @@ class CampusGraduationSchedule(models.Model):
                 "Only Academic Staff or Campus Administrators can manage graduation schedules."
             ))
 
+    def _set_schedule_state(self, new_state):
+        return self.with_context(_schedule_state_token=_SCHEDULE_STATE_TOKEN).write({'state': new_state})
+
     def action_close(self):
         self._require_schedule_manager()
         if self.filtered(lambda r: r.state != 'open'):
             raise UserError(_("Only Open graduation schedules can be closed."))
-        self.write({'state': 'closed'})
+        self._set_schedule_state('closed')
 
     def action_reopen(self):
         self._require_schedule_manager()
         if self.filtered(lambda r: r.state != 'closed'):
             raise UserError(_("Only Closed graduation schedules can be reopened."))
-        self.write({'state': 'open'})
+        self._set_schedule_state('open')
 
     def action_complete(self):
         self._require_schedule_manager()
         if self.filtered(lambda r: r.state not in ('open', 'closed')):
             raise UserError(_("This graduation schedule is already completed."))
-        self.write({'state': 'completed'})
+        self._set_schedule_state('completed')
 
     def unlink(self):
         self._require_schedule_manager()

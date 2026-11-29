@@ -4,7 +4,7 @@ registry.category("web_tour.tours").add("campus_website_ui_tour", {
     url: "/web/login",
     steps: () => [
         {
-            content: "Verify portfolio login panel and fill email",
+            content: "Verify login form and fill email",
             trigger: 'form.oe_login_form input[name="login"]',
             run: "edit zz.ui.website@contoh.test",
         },
@@ -60,13 +60,49 @@ registry.category("web_tour.tours").add("campus_website_homepage_ui_tour", {
             trigger: "header",
         },
         {
-            content: "Verify Core portfolio tab is active on homepage",
+            content: "Verify Core guide tab is active on homepage",
             trigger: "#tab-core",
             run: "click",
         },
         {
             content: "Verify Core tab content pane is active",
             trigger: "#content-core.active",
+        },
+        {
+            content: "Click HR & Staff tab on homepage",
+            trigger: "#tab-employee",
+            run: "click",
+        },
+        {
+            content: "Verify HR & Staff tab pane becomes active",
+            trigger: "#content-employee.active",
+        },
+        {
+            content: "Click PMB Admission tab on homepage",
+            trigger: "#tab-pmb",
+            run: "click",
+        },
+        {
+            content: "Verify PMB tab pane becomes active",
+            trigger: "#content-pmb.active",
+        },
+        {
+            content: "Click Student Portal tab on homepage",
+            trigger: "#tab-portal",
+            run: "click",
+        },
+        {
+            content: "Verify Student Portal tab pane becomes active",
+            trigger: "#content-portal.active",
+        },
+        {
+            content: "Click Thesis & Graduation tab on homepage",
+            trigger: "#tab-thesis",
+            run: "click",
+        },
+        {
+            content: "Verify Thesis tab pane becomes active",
+            trigger: "#content-thesis.active",
         },
         {
             content: "Verify footer renders",
