@@ -5,6 +5,7 @@ import threading
 import time
 
 from psycopg2 import IntegrityError
+from werkzeug.exceptions import RequestEntityTooLarge
 
 from odoo import http, _
 from odoo.exceptions import UserError, ValidationError
@@ -183,7 +184,11 @@ class CampusPMBWebsite(http.Controller):
         content_length = request.httprequest.content_length
         if content_length and content_length > _MAX_API_BODY_BYTES:
             raise ValidationError(_("Request payload is too large."))
-        raw_bytes = request.httprequest.stream.read(_MAX_API_BODY_BYTES + 1)
+        request.httprequest.max_content_length = _MAX_API_BODY_BYTES
+        try:
+            raw_bytes = request.httprequest.get_data(cache=False)
+        except RequestEntityTooLarge:
+            raise ValidationError(_("Request payload is too large."))
         if len(raw_bytes) > _MAX_API_BODY_BYTES:
             raise ValidationError(_("Request payload is too large."))
         if not raw_bytes:

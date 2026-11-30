@@ -581,9 +581,9 @@ class TestThesisWorkflow(ThesisFixtureMixin, CampusCommon):
         # C-7: Computed fields protected on thesis and graduation schedule
         staff_group = self.env.ref('campus_core.group_campus_academic_staff')
         internal = self.env.ref('base.group_user')
-        other_fac = self.env['academic.faculty'].create({'name': '%s Fak Luar T' % TAG, 'code': 'ZFT'})
+        other_fac = self.env['academic.faculty'].create({'name': '%s Fak Luar T' % TAG, 'code': 'ZFX'})
         other_prog = self.env['academic.program'].create({
-            'name': '%s Prodi Luar T' % TAG, 'code': 'ZPT', 'faculty_id': other_fac.id,
+            'name': '%s Prodi Luar T' % TAG, 'code': 'ZPX', 'faculty_id': other_fac.id,
         })
         dual_user = self.env['res.users'].create({
             'name': '%s Dual CoSup Staff' % TAG,

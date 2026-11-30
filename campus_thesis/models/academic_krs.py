@@ -7,7 +7,7 @@ class AcademicKrs(models.Model):
 
     _inherit = 'academic.krs'
 
-    def _check_active_thesis_still_covered(self):
+    def _check_active_thesis_still_covered(self, exclude_krs_ids=(), exclude_line_ids=()):
         if not self:
             return
         Thesis = self.env['campus.thesis'].sudo()
@@ -18,11 +18,19 @@ class AcademicKrs(models.Model):
         ])
         if not stage_theses:
             return
-        enrolled_ids = self.env['res.partner']._students_enrolled_thesis_subject(
-            stage_theses.mapped('student_id').ids
-        )
+        domain = [
+            ('krs_id.student_id', 'in', stage_theses.mapped('student_id').ids),
+            ('krs_id.state', 'in', ('approved', 'locked')),
+            ('subject_id.thesis_role', '=', 'thesis'),
+        ]
+        if exclude_krs_ids:
+            domain.append(('krs_id', 'not in', list(exclude_krs_ids)))
+        if exclude_line_ids:
+            domain.append(('id', 'not in', list(exclude_line_ids)))
+        groups = self.env['academic.krs.line'].sudo()._read_group(domain, ['krs_id.student_id'])
+        remaining_ids = {student.id for (student,) in groups if student}
         for thesis in stage_theses:
-            if thesis.student_id.id not in enrolled_ids:
+            if thesis.student_id.id not in remaining_ids:
                 raise ValidationError(_(
                     "Cannot remove or unlock the Thesis subject from KRS while student "
                     "%(student)s has an active thesis in '%(state)s' status (%(thesis)s).",
@@ -32,19 +40,17 @@ class AcademicKrs(models.Model):
                 ))
 
     def action_unlock_to_draft(self):
-        res = super().action_unlock_to_draft()
-        self._check_active_thesis_still_covered()
-        return res
+        self._check_active_thesis_still_covered(exclude_krs_ids=self.ids)
+        return super().action_unlock_to_draft()
 
 
 class AcademicKrsLine(models.Model):
     _inherit = 'academic.krs.line'
 
     def unlink(self):
-        parent_krs = self.filtered(
-            lambda line: line.subject_id.thesis_role == 'thesis'
-        ).mapped('krs_id')
-        res = super().unlink()
-        if parent_krs:
-            parent_krs._check_active_thesis_still_covered()
-        return res
+        thesis_lines = self.filtered(lambda line: line.subject_id.thesis_role == 'thesis')
+        if thesis_lines:
+            thesis_lines.mapped('krs_id')._check_active_thesis_still_covered(
+                exclude_line_ids=thesis_lines.ids,
+            )
+        return super().unlink()

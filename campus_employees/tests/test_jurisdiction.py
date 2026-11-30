@@ -646,23 +646,25 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
             'faculty_ids': [(6, 0, [self.faculty.id])],
             'all_programs': True,
         })
-        unadvised = self.env['res.partner'].create({
-            'name': '%s Mahasiswa Tanpa PA' % TAG,
-            'is_student': True,
-            'student_status': 'active',
-            'program_id': self.program.id,
-        })
-        krs = self._make_krs(student=unadvised)
+        # self.advisor has user_id=False (empty recordset): C-3 ensures Academic
+        # Staff cannot approve on behalf of an unlinked advisor via empty-recordset `in`.
+        krs = self._make_krs(student=self.student)
         krs.with_user(self.staff_user).action_submit()
         with self.assertRaises(AccessError):
             krs.with_user(self.staff_user).action_approve()
+
+        # Even if academic_advisor_id is cleared after submission, staff approval stays blocked
+        self.student.sudo().write({'academic_advisor_id': False})
+        with self.assertRaises(AccessError):
+            krs.with_user(self.staff_user).action_approve()
+        self.student.sudo().write({'academic_advisor_id': self.advisor.id})
 
         # Dual-role Lecturer + Academic Staff retains full Staff KRS & Session access
         self.staff_user.write({'group_ids': [(4, self.lecturer_group.id)]})
         self.assertIn(krs, self.env['academic.krs'].with_user(self.staff_user).search([('id', '=', krs.id)]))
         sess = self.env['academic.class.session'].with_user(self.staff_user).create({
+            'name': '%s Dual Role Session' % TAG,
             'class_id': self.schedule.class_id.id,
-            'schedule_id': self.schedule.id,
             'lecturer_id': self.advisor.id,
             'room_id': self.room.id,
             'start_datetime': '2026-10-10 08:00:00',
