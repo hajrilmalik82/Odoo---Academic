@@ -27,9 +27,6 @@
         'web.assets_frontend': [
             'campus_website/static/src/scss/campus_website.scss',
         ],
-        'web.assets_tests': [
-            'campus_website/static/tests/**/*',
-        ],
     },
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',

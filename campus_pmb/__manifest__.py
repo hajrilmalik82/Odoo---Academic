@@ -26,11 +26,6 @@
     'demo': [
         'demo/campus_demo_admissions.xml',
     ],
-    'assets': {
-        'web.assets_tests': [
-            'campus_pmb/static/tests/**/*',
-        ],
-    },
     'installable': True,
     'application': False,
     'auto_install': False,

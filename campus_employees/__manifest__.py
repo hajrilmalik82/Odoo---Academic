@@ -20,11 +20,6 @@
     ],
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',
-    'assets': {
-        'web.assets_tests': [
-            'campus_employees/static/tests/**/*',
-        ],
-    },
     'installable': True,
     'application': False,
     'auto_install': False,
