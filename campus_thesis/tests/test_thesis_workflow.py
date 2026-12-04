@@ -631,10 +631,15 @@ class TestThesisWorkflow(ThesisFixtureMixin, CampusCommon):
         thesis.with_user(self.supervisor_user).action_approve_proposal()
         self.assertEqual(thesis.state, 'thesis')
 
-        # Dropping/unlocking Thesis KRS while in thesis stage must fail
-        krs.action_lock()
+        # Resetting or deleting the covering Approved Thesis KRS while in thesis stage must fail
         with self.assertRaises(ValidationError):
-            krs.action_unlock_to_draft()
+            krs.action_set_draft()
+        with self.assertRaises(ValidationError):
+            krs.unlink()
+        # Locking and unlocking back to 'approved' preserves thesis coverage
+        krs.action_lock()
+        krs.action_unlock()
+        self.assertEqual(krs.state, 'approved')
 
         # C-8: Document reparenting blocked
         thesis.with_user(self.supervisor_user).action_approve_thesis()

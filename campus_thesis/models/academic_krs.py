@@ -39,13 +39,42 @@ class AcademicKrs(models.Model):
                     thesis=thesis.name,
                 ))
 
-    def action_unlock_to_draft(self):
-        self._check_active_thesis_still_covered(exclude_krs_ids=self.ids)
-        return super().action_unlock_to_draft()
+    def write(self, vals):
+        if 'state' in vals and vals['state'] not in ('approved', 'locked'):
+            leaving_coverage = self.filtered(
+                lambda krs: krs.state in ('approved', 'locked')
+                and any(line.subject_id.thesis_role == 'thesis' for line in krs.line_ids)
+            )
+            if leaving_coverage:
+                leaving_coverage._check_active_thesis_still_covered(
+                    exclude_krs_ids=leaving_coverage.ids,
+                )
+        return super().write(vals)
+
+    def unlink(self):
+        thesis_krs = self.filtered(
+            lambda krs: krs.state in ('approved', 'locked')
+            and any(line.subject_id.thesis_role == 'thesis' for line in krs.line_ids)
+        )
+        if thesis_krs:
+            thesis_krs._check_active_thesis_still_covered(exclude_krs_ids=thesis_krs.ids)
+        return super().unlink()
 
 
 class AcademicKrsLine(models.Model):
     _inherit = 'academic.krs.line'
+
+    def write(self, vals):
+        if any(field in vals for field in ('subject_id', 'schedule_id', 'krs_id')):
+            thesis_lines = self.filtered(
+                lambda line: line.subject_id.thesis_role == 'thesis'
+                and line.krs_id.state in ('approved', 'locked')
+            )
+            if thesis_lines:
+                thesis_lines.mapped('krs_id')._check_active_thesis_still_covered(
+                    exclude_line_ids=thesis_lines.ids,
+                )
+        return super().write(vals)
 
     def unlink(self):
         thesis_lines = self.filtered(lambda line: line.subject_id.thesis_role == 'thesis')

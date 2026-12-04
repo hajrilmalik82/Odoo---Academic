@@ -21,6 +21,7 @@
         'campus_employees',
         'portal',
         'website',
+        'web_tour',
     ],
     'data': [
         'security/thesis_security.xml',
