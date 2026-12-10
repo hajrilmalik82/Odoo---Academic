@@ -689,7 +689,7 @@ class TestThesisWorkflow(ThesisFixtureMixin, CampusCommon):
             'name': '%s Admin Override NoEmp' % TAG,
             'login': 'zz.admin.override.noemp',
             'group_ids': [Command.set([
-                self.internal_group.id,
+                self.env.ref('base.group_user').id,
                 self.env.ref('campus_core.group_campus_administrator').id,
             ])],
         })

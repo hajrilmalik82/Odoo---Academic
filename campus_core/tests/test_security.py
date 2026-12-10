@@ -292,8 +292,6 @@ class TestCampusSecurity(CampusCommon):
         other_year = self.env['academic.year'].create({
             'name': '%s Tahun KHS Lock' % TAG,
             'term_type': 'even',
-            'start_date': '2027-02-01',
-            'end_date': '2027-07-31',
         })
         locked_khs = self.env['academic.khs'].create({
             'student_id': self.student.id,
