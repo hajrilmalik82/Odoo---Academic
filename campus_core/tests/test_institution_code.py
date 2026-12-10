@@ -172,14 +172,14 @@ class TestMirroredDepartments(CampusCommon):
         fac2 = self.env['academic.faculty'].create({'name': '%s Fakultas Kedua' % TAG, 'code': 'ZFC'})
         copied_facs = (self.faculty | fac2).copy()
         self.assertEqual(len(copied_facs), 2)
-        self.assertTrue(all(not f.code for f in copied_facs))
+        self.assertEqual(len(set(copied_facs.mapped('code'))), 2)
 
         prog2 = self.env['academic.program'].create({
             'name': '%s Prodi Kedua' % TAG, 'faculty_id': self.faculty.id, 'code': 'ZPC',
         })
         copied_progs = (self.program | prog2).copy()
         self.assertEqual(len(copied_progs), 2)
-        self.assertTrue(all(not p.code for p in copied_progs))
+        self.assertEqual(len(set(copied_progs.mapped('code'))), 2)
 
         b1 = self.env['campus.building'].create({'name': '%s Gedung 1' % TAG, 'code': 'ZB1', 'location': 'A'})
         b2 = self.env['campus.building'].create({'name': '%s Gedung 2' % TAG, 'code': 'ZB2', 'location': 'B'})

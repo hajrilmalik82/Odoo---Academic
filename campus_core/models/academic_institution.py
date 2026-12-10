@@ -42,6 +42,18 @@ def _drop_linked_departments(departments):
     departments.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).unlink()
 
 
+def _unique_copy_code(base, existing_codes):
+    """Return a case-insensitively unique copy code and register it in existing_codes."""
+    prefix = (base or 'XX').strip().upper()
+    candidate = f'{prefix}-COPY'
+    seq = 2
+    while candidate.upper() in existing_codes:
+        candidate = f'{prefix}-COPY{seq}'
+        seq += 1
+    existing_codes.add(candidate.upper())
+    return candidate
+
+
 def _derive_code(name):
     """Initials of a name, as the NIM generator used to compute them inline.
 
@@ -154,11 +166,18 @@ class AcademicFaculty(models.Model):
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
         default = default or {}
+        existing_codes = set()
+        if 'code' not in default:
+            existing_codes = {
+                (code or '').upper()
+                for code in self.sudo().search([]).mapped('code')
+                if code
+            }
         for record, vals in zip(self, vals_list):
             if 'name' not in default:
                 vals['name'] = _("%s (Copy)") % record.name
             if 'code' not in default:
-                vals['code'] = False
+                vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), existing_codes)
             if 'department_id' not in default:
                 vals['department_id'] = False
         return vals_list
@@ -331,11 +350,24 @@ class AcademicProgram(models.Model):
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
         default = default or {}
+        existing_by_faculty = {}
+        if 'code' not in default:
+            faculty_ids = {
+                vals.get('faculty_id') or record.faculty_id.id
+                for record, vals in zip(self, vals_list)
+                if vals.get('faculty_id') or record.faculty_id.id
+            }
+            if faculty_ids:
+                for prog in self.sudo().search([('faculty_id', 'in', list(faculty_ids))]):
+                    if prog.code:
+                        existing_by_faculty.setdefault(prog.faculty_id.id, set()).add(prog.code.upper())
         for record, vals in zip(self, vals_list):
             if 'name' not in default:
                 vals['name'] = _("%s (Copy)") % record.name
             if 'code' not in default:
-                vals['code'] = False
+                fac_id = vals.get('faculty_id') or record.faculty_id.id
+                codes = existing_by_faculty.setdefault(fac_id, set())
+                vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), codes)
             if 'department_id' not in default:
                 vals['department_id'] = False
         return vals_list

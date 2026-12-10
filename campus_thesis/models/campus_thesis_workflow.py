@@ -217,9 +217,8 @@ class CampusThesisWorkflow(models.Model):
         rejected_records = self - cancelled_records
         if rejected_records and not self._is_admin():
             is_staff = self.env.user.has_group('campus_core.group_campus_academic_staff')
-            caller_employees = self._current_user_employees()
             for record in rejected_records:
-                if caller_employees & (record.supervisor_id | record.co_supervisor_id):
+                if self.env.user in (record.supervisor_id | record.co_supervisor_id).mapped('user_id'):
                     continue
                 if is_staff:
                     record._check_staff_program_jurisdiction()

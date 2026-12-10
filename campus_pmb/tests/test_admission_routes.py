@@ -196,8 +196,8 @@ class TestPublicAdmissionApi(CampusHttpCommon):
         self.env['ir.config_parameter'].sudo().set_param(
             'campus_pmb.submit_rate_limit_per_minute', '2',
         )
-        self.assertEqual(self._submit(email='zz.rl1@contoh.test').status_code, 200)
-        self.assertEqual(self._submit(email='zz.rl2@contoh.test').status_code, 200)
+        self.assertEqual(self._submit(email='zz.rl1@contoh.test').status_code, 201)
+        self.assertEqual(self._submit(email='zz.rl2@contoh.test').status_code, 201)
         limited = self._submit(email='zz.rl3@contoh.test')
         self.assertEqual(limited.status_code, 429)
 
