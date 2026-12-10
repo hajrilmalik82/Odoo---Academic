@@ -192,10 +192,12 @@ class TestMirroredDepartments(CampusCommon):
         self.assertEqual(len(copied_rooms), 2)
 
         subj1 = self.env['academic.subject'].create({
-            'name': '%s Algoritma' % TAG, 'code': 'ZAL1', 'credits': 3, 'program_id': self.program.id,
+            'name': '%s Algoritma' % TAG, 'code': 'ZAL1', 'credits': 3,
+            'program_id': self.program.id, 'term_type': 'odd',
         })
         subj2 = self.env['academic.subject'].create({
-            'name': '%s Basis Data' % TAG, 'code': 'ZBD1', 'credits': 3, 'program_id': self.program.id,
+            'name': '%s Basis Data' % TAG, 'code': 'ZBD1', 'credits': 3,
+            'program_id': self.program.id, 'term_type': 'odd',
         })
         copied_subjs = (subj1 | subj2).copy()
         self.assertEqual(len(copied_subjs), 2)
