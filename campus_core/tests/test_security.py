@@ -297,13 +297,14 @@ class TestCampusSecurity(CampusCommon):
             ('student_id', '=', self.student.id),
             ('academic_year_id', '=', self.year_retake.id),
         ], limit=1)
-        locked_khs.action_lock()
+        locked_khs.action_lock_khs()
         with self.assertRaises(ValidationError):
             khs.line_ids[:1].with_user(staff_user).write({'khs_id': locked_khs.id})
 
         other_student = self.env['res.partner'].create({
             'name': '%s Mahasiswa KHS Lain' % TAG,
             'is_student': True,
+            'student_status': 'active',
             'program_id': self.program.id,
             'academic_advisor_id': self.advisor.id,
         })
