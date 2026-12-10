@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
 # Unforgeable per-process sentinel ensuring supervisor review status/audit
@@ -51,7 +51,7 @@ class CampusThesisProgress(models.Model):
     def _check_supervisor_review_permission(self):
         for line in self:
             if not line._is_supervisor_or_admin(line.thesis_id):
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Only the assigned Thesis Supervisor(s) or Campus Administrator can review guidance logs."
                 ))
 
@@ -63,16 +63,16 @@ class CampusThesisProgress(models.Model):
             stage = vals.get('stage', 'proposal')
             thesis = self.env['campus.thesis'].browse(thesis_id) if thesis_id else self.env['campus.thesis']
             if thesis and not self._is_supervisor_or_admin(thesis):
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Only the assigned Thesis Supervisor(s) or Campus Administrator may create progress logs."
                 ))
             if not is_admin:
                 if vals.get('state', 'submitted') != 'submitted' or 'reviewed_by_id' in vals or 'reviewed_date' in vals:
-                    raise AccessError(_(
+                    raise AccessError(self.env._(
                         "New progress logs must start in Waiting Review and cannot pre-fill review fields."
                     ))
             if thesis and thesis.state != stage:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Cannot log %(stage)s progress while the thesis is in '%(state)s' status.",
                     stage=stage,
                     state=thesis.state,
@@ -94,23 +94,23 @@ class CampusThesisProgress(models.Model):
             )
             disallowed = set(vals) - allowed
             if disallowed:
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Supervisors can only update feedback or use the Approve/Revise buttons, not edit log fields (%s)."
                 ) % ', '.join(sorted(disallowed)))
         if not self.env.su:
             for line in self:
                 if line.thesis_id.state not in ('proposal', 'thesis'):
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Guidance progress logs can only be modified during the Proposal or Thesis stages."
                     ))
                 if line.thesis_id.state != line.stage:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Guidance progress logs from an earlier stage can no longer be modified."
                     ))
         if 'stage' in vals:
             for line in self:
                 if line.thesis_id.state != vals['stage']:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Progress log stage must match the current thesis stage."
                     ))
         return super().write(vals)
@@ -120,11 +120,11 @@ class CampusThesisProgress(models.Model):
         self._check_supervisor_review_permission()
         for line in self:
             if line.thesis_id.state not in ('proposal', 'thesis'):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Guidance progress logs can only be reviewed during the Proposal or Thesis stages."
                 ))
             if line.thesis_id.state != line.stage:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Guidance progress logs from an earlier stage can no longer be reviewed."
                 ))
         reviewer = self.env.user.employee_id

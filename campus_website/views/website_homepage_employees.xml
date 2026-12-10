@@ -16,7 +16,7 @@
             <div class="tab-pane fade" id="content-employee" role="tabpanel" aria-labelledby="tab-employee">
                 <section class="mb-5">
                     <div class="d-flex align-items-center mb-4">
-                        <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 50px; height: 50px; font-size: 1.25rem;">
+                        <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm">
                             <i class="fa fa-users"/>
                         </div>
                         <h2 class="fw-bold mb-0 text-info">HR &amp; Staff Module (Employees &amp; Work Scope)</h2>
@@ -57,7 +57,7 @@
 
                     <!-- TAHAP 1 -->
                     <div class="mb-4 ps-4 border-start border-4 border-secondary position-relative">
-                        <span class="badge bg-secondary position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">1</span>
+                        <span class="badge bg-secondary position-absolute campus-step-badge">1</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 1: Setting Up Job Positions</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Campus Administrator</p>
                         <p class="mb-2">Before adding employees, open <strong>Employees → Configuration → Job Positions</strong> and set the <strong>Academic Role</strong> for each position (<em>Lecturer</em>, <em>Academic Staff (TU)</em>, or <em>PMB Staff</em> when PMB is installed). Deans and Program Heads are appointed from active Lecturers under <strong>Academic System → Configuration → Faculties / Programs</strong>.</p>
@@ -71,7 +71,7 @@
 
                     <!-- TAHAP 2 -->
                     <div class="mb-4 ps-4 border-start border-4 border-info position-relative">
-                        <span class="badge bg-info text-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">2</span>
+                        <span class="badge bg-info text-dark position-absolute campus-step-badge">2</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 2: Creating Employee &amp; Lecturer Profiles</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Campus Administrator (for Academic Role assignment) / HR Staff</p>
                         <p class="mb-2">Create the employee record, fill in personal details, choose their Department/Faculty, link their <strong>Related User</strong> account, and select their Job Position.</p>
@@ -89,7 +89,7 @@
 
                     <!-- TAHAP 3 -->
                     <div class="mb-4 ps-4 border-start border-4 border-warning position-relative">
-                        <span class="badge bg-warning text-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">3</span>
+                        <span class="badge bg-warning text-dark position-absolute campus-step-badge">3</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 3: Assigning Work Scope (Jurisdiction)</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Campus Administrator</p>
                         <p class="mb-2">Open the <strong>Jurisdiction</strong> tab on the employee profile and select which <strong>Faculties</strong> or <strong>Study Programs</strong> that staff member is responsible for.</p>

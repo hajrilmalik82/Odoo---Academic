@@ -11,10 +11,10 @@
              oe_structure bands are kept around it, so the owner can add or change
              content on / from the editor without touching code.
 
-             NOTE: #docs-tab and #docs-tabContent below are not private markup. Four
-             other modules (campus_employees, campus_pmb, campus_portal, campus_thesis)
-             xpath into them by id to append their own documentation tab. Renaming or
-             restructuring those two divs breaks them at load time. -->
+             NOTE: #docs-tab and #docs-tabContent below are shared anchor points
+             used by the other homepage documentation templates in this module
+             (employees, pmb, portal, thesis) via xpath. Renaming or restructuring
+             those two divs breaks them at load time. -->
         <xpath expr="//div[@id='wrap']" position="replace">
             <div id="wrap" class="bg-light pb-5">
                 <!-- Editable band above the documentation. -->
@@ -52,7 +52,7 @@
                                 <div class="tab-pane fade show active" id="content-core" role="tabpanel" aria-labelledby="tab-core">
                                     <section class="mb-5">
                                         <div class="d-flex align-items-center mb-4">
-                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 50px; height: 50px; font-size: 1.25rem;">
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm">
                                                 <i class="fa fa-cogs" aria-hidden="true"/>
                                             </div>
                                             <h2 class="fw-bold mb-0 text-primary">Campus Core Module (Academic, KRS &amp; KHS)</h2>
@@ -101,7 +101,7 @@
 
                                         <!-- TAHAP 1 -->
                                         <div class="mb-4 ps-4 border-start border-4 border-secondary position-relative">
-                                            <span class="badge bg-secondary position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">1</span>
+                                            <span class="badge bg-secondary position-absolute campus-step-badge">1</span>
                                             <h5 class="fw-bold text-dark pt-1">Stage 1: Preparing Master Data (Before Semester Starts)</h5>
                                             <p class="mb-2"><strong>Who performs this:</strong> Academic Admin (Academic Office)</p>
                                             <p class="mb-2">Set up the core academic structure before opening classes or KRS:</p>
@@ -123,7 +123,7 @@
 
                                         <!-- TAHAP 2 -->
                                         <div class="mb-4 ps-4 border-start border-4 border-info position-relative">
-                                            <span class="badge bg-info text-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">2</span>
+                                            <span class="badge bg-info text-dark position-absolute campus-step-badge">2</span>
                                             <h5 class="fw-bold text-dark pt-1">Stage 2: Opening Classes &amp; Arranging Schedules</h5>
                                             <p class="mb-2"><strong>Who performs this:</strong> Academic Admin</p>
                                             <p class="mb-2">Open a <strong>Class</strong> for each subject offered this semester and add its weekly <strong>Class Schedules</strong> (Day, Start Time, End Time, Classroom, and Lecturer). One class can have multiple schedules (e.g. theory and lab).</p>
@@ -142,7 +142,7 @@
 
                                         <!-- TAHAP 3 -->
                                         <div class="mb-4 ps-4 border-start border-4 border-primary position-relative">
-                                            <span class="badge bg-primary position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">3</span>
+                                            <span class="badge bg-primary position-absolute campus-step-badge">3</span>
                                             <h5 class="fw-bold text-dark pt-1">Stage 3: Compiling &amp; Submitting Study Plan (KRS)</h5>
                                             <p class="mb-2"><strong>Who performs this:</strong> Student (via Portal) or Academic Admin (via Backend)</p>
                                             <p class="mb-2">Select the classes to take for the active semester, verify the total SKS, and click <strong>Submit</strong> to send the KRS to the Academic Advisor (PA).</p>
@@ -160,7 +160,7 @@
 
                                         <!-- TAHAP 4 -->
                                         <div class="mb-4 ps-4 border-start border-4 border-warning position-relative">
-                                            <span class="badge bg-warning text-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">4</span>
+                                            <span class="badge bg-warning text-dark position-absolute campus-step-badge">4</span>
                                             <h5 class="fw-bold text-dark pt-1">Stage 4: Academic Advisor Approval</h5>
                                             <p class="mb-2"><strong>Who performs this:</strong> Academic Advisor (PA) or Academic Admin</p>
                                             <p class="mb-2">The Academic Advisor opens the submitted KRS, reviews the student's chosen subjects and SKS load, then clicks <strong>Approve</strong> (or <strong>Reject / Request Revision</strong> with a note so the student can revise and resubmit).</p>
@@ -171,7 +171,7 @@
 
                                         <!-- TAHAP 5 -->
                                         <div class="mb-4 ps-4 border-start border-4 border-success position-relative">
-                                            <span class="badge bg-success position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">5</span>
+                                            <span class="badge bg-success position-absolute campus-step-badge">5</span>
                                             <h5 class="fw-bold text-dark pt-1">Stage 5: Locking KRS, Issuing KHS &amp; Grading</h5>
                                             <p class="mb-2"><strong>Who performs this:</strong> Academic Admin (locks KRS) &amp; Course Lecturer (inputs grades)</p>
                                             <ol class="text-muted mb-2">
@@ -191,7 +191,7 @@
 
                                         <!-- TAHAP 6 -->
                                         <div class="mb-4 ps-4 border-start border-4 border-info position-relative">
-                                            <span class="badge bg-info text-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">6</span>
+                                            <span class="badge bg-info text-dark position-absolute campus-step-badge">6</span>
                                             <h5 class="fw-bold text-dark pt-1">Stage 6: Bulk Tools (Course Packages, Mass Schedule &amp; Actions)</h5>
                                             <p class="mb-2"><strong>Who performs this:</strong> Academic Admin / Academic Advisor</p>
                                             <p class="mb-2">To save time when handling dozens or hundreds of students at once:</p>

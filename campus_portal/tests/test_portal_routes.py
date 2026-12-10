@@ -1,3 +1,4 @@
+from odoo import Command
 import re
 
 from odoo.tests.common import tagged
@@ -264,7 +265,7 @@ class TestPortalRoutes(CampusHttpCommon):
         pkg_krs = self.env['academic.krs'].create({
             'student_id': self.student.id,
             'academic_year_id': self.year_retake.id,
-            'line_ids': [(0, 0, {'subject_id': self.subject_a.id})],
+            'line_ids': [Command.create({'subject_id': self.subject_a.id})],
         })
         self.sign_in_as_student()
         html = self._get('/my/krs/%s' % pkg_krs.id).text

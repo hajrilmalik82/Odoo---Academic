@@ -29,7 +29,7 @@ class CampusAdmissionRequirement(models.Model):
     @api.depends('document_type', 'admission_path')
     def _compute_name(self):
         types = dict(self.env['campus.admission.document']._document_type_selection())
-        paths = dict([('all', _('All Paths'))] + self.env['campus.admission']._admission_path_selection())
+        paths = dict([('all', self.env._('All Paths'))] + self.env['campus.admission']._admission_path_selection())
         for record in self:
             record.name = '%s - %s' % (
                 types.get(record.document_type, ''), paths.get(record.admission_path, ''),

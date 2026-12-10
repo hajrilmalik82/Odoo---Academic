@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import tagged
 
@@ -22,7 +23,7 @@ class TestAcademicJurisdiction(CampusCommon):
 
         cls.staff_user = cls.env['res.users'].create({
             'name': '%s Staf TU' % TAG, 'login': 'zz.staf.tu.test',
-            'group_ids': [(6, 0, [internal.id, cls.staff_group.id])],
+            'group_ids': [Command.set([internal.id, cls.staff_group.id])],
         })
         cls.staff_employee = cls.env['hr.employee'].create({
             'name': '%s Staf TU' % TAG,
@@ -76,7 +77,7 @@ class TestAcademicJurisdiction(CampusCommon):
         mine = self._make_krs()
         theirs = self._make_krs(student=self.other_student, year=self.year_retake,
                                 schedules=self.schedule_retake)
-        self._assign(faculty_ids=[(6, 0, self.faculty.ids)])
+        self._assign(faculty_ids=[Command.set(self.faculty.ids)])
         visible = self._visible_krs()
         self.assertIn(mine, visible)
         self.assertNotIn(theirs, visible)
@@ -87,10 +88,10 @@ class TestAcademicJurisdiction(CampusCommon):
         Without that, a revoked assignment kept working until something
         unrelated happened to clear the cache."""
         krs = self._make_krs()
-        assignment = self._assign(faculty_ids=[(6, 0, self.faculty.ids)])
+        assignment = self._assign(faculty_ids=[Command.set(self.faculty.ids)])
         self.assertIn(krs, self._visible_krs())
 
-        assignment.write({'faculty_ids': [(6, 0, self.other_faculty.ids)]})
+        assignment.write({'faculty_ids': [Command.set(self.other_faculty.ids)]})
         self.assertNotIn(krs, self._visible_krs(), "revocation must not be delayed")
 
     def test_staff_cannot_widen_their_own_jurisdiction(self):
@@ -98,13 +99,13 @@ class TestAcademicJurisdiction(CampusCommon):
         guard a staff member could tick All Faculties on their own record and
         reach every student in the university. The guard is now the ACL on
         campus.jurisdiction, which admits campus administrators only."""
-        assignment = self._assign(faculty_ids=[(6, 0, self.faculty.ids)])
+        assignment = self._assign(faculty_ids=[Command.set(self.faculty.ids)])
         with self.assertRaises(AccessError):
             assignment.with_user(self.staff_user).write({'all_faculties': True})
 
     def test_staff_cannot_even_read_the_map(self):
         """It is the access-control map. Everything that consumes it sudoes."""
-        self._assign(faculty_ids=[(6, 0, self.faculty.ids)])
+        self._assign(faculty_ids=[Command.set(self.faculty.ids)])
         self.assertFalse(
             self.env['campus.jurisdiction'].with_user(self.staff_user).has_access('read'),
         )
@@ -112,7 +113,7 @@ class TestAcademicJurisdiction(CampusCommon):
     def test_an_administrator_may_set_it(self):
         admin = self.env['res.users'].create({
             'name': '%s Admin Kampus' % TAG, 'login': 'zz.admin.kampus.test',
-            'group_ids': [(6, 0, [self.env.ref('base.group_user').id, self.admin_group.id])],
+            'group_ids': [Command.set([self.env.ref('base.group_user').id, self.admin_group.id])],
         })
         assignment = self._assign()
         assignment.with_user(admin).write({'all_faculties': True})
@@ -160,7 +161,7 @@ class TestCampusRoles(CampusCommon):
         internal = cls.env.ref('base.group_user')
         cls.staff = cls.env['res.users'].create({
             'name': '%s Staf Peran' % TAG, 'login': 'zz.staf.peran.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 internal.id, cls.env.ref('campus_core.group_campus_academic_staff').id,
             ])],
         })
@@ -226,8 +227,8 @@ class TestJurisdictionConsistency(CampusCommon):
     def test_a_programme_outside_the_assigned_faculties_is_refused(self):
         with self.assertRaises(ValidationError):
             self._jurisdiction(
-                faculty_ids=[(6, 0, self.faculty.ids)],
-                program_ids=[(6, 0, self.other_program.ids)],
+                faculty_ids=[Command.set(self.faculty.ids)],
+                program_ids=[Command.set(self.other_program.ids)],
             )
 
     def test_the_refusal_names_the_programme_and_the_faculties(self):
@@ -235,8 +236,8 @@ class TestJurisdictionConsistency(CampusCommon):
         programme, so the message has to say which is which."""
         with self.assertRaises(ValidationError) as caught:
             self._jurisdiction(
-                faculty_ids=[(6, 0, self.faculty.ids)],
-                program_ids=[(6, 0, self.other_program.ids)],
+                faculty_ids=[Command.set(self.faculty.ids)],
+                program_ids=[Command.set(self.other_program.ids)],
             )
         message = str(caught.exception)
         self.assertIn(self.other_program.name, message)
@@ -244,8 +245,8 @@ class TestJurisdictionConsistency(CampusCommon):
 
     def test_a_programme_of_an_assigned_faculty_is_accepted(self):
         row = self._jurisdiction(
-            faculty_ids=[(6, 0, self.faculty.ids)],
-            program_ids=[(6, 0, self.program.ids)],
+            faculty_ids=[Command.set(self.faculty.ids)],
+            program_ids=[Command.set(self.program.ids)],
         )
         self.assertTrue(row.program_ids)
 
@@ -253,14 +254,14 @@ class TestJurisdictionConsistency(CampusCommon):
         """No faculty named means no restriction on that dimension, so any
         programme is legitimate - including one this test's faculty does not
         own."""
-        row = self._jurisdiction(program_ids=[(6, 0, self.other_program.ids)])
+        row = self._jurisdiction(program_ids=[Command.set(self.other_program.ids)])
         self.assertTrue(row.program_ids)
 
     def test_all_faculties_lifts_the_check(self):
         row = self._jurisdiction(
             all_faculties=True,
-            faculty_ids=[(6, 0, self.faculty.ids)],
-            program_ids=[(6, 0, self.other_program.ids)],
+            faculty_ids=[Command.set(self.faculty.ids)],
+            program_ids=[Command.set(self.other_program.ids)],
         )
         self.assertTrue(row.program_ids)
 
@@ -293,7 +294,7 @@ class TestJurisdictionConsistency(CampusCommon):
     def test_empty_program_command_with_all_faculties_enables_all_programs(self):
         row = self._jurisdiction(
             all_faculties=True,
-            program_ids=[(6, 0, [])],
+            program_ids=[Command.set([])],
         )
         self.assertTrue(row.all_programs)
         self.assertEqual(row._domain_for('program_id'), [(1, '=', 1)])
@@ -311,7 +312,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         internal = cls.env.ref('base.group_user')
         cls.staff_user = cls.env['res.users'].create({
             'name': '%s Staf Partner' % TAG, 'login': 'zz.staf.partner.test',
-            'group_ids': [(6, 0, [internal.id, cls.staff_group.id])],
+            'group_ids': [Command.set([internal.id, cls.staff_group.id])],
         })
         cls.staff_employee = cls.env['hr.employee'].create({
             'name': '%s Staf Partner' % TAG,
@@ -341,7 +342,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         self.env['campus.jurisdiction'].sudo().create({
             'employee_id': self.staff_employee.id,
             'scope': 'academic',
-            'faculty_ids': [(6, 0, [self.faculty.id])],
+            'faculty_ids': [Command.set([self.faculty.id])],
             'all_programs': True,
         })
         self.student.with_user(self.staff_user).write({'name': '%s Budi Updated' % TAG})
@@ -378,7 +379,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
     def test_revoking_employee_user_or_archiving_revokes_campus_groups(self):
         user = self.env['res.users'].create({
             'name': '%s Dosen Group' % TAG, 'login': 'zz.dosen.group.test',
-            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
+            'group_ids': [Command.set([self.env.ref('base.group_user').id])],
         })
         employee = self.env['hr.employee'].create({
             'name': '%s Dosen Group' % TAG,
@@ -401,7 +402,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
 
         user_two = self.env['res.users'].create({
             'name': '%s Dosen Delete' % TAG, 'login': 'zz.dosen.delete.test',
-            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
+            'group_ids': [Command.set([self.env.ref('base.group_user').id])],
         })
         emp_two = self.env['hr.employee'].create({
             'name': '%s Dosen Delete' % TAG,
@@ -419,7 +420,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         hr_user = self.env['res.users'].create({
             'name': '%s HR Biasa' % TAG,
             'login': 'zz.hr.biasa.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 self.env.ref('base.group_user').id,
                 self.env.ref('hr.group_hr_user').id,
             ])],
@@ -437,7 +438,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         lecturer_no_hr = self.env['res.users'].create({
             'name': '%s Dosen Tanpa HR' % TAG,
             'login': 'zz.dosen.nohr.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 self.env.ref('base.group_user').id,
                 self.lecturer_group.id,
             ])],
@@ -470,7 +471,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         self.env['campus.jurisdiction'].sudo().create({
             'employee_id': self.staff_employee.id,
             'scope': 'academic',
-            'faculty_ids': [(6, 0, [self.faculty.id])],
+            'faculty_ids': [Command.set([self.faculty.id])],
             'all_programs': True,
         })
         other_emp = self.env['hr.employee'].create({
@@ -480,7 +481,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         self.env['campus.jurisdiction'].sudo().create({
             'employee_id': other_emp.id,
             'scope': 'academic',
-            'faculty_ids': [(6, 0, [self.other_faculty.id])],
+            'faculty_ids': [Command.set([self.other_faculty.id])],
             'all_programs': True,
         })
         krs_fti = self._make_krs(student=self.student)
@@ -501,7 +502,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         self.env['campus.jurisdiction'].sudo().create({
             'employee_id': self.staff_employee.id,
             'scope': 'academic',
-            'faculty_ids': [(6, 0, [self.faculty.id])],
+            'faculty_ids': [Command.set([self.faculty.id])],
             'all_programs': True,
         })
         krs = self._make_krs(student=self.student)
@@ -513,7 +514,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         hr_user = self.env['res.users'].create({
             'name': '%s HR Role Guard' % TAG,
             'login': 'zz.hr.roleguard.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 self.env.ref('base.group_user').id,
                 self.env.ref('hr.group_hr_user').id,
             ])],
@@ -546,7 +547,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         admin_user = self.env['res.users'].create({
             'name': '%s Admin Dosen' % TAG,
             'login': 'zz.admin.dosen.test',
-            'group_ids': [(6, 0, [self.env.ref('base.group_user').id, admin_group.id])],
+            'group_ids': [Command.set([self.env.ref('base.group_user').id, admin_group.id])],
         })
         emp = self.env['hr.employee'].create({
             'name': '%s Admin Dosen' % TAG,
@@ -563,7 +564,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         hr_lecturer = self.env['res.users'].create({
             'name': '%s HR Lecturer' % TAG,
             'login': 'zz.hr.lecturer.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 self.env.ref('base.group_user').id,
                 self.env.ref('hr.group_hr_user').id,
                 self.lecturer_group.id,
@@ -603,8 +604,8 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         self.env['campus.jurisdiction'].sudo().create({
             'employee_id': self.staff_employee.id,
             'scope': 'academic',
-            'faculty_ids': [(6, 0, [self.faculty.id])],
-            'program_ids': [(6, 0, [self.program.id])],
+            'faculty_ids': [Command.set([self.faculty.id])],
+            'program_ids': [Command.set([self.program.id])],
         })
 
         # Officer can still edit their own res.partner and read non-students
@@ -630,7 +631,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
 
         # Keep group manually on a second user/scenario while archiving the employee
         self.staff_employee.active = False
-        self.staff_user.write({'group_ids': [(4, self.staff_group.id)]})
+        self.staff_user.write({'group_ids': [Command.link(self.staff_group.id)]})
         leaked = (
             self.env['academic.krs']
             .with_user(self.staff_user)
@@ -643,7 +644,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         self.env['campus.jurisdiction'].sudo().create({
             'employee_id': self.staff_employee.id,
             'scope': 'academic',
-            'faculty_ids': [(6, 0, [self.faculty.id])],
+            'faculty_ids': [Command.set([self.faculty.id])],
             'all_programs': True,
         })
         # self.advisor has user_id=False (empty recordset): C-3 ensures Academic
@@ -660,7 +661,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         self.student.sudo().write({'academic_advisor_id': self.advisor.id})
 
         # Dual-role Lecturer + Academic Staff retains full Staff KRS & Session access
-        self.staff_user.write({'group_ids': [(4, self.lecturer_group.id)]})
+        self.staff_user.write({'group_ids': [Command.link(self.lecturer_group.id)]})
         self.assertIn(krs, self.env['academic.krs'].with_user(self.staff_user).search([('id', '=', krs.id)]))
         sess = self.env['academic.class.session'].with_user(self.staff_user).create({
             'name': '%s Dual Role Session' % TAG,
@@ -702,7 +703,7 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         self.env['campus.jurisdiction'].sudo().create({
             'employee_id': self.staff_employee.id,
             'scope': 'academic',
-            'faculty_ids': [(6, 0, [self.faculty.id])],
+            'faculty_ids': [Command.set([self.faculty.id])],
             'all_programs': True,
         })
         with self.assertRaises(AccessError):

@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests.common import tagged
 
@@ -16,15 +17,15 @@ class TestKrsGeneratorWizard(CampusCommon):
             'program_id': cls.program.id,
             'academic_year_id': cls.year.id,
             'line_ids': [
-                (0, 0, {'subject_id': cls.subject_a.id}),
-                (0, 0, {'subject_id': cls.subject_b.id}),
+                Command.create({'subject_id': cls.subject_a.id}),
+                Command.create({'subject_id': cls.subject_b.id}),
             ],
         })
 
     def _wizard(self, students):
         return self.env['krs.generator.wizard'].create({
             'package_id': self.package.id,
-            'student_ids': [(6, 0, students.ids)],
+            'student_ids': [Command.set(students.ids)],
         })
 
     def test_it_opens_a_plan_for_each_student(self):
@@ -82,7 +83,7 @@ class TestKrsGeneratorWizard(CampusCommon):
         self.student.student_status = 'active'
         wizard = self.env['krs.generator.wizard'].create({
             'package_id': empty_pkg.id,
-            'student_ids': [(6, 0, [self.student.id])],
+            'student_ids': [Command.set([self.student.id])],
         })
         with self.assertRaises(ValidationError):
             wizard.action_generate_krs()
@@ -133,7 +134,7 @@ class TestAssignScheduleWizard(CampusCommon):
         krs = self.env['academic.krs'].create({
             'student_id': student.id,
             'academic_year_id': self.year.id,
-            'line_ids': [(0, 0, {'subject_id': self.subject_a.id})],
+            'line_ids': [Command.create({'subject_id': self.subject_a.id})],
         })
         return krs.line_ids
 
@@ -141,7 +142,7 @@ class TestAssignScheduleWizard(CampusCommon):
         return self.env['assign.schedule.wizard'].create({
             'class_id': self.klass.id,
             'schedule_id': self.schedule.id,
-            'krs_line_ids': [(6, 0, lines.ids)],
+            'krs_line_ids': [Command.set(lines.ids)],
         })
 
     def test_it_assigns_the_section_to_every_selected_line(self):
@@ -178,7 +179,7 @@ class TestAssignScheduleWizard(CampusCommon):
         krs = self.env['academic.krs'].create({
             'student_id': self._student('W9').id,
             'academic_year_id': self.year.id,
-            'line_ids': [(0, 0, {'subject_id': self.subject_b.id})],
+            'line_ids': [Command.create({'subject_id': self.subject_b.id})],
         })
         with self.assertRaises(ValidationError):
             self._wizard(krs.line_ids).action_assign_schedule()
@@ -216,8 +217,8 @@ class TestAssignScheduleWizard(CampusCommon):
         krs = self.env['academic.krs'].create({
             'student_id': student.id, 'academic_year_id': self.year.id,
             'line_ids': [
-                (0, 0, {'subject_id': self.subject_a.id}),
-                (0, 0, {'schedule_id': clash_schedule.id}),
+                Command.create({'subject_id': self.subject_a.id}),
+                Command.create({'schedule_id': clash_schedule.id}),
             ],
         })
         unscheduled_line = krs.line_ids.filtered(lambda row: not row.schedule_id)

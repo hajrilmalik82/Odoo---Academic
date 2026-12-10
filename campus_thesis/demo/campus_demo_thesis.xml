@@ -18,7 +18,7 @@
         <field name="term_type">both</field>
         <field name="thesis_role">thesis</field>
         <field name="program_id" ref="campus_core.demo_program_if"/>
-        <field name="prerequisite_ids" eval="[(6, 0, [ref('demo_subject_if301')])]"/>
+        <field name="prerequisite_ids" eval="[Command.set([ref('demo_subject_if301')])]"/>
     </record>
 
     <record id="demo_subject_mn301" model="academic.subject">
@@ -38,7 +38,7 @@
         <field name="term_type">both</field>
         <field name="thesis_role">thesis</field>
         <field name="program_id" ref="campus_core.demo_program_mn"/>
-        <field name="prerequisite_ids" eval="[(6, 0, [ref('demo_subject_mn301')])]"/>
+        <field name="prerequisite_ids" eval="[Command.set([ref('demo_subject_mn301')])]"/>
     </record>
 
     <!-- Grant demo students Ahmad Fauzi and Nabila Putri passing grades in Metopen -->

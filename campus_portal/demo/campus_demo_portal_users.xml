@@ -13,7 +13,7 @@
         <field name="login">ahmad.fauzi@mahasiswa.test</field>
         <field name="password">demo123</field>
         <field name="partner_id" ref="campus_core.demo_student_if_01"/>
-        <field name="group_ids" eval="[(6, 0, [ref('base.group_portal')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('base.group_portal')])]"/>
     </record>
 
     <record id="demo_portal_user_aisyah" model="res.users">
@@ -21,6 +21,6 @@
         <field name="login">siti.aisyah@mahasiswa.test</field>
         <field name="password">demo123</field>
         <field name="partner_id" ref="campus_core.demo_student_if_04"/>
-        <field name="group_ids" eval="[(6, 0, [ref('base.group_portal')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('base.group_portal')])]"/>
     </record>
 </odoo>

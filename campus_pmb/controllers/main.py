@@ -118,76 +118,11 @@ class CampusPMBWebsite(http.Controller):
                 'Access-Control-Allow-Headers': 'Content-Type, X-Requested-With',
                 'Access-Control-Max-Age': '600',
             }))
-        faculties = request.env['academic.faculty'].sudo().search([])
-        programs = request.env['academic.program'].sudo().search([])
-        Fee = request.env['campus.admission.fee'].sudo()
-        fee_index = Fee._build_fee_index()
-        path_selection = request.env['campus.admission']._admission_path_selection()
-        paths = [key for key, _label in path_selection]
-
-        fee_matrix = {}
-        for path in paths:
-            fee_matrix[path] = {}
-            for prog in [None] + list(programs):
-                prog_key = str(prog.id) if prog else ''
-                reg_amount = Fee._lookup_fee_from_index(fee_index, 'registration', path, prog)
-                rereg_amount = Fee._lookup_fee_from_index(fee_index, 'reregistration', path, prog)
-                fee_matrix[path][prog_key] = {
-                    'registration': reg_amount,
-                    'reregistration': rereg_amount,
-                }
-
-        faculty_list = [
-            {
-                'id': str(fac.id),
-                'name': fac.name,
-                'code': fac.code or '',
-                'description': _("Higher education programs offered by %s.") % fac.name,
-            }
-            for fac in faculties
-        ]
-
-        program_list = [
-            {
-                'id': str(prog.id),
-                'name': prog.name,
-                'code': prog.code or '',
-                'degree': 'S1',
-                'facultyId': str(prog.faculty_id.id),
-                'tuitionFee': fee_matrix.get('regular', {}).get(str(prog.id), {}).get(
-                    'reregistration', 0.0,
-                ),
-            }
-            for prog in programs
-        ]
-
-        descriptions = self._track_descriptions()
-        base_rereg = fee_matrix.get('regular', {}).get('', {}).get('reregistration', 0.0)
-        track_list = []
-        for key, label in path_selection:
-            track_rereg = fee_matrix.get(key, {}).get('', {}).get('reregistration', 0.0)
-            discount_pct = 0
-            if base_rereg > 0 and track_rereg < base_rereg:
-                discount_pct = max(0, min(100, round(100 * (base_rereg - track_rereg) / base_rereg)))
-            track_list.append({
-                'id': key,
-                'name': label,
-                'description': descriptions.get(key, label),
-                'registrationFee': fee_matrix.get(key, {}).get('', {}).get('registration', 0.0),
-                'discountPercentage': discount_pct,
-            })
-
+        options_data = request.env['campus.admission'].sudo()._get_public_admission_options(
+            track_descriptions=self._track_descriptions(),
+        )
         return request.make_json_response(
-            {
-                'status': 'success',
-                'data': {
-                    'faculties': faculty_list,
-                    'studyPrograms': program_list,
-                    'admissionTracks': track_list,
-                    'feeMatrix': fee_matrix,
-                    'defaultReRegistrationFee': base_rereg,
-                },
-            },
+            {'status': 'success', 'data': options_data},
             headers=self._cors_headers({'Cache-Control': 'public, max-age=60'}),
         )
 

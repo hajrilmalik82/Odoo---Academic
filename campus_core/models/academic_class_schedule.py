@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import SQL
 
@@ -49,13 +49,13 @@ class AcademicClassSchedule(models.Model):
     def _check_time_range(self):
         for record in self:
             if record.start_time < 0 or record.end_time < 0:
-                raise ValidationError(_("Schedule times cannot be negative."))
+                raise ValidationError(self.env._("Schedule times cannot be negative."))
             if record.start_time >= record.end_time:
-                raise ValidationError(_("Schedule end time must be after start time."))
+                raise ValidationError(self.env._("Schedule end time must be after start time."))
             if round(record.end_time * 60) <= round(record.start_time * 60):
-                raise ValidationError(_("Schedule duration must be at least one minute."))
+                raise ValidationError(self.env._("Schedule duration must be at least one minute."))
             if record.end_time > 24:
-                raise ValidationError(_("Schedule end time cannot be later than 24:00."))
+                raise ValidationError(self.env._("Schedule end time cannot be later than 24:00."))
 
     @api.constrains('class_id')
     def _check_linked_krs_lines_consistency(self):
@@ -70,7 +70,7 @@ class AcademicClassSchedule(models.Model):
         for record in self:
             enrolled = counts.get(record.id, 0)
             if enrolled and record.room_capacity < enrolled:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Room '%(room)s' (capacity %(capacity)s) is too small for schedule "
                     "'%(schedule)s', which already has %(enrolled)s enrolled student(s)."
                 ) % {
@@ -83,12 +83,12 @@ class AcademicClassSchedule(models.Model):
     def unlink(self):
         krs_count = self.env['academic.krs.line'].sudo().search_count([('schedule_id', 'in', self.ids)])
         if krs_count:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Cannot delete class schedule(s) referenced by %s student KRS line(s)."
             ) % krs_count)
         khs_count = self.env['academic.khs.line'].sudo().search_count([('schedule_ids', 'in', self.ids)])
         if khs_count:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Cannot delete class schedule(s) referenced by %s student KHS grade line(s)."
             ) % khs_count)
         return super().unlink()
@@ -219,7 +219,7 @@ class AcademicClassSchedule(models.Model):
             end = self._format_float_time(record.end_time)
             # "Kelas" was baked into the f-string, so it could never be
             # translated. Everything user-facing goes through _().
-            record.display_name = _("Class %(code)s - %(day)s (%(start)s - %(end)s)") % {
+            record.display_name = self.env._("Class %(code)s - %(day)s (%(start)s - %(end)s)") % {
                 'code': record.class_code,
                 'day': day_name,
                 'start': start,
@@ -280,7 +280,7 @@ class AcademicClassSchedule(models.Model):
                 if other.id == record.id or not record._overlaps_with(other):
                     continue
                 if record.room_id and other.room_id == record.room_id:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Room overlap detected on %(schedule)s with %(other_class)s (%(other_schedule)s)."
                     ) % {
                         'schedule': record.display_name,
@@ -288,7 +288,7 @@ class AcademicClassSchedule(models.Model):
                         'other_schedule': other.display_name,
                     })
                 if record.lecturer_id and other.lecturer_id == record.lecturer_id:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Lecturer overlap detected on %(schedule)s with %(other_class)s (%(other_schedule)s)."
                     ) % {
                         'schedule': record.display_name,
@@ -318,7 +318,7 @@ class AcademicClassSchedule(models.Model):
                         if other_line.id == line.id or other_line.schedule_id == sched:
                             continue
                         if sched._overlaps_with(other_line.schedule_id):
-                            raise ValidationError(_(
+                            raise ValidationError(self.env._(
                                 "Cannot move schedule %(schedule)s: enrolled student %(student)s "
                                 "already has %(other)s at an overlapping time on KRS %(krs)s."
                             ) % {

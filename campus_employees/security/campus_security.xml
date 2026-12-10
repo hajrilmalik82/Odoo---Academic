@@ -15,7 +15,7 @@
             <field name="name">Academic Staff: Read Non-Students and In-Jurisdiction Students</field>
             <field name="model_id" ref="base.model_res_partner"/>
             <field name="domain_force">user.employee_ids._academic_partner_read_domain()</field>
-            <field name="groups" eval="[(4, ref('campus_core.group_campus_academic_staff'))]"/>
+            <field name="groups" eval="[Command.link(ref('campus_core.group_campus_academic_staff'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="0"/>
             <field name="perm_create" eval="0"/>
@@ -26,7 +26,7 @@
             <field name="name">Campus Admin: Read Any Contact</field>
             <field name="model_id" ref="base.model_res_partner"/>
             <field name="domain_force">[(1, '=', 1)]</field>
-            <field name="groups" eval="[(4, ref('campus_core.group_campus_administrator'))]"/>
+            <field name="groups" eval="[Command.link(ref('campus_core.group_campus_administrator'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="0"/>
             <field name="perm_create" eval="0"/>
@@ -40,7 +40,7 @@
             <field name="name">Campus Roles: Only Read Academic Employees or Own Profile</field>
             <field name="model_id" ref="hr.model_hr_employee"/>
             <field name="domain_force">['|', ('academic_role', '!=', False), ('user_id', '=', user.id)]</field>
-            <field name="groups" eval="[(4, ref('campus_core.group_campus_lecturer')), (4, ref('campus_core.group_campus_academic_staff'))]"/>
+            <field name="groups" eval="[Command.link(ref('campus_core.group_campus_lecturer')), Command.link(ref('campus_core.group_campus_academic_staff'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="0"/>
             <field name="perm_create" eval="0"/>
@@ -51,7 +51,7 @@
             <field name="name">HR &amp; Campus Admin: Read All Employees</field>
             <field name="model_id" ref="hr.model_hr_employee"/>
             <field name="domain_force">[(1, '=', 1)]</field>
-            <field name="groups" eval="[(4, ref('hr.group_hr_user')), (4, ref('campus_core.group_campus_administrator'))]"/>
+            <field name="groups" eval="[Command.link(ref('hr.group_hr_user')), Command.link(ref('campus_core.group_campus_administrator'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="0"/>
             <field name="perm_create" eval="0"/>
@@ -62,7 +62,7 @@
             <field name="name">Campus Roles: Only Read Academic Employee Versions</field>
             <field name="model_id" ref="hr.model_hr_version"/>
             <field name="domain_force">['|', ('employee_id.academic_role', '!=', False), ('employee_id.user_id', '=', user.id)]</field>
-            <field name="groups" eval="[(4, ref('campus_core.group_campus_lecturer')), (4, ref('campus_core.group_campus_academic_staff'))]"/>
+            <field name="groups" eval="[Command.link(ref('campus_core.group_campus_lecturer')), Command.link(ref('campus_core.group_campus_academic_staff'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="0"/>
             <field name="perm_create" eval="0"/>
@@ -73,7 +73,7 @@
             <field name="name">HR &amp; Campus Admin: Read All Employee Versions</field>
             <field name="model_id" ref="hr.model_hr_version"/>
             <field name="domain_force">[(1, '=', 1)]</field>
-            <field name="groups" eval="[(4, ref('hr.group_hr_user')), (4, ref('campus_core.group_campus_administrator'))]"/>
+            <field name="groups" eval="[Command.link(ref('hr.group_hr_user')), Command.link(ref('campus_core.group_campus_administrator'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="0"/>
             <field name="perm_create" eval="0"/>

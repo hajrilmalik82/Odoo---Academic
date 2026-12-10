@@ -46,6 +46,16 @@ def pop_flash_messages(include_success=True):
     }
 
 
+def get_own_record(model_name, record_id, student_field='student_id'):
+    """Return ``model_name`` record ``record_id`` if owned by the logged-in student, else empty."""
+    Model = request.env[model_name].sudo()
+    partner = request.env.user.partner_id
+    record = Model.browse(record_id).exists()
+    if not record or record[student_field] != partner:
+        return Model.browse()
+    return record
+
+
 def ensure_active_student(partner, message=None):
     """Raise UserError unless ``partner`` is an active student.
 

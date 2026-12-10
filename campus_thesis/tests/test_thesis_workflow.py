@@ -588,7 +588,7 @@ class TestThesisWorkflow(ThesisFixtureMixin, CampusCommon):
         dual_user = self.env['res.users'].create({
             'name': '%s Dual CoSup Staff' % TAG,
             'login': 'zz.dual.cosup@contoh.test',
-            'group_ids': [(6, 0, [internal.id, staff_group.id, self.env.ref('campus_core.group_campus_lecturer').id])],
+            'group_ids': [Command.set([internal.id, staff_group.id, self.env.ref('campus_core.group_campus_lecturer').id])],
         })
         cosup_emp = self.env['hr.employee'].create({
             'name': '%s CoSup Lecturer' % TAG,
@@ -600,7 +600,7 @@ class TestThesisWorkflow(ThesisFixtureMixin, CampusCommon):
         self.env['campus.jurisdiction'].create({
             'employee_id': cosup_emp.id,
             'scope': 'academic',
-            'faculty_ids': [(6, 0, [other_fac.id])],
+            'faculty_ids': [Command.set([other_fac.id])],
             'all_programs': True,
         })
         thesis.write({'co_supervisor_id': cosup_emp.id})

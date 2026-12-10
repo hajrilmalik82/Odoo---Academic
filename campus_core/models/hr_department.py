@@ -1,4 +1,4 @@
-from odoo import _, models
+from odoo import models
 from odoo.exceptions import UserError
 
 # Unforgeable per-process sentinel so external RPC callers cannot pass
@@ -51,7 +51,7 @@ class HrDepartment(models.Model):
         guarded = [name for name in self._MIRRORED_FIELDS if name in vals]
         if guarded and not self._is_mirror_sync():
             for department, owner in self._academic_owner().items():
-                raise UserError(_(
+                raise UserError(self.env._(
                     "“%(department)s” mirrors %(owner)s and is kept in step with it. "
                     "Change it in Academic System > Configuration instead; editing it "
                     "here would leave the two disagreeing with nothing to notice."
@@ -64,7 +64,7 @@ class HrDepartment(models.Model):
     def unlink(self):
         owners = self._academic_owner()
         if owners and not self._is_mirror_sync():
-            raise UserError(_(
+            raise UserError(self.env._(
                 "These departments mirror academic records and cannot be deleted "
                 "from here: %(names)s. Delete the faculty or programme instead and "
                 "its department goes with it."

@@ -16,13 +16,13 @@
         <field name="name">Dr. Budi Hartono, M.Kom.</field>
         <field name="login">dosen@kampus.test</field>
         <field name="password">demo123</field>
-        <field name="group_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user')])]"/>
     </record>
     <record id="demo_user_staf" model="res.users">
         <field name="name">Dewi Lestari, S.E.</field>
         <field name="login">staf@kampus.test</field>
         <field name="password">demo123</field>
-        <field name="group_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user')])]"/>
     </record>
 
     <!-- =============================== ROLES ==============================
@@ -75,6 +75,6 @@
         <field name="employee_id" ref="campus_core.demo_emp_dewi"/>
         <field name="scope">academic</field>
         <field name="all_programs" eval="True"/>
-        <field name="faculty_ids" eval="[(6, 0, [ref('campus_core.demo_faculty_fti')])]"/>
+        <field name="faculty_ids" eval="[Command.set([ref('campus_core.demo_faculty_fti')])]"/>
     </record>
 </odoo>

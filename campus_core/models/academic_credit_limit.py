@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import float_compare
 
@@ -38,7 +38,7 @@ class AcademicCreditLimit(models.Model):
     @api.depends('min_cgpa', 'max_credits')
     def _compute_display_name(self):
         for record in self:
-            record.display_name = _("CGPA %(cgpa).2f and above: %(credits)s SKS") % {
+            record.display_name = self.env._("CGPA %(cgpa).2f and above: %(credits)s SKS") % {
                 'cgpa': record.min_cgpa,
                 'credits': record.max_credits,
             }
@@ -47,9 +47,9 @@ class AcademicCreditLimit(models.Model):
     def _check_values(self):
         for record in self:
             if record.min_cgpa < 0 or record.min_cgpa > 4:
-                raise ValidationError(_("Minimum CGPA must be between 0.00 and 4.00."))
+                raise ValidationError(self.env._("Minimum CGPA must be between 0.00 and 4.00."))
             if record.max_credits <= 0:
-                raise ValidationError(_("Maximum credits must be greater than zero."))
+                raise ValidationError(self.env._("Maximum credits must be greater than zero."))
 
     @api.model
     def _get_max_credits(self, cgpa):

@@ -134,11 +134,11 @@ class AcademicFaculty(models.Model):
             vals = dict(vals)
             normalized = _normalize_code(vals['code'])
             if not normalized:
-                raise ValidationError(_("Faculty code cannot be empty."))
+                raise ValidationError(self.env._("Faculty code cannot be empty."))
             vals['code'] = normalized
             for record in self:
                 if normalized != record.code and record._issued_nim_count():
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "The code of '%(name)s' can no longer be changed: student "
                         "numbers have already been issued from it."
                     ) % {'name': record.display_name})
@@ -176,7 +176,7 @@ class AcademicFaculty(models.Model):
             }
         for record, vals in zip(self, vals_list):
             if 'name' not in default:
-                vals['name'] = _("%s (Copy)") % record.name
+                vals['name'] = self.env._("%s (Copy)") % record.name
             if 'code' not in default:
                 vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), existing_codes)
             if 'department_id' not in default:
@@ -295,11 +295,11 @@ class AcademicProgram(models.Model):
             vals = dict(vals)
             normalized = _normalize_code(vals['code'])
             if not normalized:
-                raise ValidationError(_("Programme code cannot be empty."))
+                raise ValidationError(self.env._("Programme code cannot be empty."))
             vals['code'] = normalized
             for record in self:
                 if normalized != record.code and record._issued_nim_count():
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "The code of '%(name)s' can no longer be changed: student "
                         "numbers have already been issued from it."
                     ) % {'name': record.display_name})
@@ -364,7 +364,7 @@ class AcademicProgram(models.Model):
                         existing_by_faculty.setdefault(prog.faculty_id.id, set()).add(prog.code.upper())
         for record, vals in zip(self, vals_list):
             if 'name' not in default:
-                vals['name'] = _("%s (Copy)") % record.name
+                vals['name'] = self.env._("%s (Copy)") % record.name
             if 'code' not in default:
                 fac_id = vals.get('faculty_id') or record.faculty_id.id
                 codes = existing_by_faculty.setdefault(fac_id, set())

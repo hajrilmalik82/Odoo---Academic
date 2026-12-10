@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class ResPartner(models.Model):
@@ -39,7 +39,7 @@ class ResPartner(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Admissions"),
+            'name': self.env._("Admissions"),
             'res_model': 'campus.admission',
             'view_mode': 'list,form',
             'domain': [('partner_id', '=', self.id)],

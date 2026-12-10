@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests.common import tagged
 
@@ -19,7 +20,7 @@ class TestPortalAccess(CampusCommon):
         cls.student_user = cls.env['res.users'].create({
             'name': cls.student.name, 'login': 'zz.mhs.portal.test',
             'partner_id': cls.student.id,
-            'group_ids': [(6, 0, [portal_group.id])],
+            'group_ids': [Command.set([portal_group.id])],
         })
         cls.other_student = cls.env['res.partner'].create({
             'name': '%s Mahasiswa B' % TAG, 'is_student': True,
@@ -29,7 +30,7 @@ class TestPortalAccess(CampusCommon):
         # An internal user with no campus role at all - an accountant, say.
         cls.outsider = cls.env['res.users'].create({
             'name': '%s Karyawan Biasa' % TAG, 'login': 'zz.karyawan.test',
-            'group_ids': [(6, 0, [cls.env.ref('base.group_user').id])],
+            'group_ids': [Command.set([cls.env.ref('base.group_user').id])],
         })
 
     def test_the_home_counters_do_not_raise_for_an_internal_user(self):

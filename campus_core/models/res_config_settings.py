@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -31,9 +31,9 @@ class ResConfigSettings(models.TransientModel):
     def _check_campus_settings_bounds(self):
         for record in self:
             if record.campus_pass_grade_point < 0.0 or record.campus_pass_grade_point > 4.0:
-                raise ValidationError(_("Passing Grade Point must be between 0.00 and 4.00."))
+                raise ValidationError(self.env._("Passing Grade Point must be between 0.00 and 4.00."))
             if record.campus_sessions_per_term < 1 or record.campus_sessions_per_term > 52:
-                raise ValidationError(_("Sessions per Term must be between 1 and 52."))
+                raise ValidationError(self.env._("Sessions per Term must be between 1 and 52."))
 
     def set_values(self):
         super().set_values()

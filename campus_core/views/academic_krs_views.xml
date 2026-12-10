@@ -156,7 +156,7 @@
         <!-- Mass actions mirror the groups on the matching form buttons. Without
              group_ids they appear for anyone who can open the list, which let a
              lecturer act on every KRS the list showed them. -->
-        <field name="group_ids" eval="[(6, 0, [ref('campus_core.group_campus_academic_staff'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_core.group_campus_academic_staff'), ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
             records.filtered(lambda record: record.state in ('draft', 'revision')).action_submit()
@@ -169,7 +169,7 @@
         <field name="model_id" ref="model_academic_krs"/>
         <field name="binding_model_id" ref="model_academic_krs"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_core.group_campus_lecturer'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_core.group_campus_lecturer'), ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
             records.filtered(lambda record: record.state == 'submitted').action_approve()
@@ -182,7 +182,7 @@
         <field name="model_id" ref="model_academic_krs"/>
         <field name="binding_model_id" ref="model_academic_krs"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
             records.filtered(lambda record: record.state == 'approved').action_lock()
@@ -195,7 +195,7 @@
         <field name="model_id" ref="model_academic_krs"/>
         <field name="binding_model_id" ref="model_academic_krs"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_core.group_campus_lecturer'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_core.group_campus_lecturer'), ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
             records.filtered(lambda record: record.state == 'submitted').action_reject()
@@ -208,7 +208,7 @@
         <field name="model_id" ref="model_academic_krs"/>
         <field name="binding_model_id" ref="model_academic_krs"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_core.group_campus_lecturer'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_core.group_campus_lecturer'), ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
             records.filtered(lambda record: record.state == 'submitted').action_request_revision()
@@ -221,7 +221,7 @@
         <field name="model_id" ref="model_academic_krs"/>
         <field name="binding_model_id" ref="model_academic_krs"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
             records.filtered(lambda record: record.state == 'locked').action_unlock()

@@ -1,4 +1,4 @@
-from odoo import models, fields, api, _
+from odoo import models, fields, api
 from odoo.exceptions import ValidationError
 
 
@@ -27,8 +27,8 @@ class AssignScheduleWizard(models.TransientModel):
     )
 
     @api.model
-    def default_get(self, fields):
-        res = super().default_get(fields)
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
         if self.env.context.get('active_model') == 'academic.class' and self.env.context.get('active_id'):
             res['class_id'] = self.env.context['active_id']
         return res
@@ -36,11 +36,11 @@ class AssignScheduleWizard(models.TransientModel):
     def action_assign_schedule(self):
         self.ensure_one()
         if not self.schedule_id:
-            raise ValidationError(_("Please select a schedule."))
+            raise ValidationError(self.env._("Please select a schedule."))
         if not self.krs_line_ids:
-            raise ValidationError(_("Please select at least one student."))
+            raise ValidationError(self.env._("Please select at least one student."))
         if self.schedule_id.class_id != self.class_id:
-            raise ValidationError(_("Schedule '%(schedule)s' does not belong to class '%(class_name)s'.") % {
+            raise ValidationError(self.env._("Schedule '%(schedule)s' does not belong to class '%(class_name)s'.") % {
                 'schedule': self.schedule_id.display_name,
                 'class_name': self.class_id.name,
             })
@@ -49,14 +49,14 @@ class AssignScheduleWizard(models.TransientModel):
         seen_krs_ids = set()
         for line in self.krs_line_ids:
             if line.schedule_id:
-                raise ValidationError(_("Student %(student)s already has a schedule assigned.") % {'student': line.student_id.name})
+                raise ValidationError(self.env._("Student %(student)s already has a schedule assigned.") % {'student': line.student_id.name})
             if line.subject_id != self.class_id.subject_id:
-                raise ValidationError(_("Student %(student)s's KRS line is for a different subject than this class.") % {'student': line.student_id.name})
+                raise ValidationError(self.env._("Student %(student)s's KRS line is for a different subject than this class.") % {'student': line.student_id.name})
             if line.krs_id.academic_year_id != self.class_id.academic_year_id:
-                raise ValidationError(_("Student %(student)s's KRS belongs to a different academic year than this class.") % {'student': line.student_id.name})
+                raise ValidationError(self.env._("Student %(student)s's KRS belongs to a different academic year than this class.") % {'student': line.student_id.name})
             if line.krs_id.state not in self.env['academic.krs']._EDITABLE_STATES:
                 raise ValidationError(
-                    _("Student %(student)s's KRS is already %(state)s and can no longer be changed.") % {
+                    self.env._("Student %(student)s's KRS is already %(state)s and can no longer be changed.") % {
                         'student': line.student_id.name,
                         'state': line.krs_id.state,
                     }
@@ -66,7 +66,7 @@ class AssignScheduleWizard(models.TransientModel):
                 for other in line.krs_id.line_ids
             ):
                 raise ValidationError(
-                    _("Student %(student)s already has a section of '%(subject)s' in their KRS.") % {
+                    self.env._("Student %(student)s already has a section of '%(subject)s' in their KRS.") % {
                         'student': line.student_id.name,
                         'subject': self.class_id.subject_id.name,
                     }
@@ -78,7 +78,7 @@ class AssignScheduleWizard(models.TransientModel):
                 other_sched = other.schedule_id
                 if other_sched._overlaps_with(self.schedule_id):
                     raise ValidationError(
-                        _("Assigning %(student)s to %(target)s overlaps with %(existing)s.") % {
+                        self.env._("Assigning %(student)s to %(target)s overlaps with %(existing)s.") % {
                             'student': line.student_id.name,
                             'target': self.schedule_id.display_name,
                             'existing': other_sched.display_name,
@@ -91,7 +91,7 @@ class AssignScheduleWizard(models.TransientModel):
         capacity = self.schedule_id.room_capacity
         if capacity <= 0:
             raise ValidationError(
-                _("Schedule '%s' has no room capacity set.") % self.schedule_id.display_name
+                self.env._("Schedule '%s' has no room capacity set.") % self.schedule_id.display_name
             )
         self.schedule_id._lock_for_enrolment()
         # Counted against the reserving states as well, not just the enrolled
@@ -103,7 +103,7 @@ class AssignScheduleWizard(models.TransientModel):
         taken = self.schedule_id._enrolled_count(states=reserving)
         if taken + len(self.krs_line_ids) > capacity:
             raise ValidationError(
-                _("Not enough seats: %(capacity)s in the room, %(taken)s already taken, "
+                self.env._("Not enough seats: %(capacity)s in the room, %(taken)s already taken, "
                   "%(adding)s being assigned.") % {
                     'capacity': capacity,
                     'taken': taken,

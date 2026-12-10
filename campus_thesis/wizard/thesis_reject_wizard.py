@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -21,7 +21,7 @@ class CampusThesisRejectWizard(models.TransientModel):
         self.ensure_one()
         cleaned = (self.reason or '').strip()
         if not cleaned:
-            raise ValidationError(_("Please provide a non-empty reason."))
+            raise ValidationError(self.env._("Please provide a non-empty reason."))
         if self.mode == 'yudisium_return':
             self.thesis_id.action_yudisium_return_to_docs(reason=cleaned)
         else:

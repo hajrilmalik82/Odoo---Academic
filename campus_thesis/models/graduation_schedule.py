@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import SQL
 
@@ -95,13 +95,13 @@ class CampusGraduationSchedule(models.Model):
                 and record.graduation_date
                 and record.registration_deadline > record.graduation_date
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Registration deadline cannot be after the graduation date."
                 ))
             if record.quota < 0:
-                raise ValidationError(_("Participant quota cannot be negative."))
+                raise ValidationError(self.env._("Participant quota cannot be negative."))
             if record.quota > 0 and record.participant_count > record.quota:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Participant quota cannot be lowered below active participants (%s).",
                     record.participant_count,
                 ))
@@ -111,19 +111,19 @@ class CampusGraduationSchedule(models.Model):
         is_token = self.env.context.get('_schedule_state_token') is _SCHEDULE_STATE_TOKEN
         for vals in vals_list:
             if not self.env.su and 'participant_count' in vals:
-                raise AccessError(_("Participant count is computed automatically and cannot be set directly."))
+                raise AccessError(self.env._("Participant count is computed automatically and cannot be set directly."))
             if not self.env.su and not is_token and vals.get('state') and vals['state'] != 'open':
-                raise ValidationError(_("New graduation schedules must start in Open status."))
+                raise ValidationError(self.env._("New graduation schedules must start in Open status."))
         return super().create(vals_list)
 
     def write(self, vals):
         is_token = self.env.context.get('_schedule_state_token') is _SCHEDULE_STATE_TOKEN
         if not self.env.su and 'participant_count' in vals:
-            raise AccessError(_("Participant count is computed automatically and cannot be modified directly."))
+            raise AccessError(self.env._("Participant count is computed automatically and cannot be modified directly."))
         if 'state' in vals and not is_token:
             changing = self.filtered(lambda r: r.state != vals['state'])
             if changing:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Graduation schedule status cannot be changed directly; use the Close, Reopen, or Complete buttons."
                 ))
         return super().write(vals)
@@ -158,7 +158,7 @@ class CampusGraduationSchedule(models.Model):
             or self.env.user.has_group('campus_core.group_campus_academic_staff')
             or self.env.user.has_group('campus_core.group_campus_administrator')
         ):
-            raise AccessError(_(
+            raise AccessError(self.env._(
                 "Only Academic Staff or Campus Administrators can manage graduation schedules."
             ))
 
@@ -168,25 +168,25 @@ class CampusGraduationSchedule(models.Model):
     def action_close(self):
         self._require_schedule_manager()
         if self.filtered(lambda r: r.state != 'open'):
-            raise UserError(_("Only Open graduation schedules can be closed."))
+            raise UserError(self.env._("Only Open graduation schedules can be closed."))
         self._set_schedule_state('closed')
 
     def action_reopen(self):
         self._require_schedule_manager()
         if self.filtered(lambda r: r.state != 'closed'):
-            raise UserError(_("Only Closed graduation schedules can be reopened."))
+            raise UserError(self.env._("Only Closed graduation schedules can be reopened."))
         self._set_schedule_state('open')
 
     def action_complete(self):
         self._require_schedule_manager()
         if self.filtered(lambda r: r.state not in ('open', 'closed')):
-            raise UserError(_("This graduation schedule is already completed."))
+            raise UserError(self.env._("This graduation schedule is already completed."))
         self._set_schedule_state('completed')
 
     def unlink(self):
         self._require_schedule_manager()
         if self.filtered('thesis_ids'):
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Graduation schedules with assigned students cannot be deleted."
             ))
         return super().unlink()
@@ -195,7 +195,7 @@ class CampusGraduationSchedule(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Graduating Students"),
+            'name': self.env._("Graduating Students"),
             'res_model': 'campus.thesis',
             'view_mode': 'list,form',
             'domain': [('graduation_id', '=', self.id), ('state', '!=', 'cancelled')],

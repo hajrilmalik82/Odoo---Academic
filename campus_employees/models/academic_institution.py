@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -34,23 +34,23 @@ class AcademicFaculty(models.Model):
         for faculty in self.filtered('dean_id'):
             dean = faculty.dean_id
             if not dean.active:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(person)s is archived and cannot be assigned as dean of %(faculty)s.",
                     person=dean.name,
                     faculty=faculty.name,
                 ))
             if dean.academic_role != 'lecturer':
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(person)s is not a lecturer, so they cannot be dean of %(faculty)s.",
                     person=dean.name,
                     faculty=faculty.name,
                 ))
             if dean.faculty_id != faculty:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(person)s belongs to %(their_faculty)s, so they cannot be dean of"
                     " %(faculty)s. Move them first, or pick a lecturer of this faculty.",
                     person=dean.name,
-                    their_faculty=dean.faculty_id.name or _("no faculty"),
+                    their_faculty=dean.faculty_id.name or self.env._("no faculty"),
                     faculty=faculty.name,
                 ))
 
@@ -71,23 +71,23 @@ class AcademicProgram(models.Model):
         for program in self.filtered('head_id'):
             head = program.head_id
             if not head.active:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(person)s is archived and cannot head %(program)s.",
                     person=head.name,
                     program=program.name,
                 ))
             if head.academic_role != 'lecturer':
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(person)s is not a lecturer, so they cannot head %(program)s.",
                     person=head.name,
                     program=program.name,
                 ))
             if head.program_id != program:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(person)s teaches on %(their_program)s, so they cannot head"
                     " %(program)s. Move them first, or pick a lecturer of this programme.",
                     person=head.name,
-                    their_program=head.program_id.name or _("no programme"),
+                    their_program=head.program_id.name or self.env._("no programme"),
                     program=program.name,
                 ))
 

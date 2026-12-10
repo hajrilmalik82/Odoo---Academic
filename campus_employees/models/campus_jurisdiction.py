@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -85,7 +85,7 @@ class CampusJurisdiction(models.Model):
                 lambda program: program.faculty_id not in record.faculty_ids
             )
             if stray:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(programs)s do not belong to the assigned faculties"
                     " (%(faculties)s). An assignment that names both a faculty and"
                     " a programme outside it reaches no records at all: widen the"
@@ -108,7 +108,7 @@ class CampusJurisdiction(models.Model):
             )
 
     def copy(self, default=None):
-        raise ValidationError(_(
+        raise ValidationError(self.env._(
             "Jurisdiction assignments cannot be duplicated because each employee can only have one row per scope."
         ))
 

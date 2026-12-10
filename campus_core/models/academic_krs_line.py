@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
 
@@ -54,9 +54,9 @@ class AcademicKrsLine(models.Model):
         """Ensure every line names a subject and any assigned schedule matches it."""
         for record in self:
             if not record.subject_id:
-                raise ValidationError(_("Each KRS line must specify a subject."))
+                raise ValidationError(self.env._("Each KRS line must specify a subject."))
             if record.schedule_id and record.schedule_id.class_id.subject_id != record.subject_id:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Schedule '%(schedule)s' belongs to a different subject than '%(subject)s'."
                 ) % {
                     'schedule': record.schedule_id.display_name,
@@ -71,7 +71,7 @@ class AcademicKrsLine(models.Model):
             if not schedule or not record.krs_id:
                 continue
             if schedule.class_id.academic_year_id != record.krs_id.academic_year_id:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Schedule '%(schedule)s' belongs to a different academic year "
                     "than this KRS."
                 ) % {'schedule': schedule.display_name})
@@ -85,7 +85,7 @@ class AcademicKrsLine(models.Model):
         """Lines follow their KRS: once it is submitted, the content is frozen."""
         editable = self.env['academic.krs']._EDITABLE_STATES
         if self.filtered(lambda line: line.krs_id.state not in editable):
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "KRS subjects can only be changed while the KRS is in Draft or Needs Revision."
             ))
 
@@ -94,35 +94,35 @@ class AcademicKrsLine(models.Model):
         """Guard line creation against frozen KRS records and stored-field tampering."""
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not self.env.su and any(self._PROTECTED_RELATED_FIELDS.intersection(vals) for vals in vals_list):
-            raise AccessError(_("Stored KRS line status, student, and class fields cannot be set directly."))
+            raise AccessError(self.env._("Stored KRS line status, student, and class fields cannot be set directly."))
         if not is_admin and any('credits' in vals for vals in vals_list):
-            raise AccessError(_("Only Campus Administrators can manually override KRS line credits."))
+            raise AccessError(self.env._("Only Campus Administrators can manually override KRS line credits."))
         krs_ids = {vals['krs_id'] for vals in vals_list if vals.get('krs_id')}
         if krs_ids:
             frozen = self.env['academic.krs'].browse(list(krs_ids)).filtered(
                 lambda krs: krs.state not in krs._EDITABLE_STATES
             )
             if frozen:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "KRS subjects can only be added while the KRS is in Draft or Needs Revision."
                 ))
         return super().create(vals_list)
 
     def write(self, vals):
         if not self.env.su and self._PROTECTED_RELATED_FIELDS.intersection(vals):
-            raise AccessError(_("Stored KRS line status, student, and class fields cannot be modified directly."))
+            raise AccessError(self.env._("Stored KRS line status, student, and class fields cannot be modified directly."))
         self._check_krs_editable()
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not is_admin and 'credits' in vals:
-            raise AccessError(_("Only Campus Administrators can manually override KRS line credits."))
+            raise AccessError(self.env._("Only Campus Administrators can manually override KRS line credits."))
         if 'krs_id' in vals:
             target_krs = self.env['academic.krs'].browse(vals['krs_id']) if vals['krs_id'] else self.env['academic.krs']
             if not target_krs or target_krs.state not in self.env['academic.krs']._EDITABLE_STATES:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "KRS subjects can only be moved to a KRS in Draft or Needs Revision."
                 ))
             if not is_admin and any(line.student_id != target_krs.student_id for line in self):
-                raise AccessError(_("KRS lines cannot be moved to another student's KRS."))
+                raise AccessError(self.env._("KRS lines cannot be moved to another student's KRS."))
         return super().write(vals)
 
     def unlink(self):

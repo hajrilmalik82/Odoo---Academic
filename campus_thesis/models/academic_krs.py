@@ -1,4 +1,4 @@
-from odoo import _, models
+from odoo import models
 from odoo.exceptions import ValidationError
 
 
@@ -31,7 +31,7 @@ class AcademicKrs(models.Model):
         remaining_ids = {student.id for (student,) in groups if student}
         for thesis in stage_theses:
             if thesis.student_id.id not in remaining_ids:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Cannot remove or unlock the Thesis subject from KRS while student "
                     "%(student)s has an active thesis in '%(state)s' status (%(thesis)s).",
                     student=thesis.student_id.display_name,

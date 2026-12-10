@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from .academic_records_security import _check_program_in_academic_jurisdiction
@@ -51,28 +51,28 @@ class ResPartner(models.Model):
         for student in self.filtered('academic_advisor_id'):
             advisor = student.academic_advisor_id
             if not advisor.active:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(person)s is archived and cannot be the academic advisor of %(student)s.",
                     person=advisor.name,
                     student=student.name,
                 ))
             if advisor.academic_role != 'lecturer':
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(person)s is not a lecturer, so they cannot be the academic"
                     " advisor of %(student)s.",
                     person=advisor.name,
                     student=student.name,
                 ))
             if not advisor.program_id or not student.program_id or advisor.program_id != student.program_id:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "%(person)s teaches on %(advisor_program)s while %(student)s is"
                     " enrolled on %(student_program)s. An academic advisor belongs to"
                     " the student's own programme: pick a different advisor, or move"
                     " the student first.",
                     person=advisor.name,
-                    advisor_program=advisor.program_id.name or _("no programme"),
+                    advisor_program=advisor.program_id.name or self.env._("no programme"),
                     student=student.name,
-                    student_program=student.program_id.name or _("no programme"),
+                    student_program=student.program_id.name or self.env._("no programme"),
                 ))
 
     @api.model_create_multi

@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import float_compare
@@ -107,10 +107,10 @@ class ResPartner(models.Model):
     def write(self, vals):
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not self.env.su and self._COMPUTED_ACADEMIC_FIELDS.intersection(vals):
-            raise AccessError(_("Student CGPA and graded credits are computed automatically and cannot be modified directly."))
+            raise AccessError(self.env._("Student CGPA and graded credits are computed automatically and cannot be modified directly."))
         if not is_admin and 'student_status' in vals and vals['student_status'] != 'graduated':
             if self.filtered(lambda p: p.is_student and p.student_status == 'graduated'):
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Only Campus Administrators can reopen or change the status of a graduated student."
                 ))
         if 'is_student' in vals and not vals['is_student'] and not self.env.su:
@@ -131,7 +131,7 @@ class ResPartner(models.Model):
                     if partner
                 }
                 if student_candidates.filtered(lambda p: p.nim or p.id in with_krs or p.id in with_khs):
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Cannot remove Student status from contacts that already have a NIM, KRS, or KHS record."
                     ))
         return super().write(vals)
@@ -237,7 +237,7 @@ class ResPartner(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Study Plans (KRS)"),
+            'name': self.env._("Study Plans (KRS)"),
             'res_model': 'academic.krs',
             'view_mode': 'list,form',
             'domain': [('student_id', '=', self.id)],
@@ -251,7 +251,7 @@ class ResPartner(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Transcripts (KHS)"),
+            'name': self.env._("Transcripts (KHS)"),
             'res_model': 'academic.khs',
             'view_mode': 'list,form',
             'domain': [('student_id', '=', self.id)],

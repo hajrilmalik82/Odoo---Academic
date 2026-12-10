@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import float_compare
 
@@ -84,7 +84,7 @@ class AcademicGradeScale(models.Model):
     @api.depends('letter', 'min_score', 'grade_point')
     def _compute_display_name(self):
         for record in self:
-            record.display_name = _("%(letter)s (from %(score).2f, %(point).2f)") % {
+            record.display_name = self.env._("%(letter)s (from %(score).2f, %(point).2f)") % {
                 'letter': record.letter or '',
                 'score': record.min_score,
                 'point': record.grade_point,
@@ -94,9 +94,9 @@ class AcademicGradeScale(models.Model):
     def _check_values(self):
         for record in self:
             if record.min_score < 0 or record.min_score > 100:
-                raise ValidationError(_("Minimum score must be between 0 and 100."))
+                raise ValidationError(self.env._("Minimum score must be between 0 and 100."))
             if record.grade_point < 0 or record.grade_point > 4:
-                raise ValidationError(_("Grade point must be between 0.00 and 4.00."))
+                raise ValidationError(self.env._("Grade point must be between 0.00 and 4.00."))
 
     @staticmethod
     def _resolve_grade(bands, score):

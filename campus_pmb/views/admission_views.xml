@@ -152,7 +152,7 @@
         <field name="model_id" ref="model_campus_admission"/>
         <field name="binding_model_id" ref="model_campus_admission"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
 eligible = records.filtered(lambda r: r.state == 'draft')
@@ -167,7 +167,7 @@ eligible.action_submit()
         <field name="model_id" ref="model_campus_admission"/>
         <field name="binding_model_id" ref="model_campus_admission"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
 eligible = records.filtered(lambda r: r.state == 'submitted')
@@ -182,7 +182,7 @@ eligible.action_start_document_review()
         <field name="model_id" ref="model_campus_admission"/>
         <field name="binding_model_id" ref="model_campus_admission"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
 eligible = records.filtered(lambda r: r.state == 'document_review')
@@ -197,7 +197,7 @@ eligible.action_accept()
         <field name="model_id" ref="model_campus_admission"/>
         <field name="binding_model_id" ref="model_campus_admission"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
 eligible = records.filtered(lambda r: r.state in ('draft', 'submitted', 'document_review', 'accepted'))
@@ -212,7 +212,7 @@ eligible.action_reject()
         <field name="model_id" ref="model_campus_admission"/>
         <field name="binding_model_id" ref="model_campus_admission"/>
         <field name="binding_view_types">list</field>
-        <field name="group_ids" eval="[(6, 0, [ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_pmb.group_pmb'), ref('campus_core.group_campus_administrator')])]"/>
         <field name="state">code</field>
         <field name="code">
 eligible = records.filtered(lambda r: r.state == 'accepted')

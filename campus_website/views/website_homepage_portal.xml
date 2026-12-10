@@ -16,7 +16,7 @@
             <div class="tab-pane fade" id="content-portal" role="tabpanel" aria-labelledby="tab-portal">
                 <section class="mb-5">
                     <div class="d-flex align-items-center mb-4">
-                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 50px; height: 50px; font-size: 1.25rem;">
+                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm">
                             <i class="fa fa-laptop"/>
                         </div>
                         <h2 class="fw-bold mb-0 text-success">Student Portal Module (Self-Service)</h2>
@@ -29,7 +29,7 @@
 
                     <!-- Step 1 -->
                     <div class="mb-4 ps-4 border-start border-4 border-secondary position-relative">
-                        <span class="badge bg-secondary position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">1</span>
+                        <span class="badge bg-secondary position-absolute campus-step-badge">1</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 1: Logging In &amp; Opening Your Dashboard</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Student</p>
                         <p class="mb-2">Log in using your campus email and password, then open <strong>My Account</strong> (<code>/my/home</code>). From the dashboard you can jump directly to your <strong>KRS</strong>, <strong>KHS</strong>, or <strong>Thesis</strong> pages.</p>
@@ -43,7 +43,7 @@
 
                     <!-- Step 2 -->
                     <div class="mb-4 ps-4 border-start border-4 border-success position-relative">
-                        <span class="badge bg-success position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">2</span>
+                        <span class="badge bg-success position-absolute campus-step-badge">2</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 2: Filling Out &amp; Submitting KRS Online</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Student</p>
                         <ol class="text-muted mb-2">
@@ -63,7 +63,7 @@
 
                     <!-- Step 3 -->
                     <div class="mb-4 ps-4 border-start border-4 border-primary position-relative">
-                        <span class="badge bg-primary position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">3</span>
+                        <span class="badge bg-primary position-absolute campus-step-badge">3</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 3: Viewing KHS &amp; Downloading Official Transcripts</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Student</p>
                         <p class="mb-2">Open the <strong>My KHS</strong> menu (<code>/my/khs</code>) to view your total credits and semester GPA (IP) per term, download individual term <strong>KHS PDFs</strong>, or download your cumulative <strong>Academic Transcript PDF</strong> with subject-level grades and IPK.</p>
@@ -71,7 +71,7 @@
 
                     <!-- Step 4 -->
                     <div class="mb-4 ps-4 border-start border-4 border-info position-relative">
-                        <span class="badge bg-info text-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">4</span>
+                        <span class="badge bg-info text-dark position-absolute campus-step-badge">4</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 4: Optional Extensions (Thesis &amp; Yudisium)</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Final-Year Student (when Campus Thesis is installed)</p>
                         <p class="mb-2">When the Campus Thesis module is enabled, students also get a <strong>My Thesis</strong> (<code>/my/thesis</code>) dashboard entry to register their thesis, log consultations, upload Yudisium documents, and download the Graduation Clearance PDF.</p>

@@ -10,6 +10,7 @@ import zipfile
 from odoo import http, _
 from odoo.addons.campus_core.portal_utils import (
     ensure_active_student,
+    get_own_record,
     normalize_report_params,
     pop_flash_messages,
     redirect_with_error as _redirect_with_error,
@@ -63,12 +64,7 @@ class CampusThesisPortal(CustomerPortal):
 
     def _get_own_thesis(self, thesis_id):
         """Return the thesis if owned by the logged-in student, else empty."""
-        Thesis = request.env['campus.thesis']
-        partner = request.env.user.partner_id
-        thesis = Thesis.sudo().browse(thesis_id).exists()
-        if not thesis or thesis.student_id != partner:
-            return Thesis.sudo().browse()
-        return thesis
+        return get_own_record('campus.thesis', thesis_id)
 
     def _get_available_lecturers(self, program):
         Lecturer = request.env['hr.employee'].sudo()
@@ -190,8 +186,7 @@ class CampusThesisPortal(CustomerPortal):
     @report_errors_to(lambda *args, **kwargs: '/my/thesis')
     def portal_my_thesis_create(self, **post):
         partner = request.env.user.partner_id
-        if not partner.is_student or partner.student_status != 'active':
-            raise UserError(_("Only active students can register a thesis."))
+        ensure_active_student(partner, _("Only active students can register a thesis."))
 
         title = (post.get('title') or '').strip()
         research_topic = (post.get('research_topic') or '').strip()

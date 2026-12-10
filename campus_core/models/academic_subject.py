@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -53,13 +53,13 @@ class AcademicSubject(models.Model):
     def _check_credits(self):
         for record in self:
             if record.credits <= 0:
-                raise ValidationError(_("Credits must be greater than zero."))
+                raise ValidationError(self.env._("Credits must be greater than zero."))
 
     @api.constrains('prerequisite_ids', 'program_id')
     def _check_prerequisite_cycle(self):
         """A subject must not require itself or cross study programs in either direction."""
         if self._has_cycle('prerequisite_ids'):
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "A subject cannot be its own prerequisite, directly or through a chain "
                 "of prerequisites."
             ))
@@ -70,7 +70,7 @@ class AcademicSubject(models.Model):
                 lambda pre: pre.program_id and pre.program_id != record.program_id
             )
             if cross_program:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Prerequisite '%(pre)s' must belong to the same study program as '%(subject)s'."
                 ) % {
                     'pre': cross_program[0].display_name,
@@ -82,7 +82,7 @@ class AcademicSubject(models.Model):
                     ('program_id', '!=', record.program_id.id),
                 ], limit=1)
                 if reverse_deps:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Cannot move '%(subject)s' to '%(program)s' while '%(dependent)s' "
                         "still lists it as a prerequisite."
                     ) % {
@@ -109,7 +109,7 @@ class AcademicSubject(models.Model):
                 }
         for record, vals in zip(self, vals_list):
             if 'name' not in default:
-                vals['name'] = _("%s (Copy)") % record.name
+                vals['name'] = self.env._("%s (Copy)") % record.name
             if 'code' not in default:
                 base = record.code or 'SUB'
                 program_id = vals.get('program_id') or record.program_id.id
@@ -144,11 +144,11 @@ class AcademicYear(models.Model):
         for record in self:
             start, end = record.krs_start_date, record.krs_end_date
             if bool(start) != bool(end):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Both KRS Start Date and KRS End Date must be set together."
                 ))
             if start and end and start > end:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "The KRS period cannot end before it starts."
                 ))
 
@@ -163,7 +163,7 @@ class AcademicYear(models.Model):
                 ('subject_id.term_type', 'not in', ('both', record.term_type)),
             ], limit=1)
             if bad_class:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Cannot change term type of '%(year)s': class '%(klass)s' requires the other term."
                 ) % {'year': record.display_name, 'klass': bad_class.display_name})
             bad_pkg = self.env['academic.course.package.line'].sudo().search([
@@ -171,7 +171,7 @@ class AcademicYear(models.Model):
                 ('subject_id.term_type', 'not in', ('both', record.term_type)),
             ], limit=1)
             if bad_pkg:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Cannot change term type of '%(year)s': course package '%(pkg)s' contains subjects for the other term."
                 ) % {'year': record.display_name, 'pkg': bad_pkg.package_id.display_name})
             bad_krs_line = self.env['academic.krs.line'].sudo().search([
@@ -179,7 +179,7 @@ class AcademicYear(models.Model):
                 ('subject_id.term_type', 'not in', ('both', record.term_type)),
             ], limit=1)
             if bad_krs_line:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Cannot change term type of '%(year)s': existing KRS '%(krs)s' contains subjects for the other term."
                 ) % {'year': record.display_name, 'krs': bad_krs_line.krs_id.display_name})
 

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- noupdate="1": this file sets the website up ONCE, when campus_core is
+    <!-- noupdate="1": this file sets the website up ONCE, when campus_website is
          installed. convert.py:273 and :360 skip both <function> and <record>
          in a noupdate block on every later update.
 
-         It used to run on every campus_core upgrade, which cost two things.
+         It used to run on every campus_website upgrade, which cost two things.
          `search="[]"` rewrote configurator_done on EVERY website row, so a
          second website added later was silently reconfigured behind the
          administrator's back. And it cleared the noupdate flag on

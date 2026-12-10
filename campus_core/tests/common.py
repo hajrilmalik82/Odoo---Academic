@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from lxml import etree
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.tests.common import HttpCase, TransactionCase
 
 # Every record this fixture creates carries this marker in its name or code.
@@ -140,7 +140,7 @@ class CampusFixture:
             'student_id': student.id,
             'academic_year_id': year.id,
             'line_ids': [
-                (0, 0, {'schedule_id': schedule.id}) for schedule in schedules
+                Command.create({'schedule_id': schedule.id}) for schedule in schedules
             ],
         })
 
@@ -207,7 +207,7 @@ class CampusHttpCommon(CampusFixture, HttpCase):
             'login': 'zz.mahasiswa.http@contoh.test',
             'password': cls.PORTAL_PASSWORD,
             'partner_id': cls.student.id,
-            'group_ids': [(6, 0, [cls.env.ref('base.group_portal').id])],
+            'group_ids': [Command.set([cls.env.ref('base.group_portal').id])],
         })
         # An internal user with no campus role: the one whose /my/home used to
         # break because the counters raised AccessError.
@@ -215,7 +215,7 @@ class CampusHttpCommon(CampusFixture, HttpCase):
             'name': '%s Karyawan Biasa' % TAG,
             'login': 'zz.karyawan.http@contoh.test',
             'password': cls.PORTAL_PASSWORD,
-            'group_ids': [(6, 0, [cls.env.ref('base.group_user').id])],
+            'group_ids': [Command.set([cls.env.ref('base.group_user').id])],
         })
 
     def sign_in_as_student(self):

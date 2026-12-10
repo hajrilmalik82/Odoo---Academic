@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class ResPartner(models.Model):
@@ -87,7 +87,7 @@ class ResPartner(models.Model):
                     thesis._schedule_thesis_activity(
                         'campus_thesis.mail_activity_type_yudisium_approval',
                         thesis.advisor_id,
-                        _("Yudisium Step 2: Academic Advisor approval for %s") % thesis.student_id.name,
+                        self.env._("Yudisium Step 2: Academic Advisor approval for %s") % thesis.student_id.name,
                     )
         return res
 
@@ -95,7 +95,7 @@ class ResPartner(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Student Theses"),
+            'name': self.env._("Student Theses"),
             'res_model': 'campus.thesis',
             'view_mode': 'list,form',
             'domain': [('student_id', '=', self.id)],
@@ -125,6 +125,6 @@ class AcademicFaculty(models.Model):
                     thesis._schedule_thesis_activity(
                         'campus_thesis.mail_activity_type_yudisium_approval',
                         thesis.dean_id,
-                        _("Yudisium Step 3: Dean approval for %s") % thesis.student_id.name,
+                        self.env._("Yudisium Step 3: Dean approval for %s") % thesis.student_id.name,
                     )
         return res

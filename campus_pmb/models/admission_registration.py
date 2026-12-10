@@ -21,7 +21,7 @@ class CampusAdmissionRegistration(models.Model):
     _inherit = 'campus.admission'
 
     def action_register(self):
-        self._check_pmb_staff(_("register a student"))
+        self._check_pmb_staff(self.env._("register a student"))
         if self.ids:
             self.flush_recordset()
             try:
@@ -30,19 +30,19 @@ class CampusAdmissionRegistration(models.Model):
                     SQL.identifier(self._table), tuple(sorted(self.ids)),
                 ))
             except LockNotAvailable:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "This admission record is currently being processed by another user. Please try again."
                 ))
             self.invalidate_recordset(['state', 'user_id', 'partner_id'])
         self._require_state({'accepted'})
         self._check_registration_fee_paid(
-            _("Registration fee must be paid before registering a student.")
+            self.env._("Registration fee must be paid before registering a student.")
         )
         unpaid_rereg = self.filtered(
             lambda record: record.reregistration_fee > 0 and not record.reregistration_fee_paid
         )
         if unpaid_rereg:
-            raise UserError(_("Re-registration fee must be paid before registering a student."))
+            raise UserError(self.env._("Re-registration fee must be paid before registering a student."))
         # Pre-validate every record before generating any NIM sequences so a
         # batch failure on record #N never burns NIM numbers for #1..#N-1.
         self._prevalidate_account_creation()
@@ -57,10 +57,10 @@ class CampusAdmissionRegistration(models.Model):
     def action_send_portal_invite(self):
         """Prepare a fresh signup token and dispatch the portal password-setup email."""
         self._require_state({'registered'})
-        self._check_pmb_staff(_("send a portal invitation"))
+        self._check_pmb_staff(self.env._("send a portal invitation"))
         missing = self.filtered(lambda r: not r.user_id)
         if missing:
-            raise UserError(_("No portal user is linked to this admission record."))
+            raise UserError(self.env._("No portal user is linked to this admission record."))
         for record in self:
             record._deliver_portal_signup_invite(record.user_id, raise_on_mail_error=True)
 
@@ -123,11 +123,11 @@ class CampusAdmissionRegistration(models.Model):
         """Resolve existing user/partner collisions for a single admission record."""
         self.ensure_one()
         if self.state not in ('accepted', 'registered'):
-            raise UserError(_("Only accepted applicants can have a portal account created."))
+            raise UserError(self.env._("Only accepted applicants can have a portal account created."))
         if not self.email:
-            raise UserError(_("Email is required to create a Portal account."))
+            raise UserError(self.env._("Email is required to create a Portal account."))
         if self.user_id:
-            raise UserError(_("A portal account has already been created."))
+            raise UserError(self.env._("A portal account has already been created."))
 
         email_clean = self.email.strip().lower()
         email_pattern = _escape_like(email_clean)
@@ -136,12 +136,12 @@ class CampusAdmissionRegistration(models.Model):
         if existing_user:
             existing_partner = existing_user.partner_id
             if not existing_user.active or not existing_partner.active:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "The email %(email)s belongs to an archived account (%(name)s). "
                     "Please contact an administrator to reactivate or resolve it first."
                 ) % {'email': self.email, 'name': existing_partner.display_name})
             if not existing_user._is_portal() or not existing_partner.is_student:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "The email %(email)s already belongs to another account in "
                     "the system (%(name)s), which is not a student portal account. Register "
                     "this applicant with a different email address, or ask an "
@@ -151,7 +151,7 @@ class CampusAdmissionRegistration(models.Model):
                     'name': existing_partner.display_name,
                 })
             if existing_partner.program_id and existing_partner.program_id != self.program_id:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "The email %(email)s already belongs to student %(name)s enrolled in %(program)s. "
                     "Cross-program transfers or new-degree enrollments require administrator reconciliation "
                     "or a distinct student email address."
@@ -168,18 +168,18 @@ class CampusAdmissionRegistration(models.Model):
         ], limit=1)
         if partner:
             if not partner.active:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "The email %(email)s belongs to an archived student profile (%(name)s). "
                     "Please ask an administrator to reactivate or reconcile it first."
                 ) % {'email': self.email, 'name': partner.display_name})
             existing_partner_users = partner.with_context(active_test=False).user_ids
             if existing_partner_users:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "A student profile with email %(email)s already has a linked user account "
                     "under a different login. Please ask an administrator to reconcile the accounts."
                 ) % {'email': self.email})
             if partner.program_id and partner.program_id != self.program_id:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "The email %(email)s already belongs to student %(name)s enrolled in %(program)s. "
                     "Cross-program transfers require administrator reconciliation."
                 ) % {
@@ -194,7 +194,7 @@ class CampusAdmissionRegistration(models.Model):
         for record in self:
             email_clean, _user, _partner = record._find_account_targets()
             if email_clean in seen_emails:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "Duplicate email '%s' found in the same registration batch."
                 ) % email_clean)
             seen_emails.add(email_clean)
@@ -310,28 +310,28 @@ class CampusAdmissionRegistration(models.Model):
             faculty_id = self._parse_optional_int_id(post_data.get('faculty_id'))
             program_id = self._parse_optional_int_id(post_data.get('program_id'))
         except (ValueError, TypeError):
-            raise ValidationError(_("Invalid faculty or program selection."))
+            raise ValidationError(self.env._("Invalid faculty or program selection."))
 
         if not program_id or program_id <= 0:
-            raise ValidationError(_("Invalid study programme selection."))
+            raise ValidationError(self.env._("Invalid study programme selection."))
 
         program = self.env['academic.program'].sudo().search(
             [('id', '=', program_id)], limit=1,
         )
         if not program:
-            raise ValidationError(_("Invalid study programme selection."))
+            raise ValidationError(self.env._("Invalid study programme selection."))
         if faculty_id and program.faculty_id.id != faculty_id:
-            raise ValidationError(_("Program does not belong to the selected faculty."))
+            raise ValidationError(self.env._("Program does not belong to the selected faculty."))
         if not faculty_id:
             faculty_id = program.faculty_id.id
         if faculty_id and not self.env['academic.faculty'].sudo().search_count(
             [('id', '=', faculty_id)],
         ):
-            raise ValidationError(_("Invalid faculty selection."))
+            raise ValidationError(self.env._("Invalid faculty selection."))
 
         active_year = self.env['academic.year'].sudo()._get_current()
         if not active_year:
-            raise ValidationError(_("No active academic year found for admission."))
+            raise ValidationError(self.env._("No active academic year found for admission."))
 
         vals = {}
         for field in self._PORTAL_WRITABLE_FIELDS:
@@ -343,11 +343,11 @@ class CampusAdmissionRegistration(models.Model):
                 vals[field] = cleaned_val
 
         if not vals.get('name') or not vals.get('email'):
-            raise ValidationError(_("Applicant name and email address are required."))
+            raise ValidationError(self.env._("Applicant name and email address are required."))
         vals['email'] = vals['email'].lower()
         for field, max_len in self._PORTAL_MAX_LENGTHS.items():
             if vals.get(field) and len(vals[field]) > max_len:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Field '%(field)s' exceeds the maximum allowed length of %(max)s characters."
                 ) % {'field': field, 'max': max_len})
         self._validate_email_value(vals['email'])
@@ -356,10 +356,10 @@ class CampusAdmissionRegistration(models.Model):
 
         admission_path = vals.get('admission_path') or 'regular'
         if admission_path not in dict(self._admission_path_selection()):
-            raise ValidationError(_("Invalid admission path selection."))
+            raise ValidationError(self.env._("Invalid admission path selection."))
         vals['admission_path'] = admission_path
 
-        duplicate_msg = _(
+        duplicate_msg = self.env._(
             "An application with this email address already exists for this "
             "academic year. Please contact the admissions office if you need "
             "to change it."
@@ -385,3 +385,71 @@ class CampusAdmissionRegistration(models.Model):
             if getattr(err, 'pgcode', None) == '23505':
                 raise ValidationError(duplicate_msg)
             raise
+
+    @api.model
+    def _get_public_admission_options(self, track_descriptions=None):
+        """Build the public admission options payload (faculties, programs, tracks, fee matrix)."""
+        faculties = self.env['academic.faculty'].sudo().search([])
+        programs = self.env['academic.program'].sudo().search([])
+        Fee = self.env['campus.admission.fee'].sudo()
+        fee_index = Fee._build_fee_index()
+        path_selection = self._admission_path_selection()
+        paths = [key for key, _label in path_selection]
+
+        fee_matrix = {}
+        for path in paths:
+            fee_matrix[path] = {}
+            for prog in [None] + list(programs):
+                prog_key = str(prog.id) if prog else ''
+                fee_matrix[path][prog_key] = {
+                    'registration': Fee._lookup_fee_from_index(fee_index, 'registration', path, prog),
+                    'reregistration': Fee._lookup_fee_from_index(fee_index, 'reregistration', path, prog),
+                }
+
+        faculty_list = [
+            {
+                'id': str(fac.id),
+                'name': fac.name,
+                'code': fac.code or '',
+                'description': self.env._("Higher education programs offered by %s.") % fac.name,
+            }
+            for fac in faculties
+        ]
+
+        program_list = [
+            {
+                'id': str(prog.id),
+                'name': prog.name,
+                'code': prog.code or '',
+                'degree': 'S1',
+                'facultyId': str(prog.faculty_id.id),
+                'tuitionFee': fee_matrix.get('regular', {}).get(str(prog.id), {}).get(
+                    'reregistration', 0.0,
+                ),
+            }
+            for prog in programs
+        ]
+
+        descriptions = track_descriptions or {}
+        base_rereg = fee_matrix.get('regular', {}).get('', {}).get('reregistration', 0.0)
+        track_list = []
+        for key, label in path_selection:
+            track_rereg = fee_matrix.get(key, {}).get('', {}).get('reregistration', 0.0)
+            discount_pct = 0
+            if base_rereg > 0 and track_rereg < base_rereg:
+                discount_pct = max(0, min(100, round(100 * (base_rereg - track_rereg) / base_rereg)))
+            track_list.append({
+                'id': key,
+                'name': label,
+                'description': descriptions.get(key, label),
+                'registrationFee': fee_matrix.get(key, {}).get('', {}).get('registration', 0.0),
+                'discountPercentage': discount_pct,
+            })
+
+        return {
+            'faculties': faculty_list,
+            'studyPrograms': program_list,
+            'admissionTracks': track_list,
+            'feeMatrix': fee_matrix,
+            'defaultReRegistrationFee': base_rereg,
+        }

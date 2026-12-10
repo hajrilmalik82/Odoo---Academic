@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -21,7 +21,7 @@ class CampusBuilding(models.Model):
         default = default or {}
         for record, vals in zip(self, vals_list):
             if 'name' not in default:
-                vals['name'] = _("%s (Copy)") % record.name
+                vals['name'] = self.env._("%s (Copy)") % record.name
         return vals_list
 
 
@@ -47,7 +47,7 @@ class CampusRoom(models.Model):
     def _check_capacity(self):
         for record in self:
             if record.capacity <= 0:
-                raise ValidationError(_("Room capacity must be greater than zero."))
+                raise ValidationError(self.env._("Room capacity must be greater than zero."))
         saved = self.filtered(lambda r: isinstance(r.id, int))
         if not saved:
             return
@@ -60,7 +60,7 @@ class CampusRoom(models.Model):
             for schedule in schedules:
                 enrolled = counts.get(schedule.id, 0)
                 if enrolled and schedule.room_id.capacity < enrolled:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Cannot lower capacity of room '%(room)s' to %(capacity)s: schedule "
                         "'%(schedule)s' already has %(enrolled)s enrolled student(s)."
                     ) % {
@@ -75,5 +75,5 @@ class CampusRoom(models.Model):
         default = default or {}
         for record, vals in zip(self, vals_list):
             if 'name' not in default:
-                vals['name'] = _("%s (Copy)") % record.name
+                vals['name'] = self.env._("%s (Copy)") % record.name
         return vals_list

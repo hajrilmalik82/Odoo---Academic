@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests.common import tagged
 from odoo.tools.safe_eval import safe_eval
@@ -74,7 +75,7 @@ class TestAdviseeAssignment(CampusCommon):
     def _wizard(self, students=None):
         return self.env['campus.advisee.assign'].with_context(
             active_model='hr.employee', active_id=self.lecturer.id,
-        ).create({'student_ids': [(6, 0, (students or self.env['res.partner']).ids)]})
+        ).create({'student_ids': [Command.set((students or self.env['res.partner']).ids)]})
 
     # --- no creating students from here -----------------------------------
 

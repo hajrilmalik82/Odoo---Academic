@@ -1,4 +1,4 @@
-from odoo import api, fields, models, _, Command
+from odoo import api, fields, models, Command
 from odoo.exceptions import ValidationError
 
 
@@ -16,8 +16,8 @@ class KrsGeneratorWizard(models.TransientModel):
     )
 
     @api.model
-    def default_get(self, fields):
-        res = super().default_get(fields)
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
         if self.env.context.get('active_model') == 'academic.course.package' and self.env.context.get('active_id'):
             package_id = self.env.context.get('active_id')
             package = self.env['academic.course.package'].browse(package_id)
@@ -43,26 +43,26 @@ class KrsGeneratorWizard(models.TransientModel):
     def action_generate_krs(self):
         self.ensure_one()
         if not self.package_id.academic_year_id.active:
-            raise ValidationError(_("Cannot generate KRS drafts for an archived academic year."))
+            raise ValidationError(self.env._("Cannot generate KRS drafts for an archived academic year."))
         if not self.package_id.line_ids:
-            raise ValidationError(_("The selected course package has no subjects."))
+            raise ValidationError(self.env._("The selected course package has no subjects."))
         if not self.student_ids:
-            raise ValidationError(_("Please select at least one student."))
+            raise ValidationError(self.env._("Please select at least one student."))
         non_students = self.student_ids.filtered(lambda student: not student.is_student)
         if non_students:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Only contacts marked as Student can receive a KRS package (invalid: %s)."
             ) % ', '.join(non_students.mapped('display_name')))
         inactive = self.student_ids.filtered(lambda student: student.student_status != 'active')
         if inactive:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Only active students can receive a KRS package (inactive: %s)."
             ) % ', '.join(inactive.mapped('name')))
         mismatched = self.student_ids.filtered(
             lambda student: student.program_id != self.package_id.program_id
         )
         if mismatched:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "All selected students must belong to study program '%(program)s' (mismatched: %(students)s)."
             ) % {
                 'program': self.package_id.program_id.display_name,
@@ -80,7 +80,7 @@ class KrsGeneratorWizard(models.TransientModel):
         
         students_to_process = self.student_ids.filtered(lambda s: s.id not in existing_student_ids)
         if not students_to_process:
-            raise ValidationError(_("All selected students already have a KRS for this academic year."))
+            raise ValidationError(self.env._("All selected students already have a KRS for this academic year."))
             
         
         # Batch create (eliminates N+1 create queries)
@@ -106,8 +106,8 @@ class KrsGeneratorWizard(models.TransientModel):
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
-                'title': _('Success'),
-                'message': _('%s KRS draft(s) successfully generated!') % created_count,
+                'title': self.env._('Success'),
+                'message': self.env._('%s KRS draft(s) successfully generated!') % created_count,
                 'type': 'success',
                 'sticky': False,
                 'next': {'type': 'ir.actions.act_window_close'},

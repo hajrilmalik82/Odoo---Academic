@@ -1,4 +1,4 @@
-from odoo import _, fields, models, Command
+from odoo import fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .campus_thesis import _STATE_TRANSITION_TOKEN
@@ -12,7 +12,7 @@ class CampusThesisWorkflow(models.Model):
     def _require_state(self, allowed_states):
         wrong = self.filtered(lambda record: record.state not in allowed_states)
         if wrong:
-            raise UserError(_(
+            raise UserError(self.env._(
                 "This action is not allowed from the current thesis status."
             ))
 
@@ -22,7 +22,7 @@ class CampusThesisWorkflow(models.Model):
         for record in self:
             allowed_users = get_employees(record).mapped('user_id')
             if self.env.user not in allowed_users:
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Only the assigned %(role)s or a Campus Administrator may perform this action.",
                     role=role_label,
                 ))
@@ -31,23 +31,11 @@ class CampusThesisWorkflow(models.Model):
         if self._is_admin():
             return
         if not self.env.user.has_group('campus_core.group_campus_academic_staff'):
-            raise AccessError(_(
+            raise AccessError(self.env._(
                 "Only Academic Staff or Campus Administrators can %(action)s.",
                 action=action_label,
             ))
         self._check_staff_program_jurisdiction()
-
-    def _schedule_thesis_activity(self, xmlid, employees, summary):
-        self.ensure_one()
-        activity_type = self.env.ref(xmlid, raise_if_not_found=False)
-        if not activity_type:
-            return
-        for user in employees.mapped('user_id'):
-            self.activity_schedule(xmlid, user_id=user.id, summary=summary)
-
-    def _close_thesis_activities(self, xmlids):
-        for xmlid in xmlids:
-            self.activity_feedback([xmlid])
 
     def _ensure_default_documents(self):
         Document = self.env['campus.thesis.document']
@@ -65,46 +53,21 @@ class CampusThesisWorkflow(models.Model):
             if lines:
                 record.sudo()._workflow_write({'yudisium_document_ids': lines})
 
-    def _sync_supervisor_approval_after_change(self):
-        """Re-evaluate activities and auto-transition if supervisors change in supervisor_approval."""
-        for record in self.filtered(lambda r: r.state == 'supervisor_approval'):
-            record._close_thesis_activities(['campus_thesis.mail_activity_type_thesis_supervisor'])
-            all_approved = record.supervisor_approved and (
-                not record.co_supervisor_id or record.co_supervisor_approved
-            )
-            if all_approved:
-                record._workflow_write({'state': 'proposal'})
-                record.message_post(
-                    body=_("All required supervisors have approved. Thesis moved to Proposal Stage."),
-                )
-            else:
-                pending = self.env['hr.employee']
-                if not record.supervisor_approved and record.supervisor_id:
-                    pending |= record.supervisor_id
-                if record.co_supervisor_id and not record.co_supervisor_approved:
-                    pending |= record.co_supervisor_id
-                if pending:
-                    record._schedule_thesis_activity(
-                        'campus_thesis.mail_activity_type_thesis_supervisor',
-                        pending,
-                        _("Review thesis supervision request from %s") % record.student_id.name,
-                    )
-
     def _get_report_base_filename(self):
         self.ensure_one()
-        return _('Thesis - %s') % (self.student_id.name or self.name)
+        return self.env._('Thesis - %s') % (self.student_id.name or self.name)
 
     def action_submit_supervisor(self):
         self._require_state({'draft'})
-        self._require_staff_or_admin(_("submit a thesis for supervisor approval from the backend"))
+        self._require_staff_or_admin(self.env._("submit a thesis for supervisor approval from the backend"))
         passed_ids = self.env['res.partner']._students_passed_research_method(
             self.mapped('student_id').ids,
         )
         for record in self:
             if record.student_id.student_status != 'active':
-                raise ValidationError(_("Student status must be active to submit a thesis."))
+                raise ValidationError(self.env._("Student status must be active to submit a thesis."))
             if record.student_id.id not in passed_ids:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Student %(student)s must pass a Research Methodology subject before submitting.",
                     student=record.student_id.display_name,
                 ))
@@ -118,14 +81,14 @@ class CampusThesisWorkflow(models.Model):
             record._schedule_thesis_activity(
                 'campus_thesis.mail_activity_type_thesis_supervisor',
                 supervisors,
-                _("Review thesis supervision request from %s") % record.student_id.name,
+                self.env._("Review thesis supervision request from %s") % record.student_id.name,
             )
 
     def action_supervisor_approve(self):
         self._require_state({'supervisor_approval'})
         self._require_actor(
             lambda record: record.supervisor_id | record.co_supervisor_id,
-            _("Thesis Supervisor"),
+            self.env._("Thesis Supervisor"),
         )
         is_admin = self._is_admin()
         sup_act_type = self.env.ref(
@@ -147,7 +110,7 @@ class CampusThesisWorkflow(models.Model):
                 ):
                     vals['co_supervisor_approved'] = True
                 if not vals:
-                    raise UserError(_("Your supervision approval has already been recorded."))
+                    raise UserError(self.env._("Your supervision approval has already been recorded."))
 
             record._workflow_write(vals)
             all_approved = record.supervisor_approved and (
@@ -157,7 +120,7 @@ class CampusThesisWorkflow(models.Model):
                 record._close_thesis_activities(['campus_thesis.mail_activity_type_thesis_supervisor'])
                 record._workflow_write({'state': 'proposal'})
                 record.message_post(
-                    body=_("Supervisor(s) approved the supervision request. Thesis moved to Proposal Stage."),
+                    body=self.env._("Supervisor(s) approved the supervision request. Thesis moved to Proposal Stage."),
                 )
             else:
                 if sup_act_type:
@@ -165,13 +128,13 @@ class CampusThesisWorkflow(models.Model):
                         lambda act: act.activity_type_id == sup_act_type and act.user_id == self.env.user
                     ).action_feedback()
                 record.message_post(
-                    body=_("Supervision approval recorded by %s. Waiting for the other supervisor.") % self.env.user.name,
+                    body=self.env._("Supervision approval recorded by %s. Waiting for the other supervisor.") % self.env.user.name,
                 )
 
     def _open_reject_wizard(self, title, mode):
         """Open the shared rejection/return reason wizard for this thesis."""
         if len(self) != 1:
-            raise UserError(_(
+            raise UserError(self.env._(
                 "Please open a single thesis record to enter a rejection or return reason."
             ))
         return {
@@ -190,14 +153,14 @@ class CampusThesisWorkflow(models.Model):
         self._require_state({'supervisor_approval', 'proposal'})
         self._require_actor(
             lambda record: record.supervisor_id | record.co_supervisor_id,
-            _("Thesis Supervisor"),
+            self.env._("Thesis Supervisor"),
         )
         if reason is None and not (self.env.su and self.env.context.get('_skip_reject_wizard')):
-            return self._open_reject_wizard(_("Reject / Return Thesis"), 'supervisor_reject')
+            return self._open_reject_wizard(self.env._("Reject / Return Thesis"), 'supervisor_reject')
         cleaned = (reason or '').strip()
         if reason is not None and not cleaned:
-            raise ValidationError(_("Please provide a non-empty rejection reason."))
-        self._do_supervisor_reject(cleaned or _("Rejected by supervisor."))
+            raise ValidationError(self.env._("Please provide a non-empty rejection reason."))
+        self._do_supervisor_reject(cleaned or self.env._("Rejected by supervisor."))
 
     def _do_supervisor_reject(self, reason):
         for record in self:
@@ -209,14 +172,14 @@ class CampusThesisWorkflow(models.Model):
                 'state': 'supervisor_rejected',
             })
             record.message_post(
-                body=_("Thesis rejected by supervisor. Reason: %s") % reason,
+                body=self.env._("Thesis rejected by supervisor. Reason: %s") % reason,
             )
 
     def action_reset_to_draft(self):
         self._require_state({'supervisor_rejected', 'cancelled'})
         cancelled_records = self.filtered(lambda record: record.state == 'cancelled')
         if cancelled_records:
-            cancelled_records._require_staff_or_admin(_("reopen a cancelled thesis"))
+            cancelled_records._require_staff_or_admin(self.env._("reopen a cancelled thesis"))
         rejected_records = self - cancelled_records
         if rejected_records and not self._is_admin():
             is_staff = self.env.user.has_group('campus_core.group_campus_academic_staff')
@@ -226,7 +189,7 @@ class CampusThesisWorkflow(models.Model):
                 if is_staff:
                     record._check_staff_program_jurisdiction()
                     continue
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Only the assigned Thesis Supervisor, Academic Staff, or a Campus Administrator "
                     "can perform this action on %(thesis)s.",
                     thesis=record.name,
@@ -241,7 +204,7 @@ class CampusThesisWorkflow(models.Model):
                 ('id', '!=', record.id),
             ])
             if other_active:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Student %(student)s already has another active thesis record.",
                     student=record.student_id.display_name,
                 ))
@@ -274,7 +237,7 @@ class CampusThesisWorkflow(models.Model):
         self._require_state({'proposal'})
         self._require_actor(
             lambda record: record.supervisor_id,
-            _("Primary Thesis Supervisor"),
+            self.env._("Primary Thesis Supervisor"),
         )
         today = fields.Date.context_today(self)
         enrolled_ids = self.env['res.partner']._students_enrolled_thesis_subject(
@@ -287,7 +250,7 @@ class CampusThesisWorkflow(models.Model):
                     'state': 'thesis',
                 })
                 record.message_post(
-                    body=_("Proposal approved and Thesis course already enrolled in KRS. Advanced to Thesis Stage."),
+                    body=self.env._("Proposal approved and Thesis course already enrolled in KRS. Advanced to Thesis Stage."),
                 )
             else:
                 record._workflow_write({
@@ -295,30 +258,30 @@ class CampusThesisWorkflow(models.Model):
                     'state': 'proposal_approved',
                 })
                 record.message_post(
-                    body=_("Proposal approved. Student must enroll in a Thesis course in an approved KRS before starting the Thesis Stage."),
+                    body=self.env._("Proposal approved. Student must enroll in a Thesis course in an approved KRS before starting the Thesis Stage."),
                 )
 
     def action_start_thesis(self):
         self._require_state({'proposal_approved'})
-        self._require_staff_or_admin(_("start the Thesis stage from the backend"))
+        self._require_staff_or_admin(self.env._("start the Thesis stage from the backend"))
         enrolled_ids = self.env['res.partner']._students_enrolled_thesis_subject(
             self.mapped('student_id').ids,
         )
         for record in self:
             if record.student_id.id not in enrolled_ids:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Cannot start Thesis stage: %(student)s has not enrolled in a Thesis "
                     "subject in an approved or locked KRS yet.",
                     student=record.student_id.display_name,
                 ))
             record._workflow_write({'state': 'thesis'})
-            record.message_post(body=_("Thesis course KRS verified. Advanced to Thesis Stage."))
+            record.message_post(body=self.env._("Thesis course KRS verified. Advanced to Thesis Stage."))
 
     def action_approve_thesis(self):
         self._require_state({'thesis'})
         self._require_actor(
             lambda record: record.supervisor_id,
-            _("Primary Thesis Supervisor"),
+            self.env._("Primary Thesis Supervisor"),
         )
         today = fields.Date.context_today(self)
         for record in self:
@@ -328,22 +291,22 @@ class CampusThesisWorkflow(models.Model):
                 'state': 'yudisium_docs',
             })
             record.message_post(
-                body=_("Thesis approved by supervisor. Proceed to Yudisium document filing."),
+                body=self.env._("Thesis approved by supervisor. Proceed to Yudisium document filing."),
             )
 
     def action_submit_yudisium(self):
         self._require_state({'yudisium_docs'})
-        self._require_staff_or_admin(_("submit Yudisium from the backend"))
+        self._require_staff_or_admin(self.env._("submit Yudisium from the backend"))
         for record in self:
             if not record.documents_complete:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "All required Yudisium documents must be verified before submitting for Yudisium approval."
                 ))
             record._workflow_write({'state': 'yudisium_supervisor'})
             record._schedule_thesis_activity(
                 'campus_thesis.mail_activity_type_yudisium_approval',
                 record.supervisor_id,
-                _("Yudisium Step 1: Thesis Supervisor approval for %s") % record.student_id.name,
+                self.env._("Yudisium Step 1: Thesis Supervisor approval for %s") % record.student_id.name,
             )
 
     def _resolve_actual_yudisium_signer(self, expected_employee):
@@ -378,7 +341,7 @@ class CampusThesisWorkflow(models.Model):
                 next_summary_fn(record),
             )
             audit_note = (
-                _(" (Administrative override by %s)") % self.env.user.name
+                self.env._(" (Administrative override by %s)") % self.env.user.name
                 if is_override else ""
             )
             record.message_post(body=f"{message}{audit_note}")
@@ -387,9 +350,9 @@ class CampusThesisWorkflow(models.Model):
         self._require_state({'yudisium_supervisor'})
         self._require_actor(
             lambda record: record.supervisor_id,
-            _("Primary Thesis Supervisor"),
+            self.env._("Primary Thesis Supervisor"),
         )
-        step2_tpl = _("Yudisium Step 2: Academic Advisor approval for %s")
+        step2_tpl = self.env._("Yudisium Step 2: Academic Advisor approval for %s")
         self._advance_yudisium_step(
             'yudisium_supervisor_approved',
             'yudisium_supervisor_by_id',
@@ -397,21 +360,21 @@ class CampusThesisWorkflow(models.Model):
             lambda record: record.supervisor_id,
             'yudisium_advisor',
             lambda record: record.advisor_id,
-            lambda record: _(
+            lambda record: self.env._(
                 "Cannot forward Yudisium to Academic Advisor: student %(student)s has no Academic Advisor assigned.",
                 student=record.student_id.display_name,
             ),
             lambda record: step2_tpl % record.student_id.name,
-            _("Yudisium Step 1 approved by Thesis Supervisor. Forwarded to Academic Advisor."),
+            self.env._("Yudisium Step 1 approved by Thesis Supervisor. Forwarded to Academic Advisor."),
         )
 
     def action_yudisium_approve_advisor(self):
         self._require_state({'yudisium_advisor'})
         self._require_actor(
             lambda record: record.advisor_id,
-            _("Academic Advisor (PA)"),
+            self.env._("Academic Advisor (PA)"),
         )
-        step3_tpl = _("Yudisium Step 3: Dean approval for %s")
+        step3_tpl = self.env._("Yudisium Step 3: Dean approval for %s")
         self._advance_yudisium_step(
             'yudisium_advisor_approved',
             'yudisium_advisor_by_id',
@@ -419,19 +382,19 @@ class CampusThesisWorkflow(models.Model):
             lambda record: record.advisor_id,
             'yudisium_dean',
             lambda record: record.dean_id,
-            lambda record: _(
+            lambda record: self.env._(
                 "Cannot forward Yudisium to Dean: Faculty %(faculty)s has no Dean assigned.",
                 faculty=record.faculty_id.display_name,
             ),
             lambda record: step3_tpl % record.student_id.name,
-            _("Yudisium Step 2 approved by Academic Advisor. Forwarded to Dean of Faculty."),
+            self.env._("Yudisium Step 2 approved by Academic Advisor. Forwarded to Dean of Faculty."),
         )
 
     def action_yudisium_approve_dean(self):
         self._require_state({'yudisium_dean'})
         self._require_actor(
             lambda record: record.dean_id,
-            _("Dean of Faculty"),
+            self.env._("Dean of Faculty"),
         )
         now = fields.Datetime.now()
         Schedule = self.env['campus.graduation.schedule'].sudo()
@@ -448,16 +411,16 @@ class CampusThesisWorkflow(models.Model):
             })
             record.student_id.sudo().write({'student_status': 'graduated'})
             grad_msg = (
-                _("Assigned to nearest graduation schedule: %s.") % graduation.display_name
+                self.env._("Assigned to nearest graduation schedule: %s.") % graduation.display_name
                 if graduation
-                else _("No upcoming open graduation schedule found yet; assign once scheduled.")
+                else self.env._("No upcoming open graduation schedule found yet; assign once scheduled.")
             )
             audit_note = (
-                _(" (Administrative override by %s)") % self.env.user.name
+                self.env._(" (Administrative override by %s)") % self.env.user.name
                 if is_override else ""
             )
             record.message_post(
-                body=(_("Yudisium Step 3 approved by Dean! Student status set to Graduated. %s") % grad_msg) + audit_note,
+                body=(self.env._("Yudisium Step 3 approved by Dean! Student status set to Graduated. %s") % grad_msg) + audit_note,
             )
 
     def action_yudisium_return_to_docs(self, reason=None):
@@ -466,24 +429,24 @@ class CampusThesisWorkflow(models.Model):
             for record in self:
                 if record.state == 'yudisium_supervisor':
                     expected = record.supervisor_id
-                    label = _("Primary Thesis Supervisor")
+                    label = self.env._("Primary Thesis Supervisor")
                 elif record.state == 'yudisium_advisor':
                     expected = record.advisor_id
-                    label = _("Academic Advisor (PA)")
+                    label = self.env._("Academic Advisor (PA)")
                 else:
                     expected = record.dean_id
-                    label = _("Dean of Faculty")
+                    label = self.env._("Dean of Faculty")
                 if self.env.user not in expected.mapped('user_id'):
-                    raise AccessError(_(
+                    raise AccessError(self.env._(
                         "Only the assigned %(role)s or a Campus Administrator may return this Yudisium.",
                         role=label,
                     ))
         if reason is None and not (self.env.su and self.env.context.get('_skip_reject_wizard')):
-            return self._open_reject_wizard(_("Return Yudisium for Revision"), 'yudisium_return')
+            return self._open_reject_wizard(self.env._("Return Yudisium for Revision"), 'yudisium_return')
         cleaned = (reason or '').strip()
         if reason is not None and not cleaned:
-            raise ValidationError(_("Please provide a non-empty return reason."))
-        self._do_yudisium_return(cleaned or _("Returned for document revision."))
+            raise ValidationError(self.env._("Please provide a non-empty return reason."))
+        self._do_yudisium_return(cleaned or self.env._("Returned for document revision."))
 
     def _do_yudisium_return(self, reason):
         for record in self:
@@ -502,30 +465,30 @@ class CampusThesisWorkflow(models.Model):
                 'state': 'yudisium_docs',
             })
             record.message_post(
-                body=_("Yudisium returned to filing stage. Reason: %s") % reason,
+                body=self.env._("Yudisium returned to filing stage. Reason: %s") % reason,
             )
 
     def action_assign_nearest_graduation(self):
         self._require_state({'graduated'})
-        self._require_staff_or_admin(_("assign a graduation schedule"))
+        self._require_staff_or_admin(self.env._("assign a graduation schedule"))
         if self.filtered('graduation_id'):
-            raise UserError(_(
+            raise UserError(self.env._(
                 "A graduation schedule is already assigned. Update the Graduation Schedule field directly if you need to reassign it."
             ))
         Schedule = self.env['campus.graduation.schedule'].sudo()
         for record in self:
             nearest = Schedule._get_nearest_schedule(lock=True)
             if not nearest:
-                raise UserError(_("No open upcoming graduation schedule is available."))
+                raise UserError(self.env._("No open upcoming graduation schedule is available."))
             record._workflow_write({'graduation_id': nearest.id})
             record.message_post(
-                body=_("Assigned to nearest graduation schedule: %s.") % nearest.display_name,
+                body=self.env._("Assigned to nearest graduation schedule: %s.") % nearest.display_name,
             )
 
     def action_cancel(self):
-        self._require_staff_or_admin(_("cancel a thesis"))
+        self._require_staff_or_admin(self.env._("cancel a thesis"))
         if self.filtered(lambda record: record.state in ('graduated', 'cancelled')):
-            raise UserError(_("Graduated or already cancelled theses cannot be cancelled."))
+            raise UserError(self.env._("Graduated or already cancelled theses cannot be cancelled."))
         self._close_thesis_activities([
             'campus_thesis.mail_activity_type_thesis_supervisor',
             'campus_thesis.mail_activity_type_yudisium_approval',

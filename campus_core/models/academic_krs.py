@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, api, fields, models, Command
+from odoo import api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_compare
 
@@ -62,22 +62,22 @@ class AcademicKrs(models.Model):
     def _check_student_is_student(self):
         for record in self:
             if record.student_id and not record.student_id.is_student:
-                raise ValidationError(_("A KRS can only be assigned to a contact marked as Student."))
+                raise ValidationError(self.env._("A KRS can only be assigned to a contact marked as Student."))
 
     @api.constrains('student_id', 'program_id', 'faculty_id')
     def _check_program_faculty_consistency(self):
         """Prevent cross-faculty spoofing and ensure program/faculty match the student."""
         for record in self:
             if record.faculty_id and not record.program_id:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "KRS cannot specify a Faculty without a Study Program."
                 ))
             if record.program_id and not record.faculty_id:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "KRS must specify the Faculty matching Study Program '%s'."
                 ) % record.program_id.display_name)
             if record.program_id and record.faculty_id and record.program_id.faculty_id != record.faculty_id:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Program '%(program)s' does not belong to Faculty '%(faculty)s'."
                 ) % {
                     'program': record.program_id.display_name,
@@ -88,7 +88,7 @@ class AcademicKrs(models.Model):
                 and record.student_id.program_id
                 and record.program_id != record.student_id.program_id
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "KRS study program '%(krs_program)s' must match student %(student)s's "
                     "study program '%(student_program)s'."
                 ) % {
@@ -109,18 +109,18 @@ class AcademicKrs(models.Model):
         for raw_vals in vals_list:
             vals = dict(raw_vals)
             if not is_admin and 'total_credits' in vals:
-                raise AccessError(_("Total credits are computed automatically and cannot be overridden."))
+                raise AccessError(self.env._("Total credits are computed automatically and cannot be overridden."))
             if vals.get('state') and vals['state'] != 'draft':
-                raise ValidationError(_("New KRS records must start in draft status."))
+                raise ValidationError(self.env._("New KRS records must start in draft status."))
             if not vals.get('name') or vals.get('name') == 'New':
                 vals['name'] = self.env['ir.sequence'].sudo().next_by_code('academic.krs') or 'New'
             elif not is_admin:
-                raise AccessError(_("KRS numbers are assigned automatically."))
+                raise AccessError(self.env._("KRS numbers are assigned automatically."))
             cleaned.append(vals)
         return super().create(cleaned)
 
     def copy(self, default=None):
-        raise UserError(_(
+        raise UserError(self.env._(
             "KRS records cannot be duplicated. Create a new KRS for the target student and academic year instead."
         ))
 
@@ -139,7 +139,7 @@ class AcademicKrs(models.Model):
         lookup_cgpa = 4.0 if not self.student_id.graded_credits else (self.student_id.cgpa or 0.0)
         max_credits = self.env['academic.credit.limit'].sudo()._get_max_credits(lookup_cgpa)
         if max_credits is None:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "No credit limit bands are configured. Set them under "
                 "Academic System > Configuration > Credit Limits before students "
                 "can submit a KRS."
@@ -155,13 +155,13 @@ class AcademicKrs(models.Model):
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         is_registrar = is_admin or self.env.user.has_group('campus_core.group_campus_academic_staff')
         if not self.env.su and 'total_credits' in vals:
-            raise AccessError(_("Total credits are computed automatically and cannot be modified directly."))
+            raise AccessError(self.env._("Total credits are computed automatically and cannot be modified directly."))
         if not is_admin and 'name' in vals:
-            raise AccessError(_("Only Campus Administrators can modify a KRS number."))
+            raise AccessError(self.env._("Only Campus Administrators can modify a KRS number."))
         if not is_registrar and self.env.user.has_group('base.group_user'):
             disallowed = set(vals) - {'state', 'message_main_attachment_id'}
             if disallowed:
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Lecturers cannot modify KRS details (%s); only Academic Staff or "
                     "Campus Administrators may edit study plan content."
                 ) % ', '.join(sorted(disallowed)))
@@ -176,7 +176,7 @@ class AcademicKrs(models.Model):
         if protected_fields.intersection(vals):
             frozen = self.filtered(lambda record: record.state not in self._EDITABLE_STATES)
             if frozen:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "A KRS can only be edited while it is in Draft or Needs Revision."
                 ))
 
@@ -220,11 +220,11 @@ class AcademicKrs(models.Model):
             if record.state == new_state:
                 continue
             if new_state not in self._STATE_TRANSITIONS.get(record.state, set()):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Invalid KRS status change from '%(old_state)s' to '%(new_state)s'."
                 ) % {'old_state': record.state, 'new_state': new_state})
             if new_state == 'locked' and self.env.context.get('_krs_lock_token') is not _KRS_LOCK_TOKEN:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Use the 'Lock & Generate KHS' action to lock an approved KRS."
                 ))
 
@@ -240,15 +240,15 @@ class AcademicKrs(models.Model):
                 continue
             transition = (record.state, new_state)
             if not is_internal and transition not in self._PORTAL_STATE_TRANSITIONS:
-                raise AccessError(_("Students can only submit their KRS for approval."))
+                raise AccessError(self.env._("Students can only submit their KRS for approval."))
             if is_internal and transition in self._PORTAL_STATE_TRANSITIONS and not is_staff:
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Only Academic Staff or Campus Administrators can submit a student's KRS from the backend."
                 ))
             if transition in self._ADMIN_STATE_TRANSITIONS:
-                raise AccessError(_("Only Campus Administrators can perform this KRS status change."))
+                raise AccessError(self.env._("Only Campus Administrators can perform this KRS status change."))
             if transition in self._ADVISOR_REVIEW_TRANSITIONS and not record._is_assigned_advisor(user):
-                raise AccessError(_("Only the assigned Academic Advisor or Academic Admin can review this KRS."))
+                raise AccessError(self.env._("Only the assigned Academic Advisor or Academic Admin can review this KRS."))
 
     def write(self, vals):
         self._check_content_write_allowed(vals)
@@ -256,20 +256,20 @@ class AcademicKrs(models.Model):
             self._check_state_transition_allowed(vals['state'])
             if vals['state'] == 'draft':
                 self.filtered(lambda record: record.state != 'draft')._check_no_orphan_khs(
-                    _("returning this KRS to draft")
+                    self.env._("returning this KRS to draft")
                 )
         return super().write(vals)
 
     def unlink(self):
         if self.filtered(lambda record: record.state == 'locked'):
-            raise ValidationError(_("Locked KRS records cannot be deleted."))
+            raise ValidationError(self.env._("Locked KRS records cannot be deleted."))
         if not self.env.su and not self.env.user.has_group('campus_core.group_campus_administrator'):
             protected = self.filtered(lambda record: record.state not in ('draft', 'rejected'))
             if protected:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Only Draft or Rejected KRS records can be deleted. Ask a Campus Administrator to reset it to Draft first."
                 ))
-        self._check_no_orphan_khs(_("deleting this KRS"))
+        self._check_no_orphan_khs(self.env._("deleting this KRS"))
         return super().unlink()
 
     @api.constrains('state')
@@ -296,14 +296,14 @@ class AcademicKrs(models.Model):
     def _check_lines_ready(self):
         self.ensure_one()
         if not self.line_ids:
-            raise ValidationError(_("Please add at least one class before submitting the KRS."))
+            raise ValidationError(self.env._("Please add at least one class before submitting the KRS."))
         if any(not line.schedule_id for line in self.line_ids):
-            raise ValidationError(_("All subjects must have a selected schedule before submitting."))
+            raise ValidationError(self.env._("All subjects must have a selected schedule before submitting."))
 
     def _check_student_active(self):
         self.ensure_one()
         if not self.student_id.is_student or self.student_id.student_status != 'active':
-            raise ValidationError(_("Student status must be active to submit a KRS."))
+            raise ValidationError(self.env._("Student status must be active to submit a KRS."))
 
     def _check_registration_period(self):
         """Enforced for students only, evaluated in the institution's timezone."""
@@ -312,15 +312,15 @@ class AcademicKrs(models.Model):
             return
         year = self.academic_year_id
         if not year.active or not year.krs_start_date or not year.krs_end_date:
-            raise ValidationError(_("Academic year KRS period is not configured."))
+            raise ValidationError(self.env._("Academic year KRS period is not configured."))
         today = self.env['academic.year']._campus_today()
         if not (year.krs_start_date <= today <= year.krs_end_date):
-            raise ValidationError(_("Current date is outside the allowed KRS period."))
+            raise ValidationError(self.env._("Current date is outside the allowed KRS period."))
 
     def _check_advisor_assigned(self):
         self.ensure_one()
         if not self.advisor_id and not self.env.user.has_group('campus_core.group_campus_administrator'):
-            raise ValidationError(_("The student must have an assigned Academic Advisor."))
+            raise ValidationError(self.env._("The student must have an assigned Academic Advisor."))
 
     def _check_credit_limit(self):
         self.ensure_one()
@@ -328,7 +328,7 @@ class AcademicKrs(models.Model):
         actual_credits = sum(self.line_ids.mapped('credits'))
         if actual_credits > max_credits:
             raise ValidationError(
-                _("Total credits cannot exceed %(max_credits)s SKS for this student.") % {
+                self.env._("Total credits cannot exceed %(max_credits)s SKS for this student.") % {
                     'max_credits': max_credits,
                 }
             )
@@ -341,27 +341,27 @@ class AcademicKrs(models.Model):
         for line in self.line_ids:
             subject = line.subject_id
             if subject.program_id and (not effective_program or subject.program_id != effective_program):
-                raise ValidationError(_("Subject '%s' does not belong to the student's program.") % subject.name)
+                raise ValidationError(self.env._("Subject '%s' does not belong to the student's program.") % subject.name)
             if (
                 subject.term_type
                 and self.academic_year_id.term_type
                 and subject.term_type not in ('both', self.academic_year_id.term_type)
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Subject '%(subject)s' is not offered in the %(term)s term."
                 ) % {
                     'subject': subject.display_name,
                     'term': self.academic_year_id.display_name,
                 })
             if subject.id in seen_subjects:
-                raise ValidationError(_("Student cannot take the same subject '%s' twice in one KRS.") % subject.name)
+                raise ValidationError(self.env._("Student cannot take the same subject '%s' twice in one KRS.") % subject.name)
             seen_subjects.add(subject.id)
             missing_prerequisites = subject.prerequisite_ids.filtered(
                 lambda prerequisite: prerequisite.id not in passed_subject_ids
             )
             if missing_prerequisites:
                 raise ValidationError(
-                    _("Missing prerequisite(s) for %(subject)s: %(prerequisites)s") % {
+                    self.env._("Missing prerequisite(s) for %(subject)s: %(prerequisites)s") % {
                         'subject': subject.name,
                         'prerequisites': ', '.join(missing_prerequisites.mapped('name')),
                     }
@@ -383,12 +383,12 @@ class AcademicKrs(models.Model):
             capacity = schedule.room_capacity
             if capacity <= 0:
                 raise ValidationError(
-                    _("Schedule '%s' has no room capacity set.") % schedule.display_name
+                    self.env._("Schedule '%s' has no room capacity set.") % schedule.display_name
                 )
             taken = taken_by_schedule.get(schedule.id, 0) - (1 if subtract_self else 0)
             if taken >= capacity:
                 raise ValidationError(
-                    _("Class '%(name)s' is full (%(taken)s / %(capacity)s seats taken).") % {
+                    self.env._("Class '%(name)s' is full (%(taken)s / %(capacity)s seats taken).") % {
                         'name': schedule.display_name,
                         'taken': taken,
                         'capacity': capacity,
@@ -402,7 +402,7 @@ class AcademicKrs(models.Model):
             for second in schedules[index + 1:]:
                 if first._overlaps_with(second):
                     raise ValidationError(
-                        _("Schedule overlap detected between:\n%(first)s\n%(second)s") % {
+                        self.env._("Schedule overlap detected between:\n%(first)s\n%(second)s") % {
                             'first': first.display_name,
                             'second': second.display_name,
                         }
@@ -435,7 +435,7 @@ class AcademicKrs(models.Model):
                     added_per_schedule[sched.id] = added_per_schedule.get(sched.id, 0) + 1
                     if batch_counts.get(sched.id, 0) + added_per_schedule[sched.id] > sched.room_capacity:
                         raise ValidationError(
-                            _("Class '%(name)s' is full (%(taken)s / %(capacity)s seats taken).") % {
+                            self.env._("Class '%(name)s' is full (%(taken)s / %(capacity)s seats taken).") % {
                                 'name': sched.display_name,
                                 'taken': sched.room_capacity,
                                 'capacity': sched.room_capacity,
@@ -444,7 +444,7 @@ class AcademicKrs(models.Model):
 
     def action_submit(self):
         if any(record.state not in ('draft', 'revision') for record in self):
-            raise ValidationError(_("Only draft or revision KRS records can be submitted."))
+            raise ValidationError(self.env._("Only draft or revision KRS records can be submitted."))
         self.write({'state': 'submitted'})
         self.activity_feedback(['campus_core.mail_activity_type_krs_revision'])
         self._schedule_advisor_review()
@@ -461,7 +461,7 @@ class AcademicKrs(models.Model):
             record.activity_schedule(
                 'campus_core.mail_activity_type_krs_review',
                 user_id=advisor_user.id,
-                summary=_("Review the KRS submitted by %s") % student_name,
+                summary=self.env._("Review the KRS submitted by %s") % student_name,
             )
 
     def _check_advisor_review_rights(self):
@@ -471,14 +471,14 @@ class AcademicKrs(models.Model):
             return
         for record in self:
             if not record._is_assigned_advisor(user):
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Only the assigned Academic Advisor or Academic Admin can review this KRS."
                 ))
 
     def action_approve(self):
         for record in self:
             if record.state != 'submitted':
-                raise ValidationError(_("Only submitted KRS records can be approved."))
+                raise ValidationError(self.env._("Only submitted KRS records can be approved."))
             record._check_advisor_review_rights()
             record.state = 'approved'
             record.activity_feedback(['campus_core.mail_activity_type_krs_review'])
@@ -487,7 +487,7 @@ class AcademicKrs(models.Model):
         revision_type = self.env.ref('campus_core.mail_activity_type_krs_revision', raise_if_not_found=False)
         for record in self:
             if record.state != 'submitted':
-                raise ValidationError(_("Only submitted KRS records can be sent for revision."))
+                raise ValidationError(self.env._("Only submitted KRS records can be sent for revision."))
             record._check_advisor_review_rights()
             record.state = 'revision'
             record.activity_feedback(['campus_core.mail_activity_type_krs_review'])
@@ -496,25 +496,25 @@ class AcademicKrs(models.Model):
                 record.activity_schedule(
                     'campus_core.mail_activity_type_krs_revision',
                     user_id=student_user.id,
-                    summary=_("Revise and resubmit your KRS"),
+                    summary=self.env._("Revise and resubmit your KRS"),
                 )
             else:
                 record.message_post(
-                    body=_("KRS returned to student for revision."),
+                    body=self.env._("KRS returned to student for revision."),
                     partner_ids=record.student_id.ids,
                 )
 
     def action_reject(self):
         for record in self:
             if record.state != 'submitted':
-                raise ValidationError(_("Only submitted KRS records can be rejected."))
+                raise ValidationError(self.env._("Only submitted KRS records can be rejected."))
             record._check_advisor_review_rights()
             record.state = 'rejected'
             record.activity_feedback(['campus_core.mail_activity_type_krs_review'])
 
     def action_lock(self):
         if any(record.state != 'approved' for record in self):
-            raise ValidationError(_("Only approved KRS records can be locked."))
+            raise ValidationError(self.env._("Only approved KRS records can be locked."))
         self.with_context(_krs_lock_token=_KRS_LOCK_TOKEN).write({'state': 'locked'})
         if not self:
             return
@@ -560,10 +560,10 @@ class AcademicKrs(models.Model):
 
     def action_unlock(self):
         if not self.env.su and not self.env.user.has_group('campus_core.group_campus_administrator'):
-            raise AccessError(_("Only Campus Administrators can unlock a KRS record."))
+            raise AccessError(self.env._("Only Campus Administrators can unlock a KRS record."))
         for record in self:
             if record.state != 'locked':
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Only locked KRS records can be unlocked. '%(name)s' is currently '%(state)s'."
                 ) % {'name': record.name, 'state': record.state})
         if self:
@@ -571,11 +571,11 @@ class AcademicKrs(models.Model):
 
     def action_set_draft(self):
         if any(record.state == 'locked' for record in self):
-            raise ValidationError(_("Locked KRS records cannot be reset to draft."))
+            raise ValidationError(self.env._("Locked KRS records cannot be reset to draft."))
         if not self.env.su and not self.env.user.has_group('campus_core.group_campus_administrator'):
-            raise AccessError(_("Only Campus Administrators can reset a KRS to draft."))
+            raise AccessError(self.env._("Only Campus Administrators can reset a KRS to draft."))
         self.filtered(lambda record: record.state != 'draft')._check_no_orphan_khs(
-            _("returning this KRS to draft")
+            self.env._("returning this KRS to draft")
         )
         if self:
             self.write({'state': 'draft'})
@@ -592,7 +592,7 @@ class AcademicKrs(models.Model):
         }
         for record in self:
             if (record.student_id.id, record.academic_year_id.id) in existing_pairs:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "A KHS already exists for %(student)s in %(year)s. Delete it before "
                     "%(action)s, otherwise its grades would keep counting towards the "
                     "CGPA with no study plan behind them."

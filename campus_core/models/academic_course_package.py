@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from .academic_subject import SEMESTER_SELECTION
@@ -22,7 +22,7 @@ class AcademicCoursePackage(models.Model):
                 lambda line: line.subject_id.program_id and line.subject_id.program_id != package.program_id
             )
             if mismatched:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Subject '%(subject)s' does not belong to program '%(program)s'."
                 ) % {
                     'subject': mismatched[0].subject_id.display_name,
@@ -34,7 +34,7 @@ class AcademicCoursePackage(models.Model):
                     and line.subject_id.term_type not in ('both', package.academic_year_id.term_type)
                 )
                 if term_mismatch:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Subject '%(subject)s' is not offered in the %(term)s term."
                     ) % {
                         'subject': term_mismatch[0].subject_id.display_name,
@@ -83,7 +83,7 @@ class AcademicCoursePackageLine(models.Model):
                 and line.subject_id.program_id
                 and line.subject_id.program_id != line.package_id.program_id
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Subject '%(subject)s' does not belong to program '%(program)s'."
                 ) % {
                     'subject': line.subject_id.display_name,
@@ -94,7 +94,7 @@ class AcademicCoursePackageLine(models.Model):
                 and line.subject_id.term_type
                 and line.subject_id.term_type not in ('both', line.package_id.academic_year_id.term_type)
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Subject '%(subject)s' is not offered in the %(term)s term."
                 ) % {
                     'subject': line.subject_id.display_name,

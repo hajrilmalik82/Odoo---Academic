@@ -5,6 +5,7 @@ from psycopg2 import IntegrityError
 from odoo import http, _
 from odoo.addons.campus_core.portal_utils import (
     ensure_active_student,
+    get_own_record,
     normalize_report_params,
     pop_flash_error,
     redirect_with_error as _redirect_with_error,
@@ -60,21 +61,11 @@ class CampusPortal(CustomerPortal):
 
     def _get_own_krs(self, krs_id):
         """Return the KRS if it belongs to the logged-in student, else empty."""
-        Krs = request.env['academic.krs']
-        partner = request.env.user.partner_id
-        krs = Krs.sudo().browse(krs_id).exists()
-        if not krs or krs.student_id != partner:
-            return Krs.sudo().browse()
-        return krs
+        return get_own_record('academic.krs', krs_id)
 
     def _get_own_khs(self, khs_id):
         """Return the KHS if it belongs to the logged-in student, else empty."""
-        Khs = request.env['academic.khs']
-        partner = request.env.user.partner_id
-        khs = Khs.sudo().browse(khs_id).exists()
-        if not khs or khs.student_id != partner:
-            return Khs.sudo().browse()
-        return khs
+        return get_own_record('academic.khs', khs_id)
 
     def _offerable_schedule_domain(self, krs):
         """The classes this study plan may actually take, matching AcademicKrs._check_subjects_valid."""
@@ -157,11 +148,7 @@ class CampusPortal(CustomerPortal):
     @report_errors_to(lambda *args, **kwargs: '/my/krs')
     def portal_my_krs_register(self, **kw):
         partner = request.env.user.partner_id
-
-        if not partner.is_student or partner.student_status != 'active':
-            return _redirect_with_error('/my/krs', _(
-                "Only active students can fill in a KRS.",
-            ))
+        ensure_active_student(partner, _("Only active students can fill in a KRS."))
 
         active_year = request.env['academic.year'].sudo()._get_krs_period_open()
         if not active_year:

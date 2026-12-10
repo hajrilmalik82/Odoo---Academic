@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -52,14 +52,14 @@ class CampusAdviseeAssign(models.TransientModel):
     def action_assign(self):
         self.ensure_one()
         if not self.advisor_id.active or self.advisor_id.academic_role != 'lecturer':
-            raise ValidationError(_("The selected Academic Advisor must be an active lecturer."))
+            raise ValidationError(self.env._("The selected Academic Advisor must be an active lecturer."))
         if not self.student_ids:
-            raise ValidationError(_("Pick at least one student to assign."))
+            raise ValidationError(self.env._("Pick at least one student to assign."))
         invalid = self.student_ids.filtered(
             lambda s: not s.is_student or s.student_status not in ('active', 'leave')
         )
         if invalid:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Only active or on-leave students can be assigned to an advisor (invalid: %s)."
             ) % ', '.join(invalid.mapped('display_name')))
         # One write for the whole selection: assigning a cohort of forty used to

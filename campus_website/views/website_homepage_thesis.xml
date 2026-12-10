@@ -14,7 +14,7 @@
                 <section class="mb-5">
                     <div class="d-flex align-items-center mb-4">
                         <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
-                             style="width: 50px; height: 50px; font-size: 1.25rem;">
+                            >
                             <i class="fa fa-graduation-cap"/>
                         </div>
                         <h2 class="fw-bold mb-0 text-info">Campus Thesis, Yudisium &amp; Graduation Module</h2>
@@ -27,7 +27,7 @@
 
                     <!-- STAGE 1 -->
                     <div class="mb-4 ps-4 border-start border-4 border-secondary position-relative">
-                        <span class="badge bg-secondary position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">1</span>
+                        <span class="badge bg-secondary position-absolute campus-step-badge">1</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 1: Thesis Registration &amp; Choosing a Supervisor</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Student (via Portal <code>/my/thesis</code>) or Academic Admin</p>
                         <p class="mb-2">Enter the proposed <strong>Thesis Title</strong>, select a <strong>Primary Supervisor</strong> (required) and an optional Co-Supervisor, then click <strong>Submit to Supervisor</strong>.</p>
@@ -43,7 +43,7 @@
 
                     <!-- STAGE 2 -->
                     <div class="mb-4 ps-4 border-start border-4 border-warning position-relative">
-                        <span class="badge bg-warning text-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">2</span>
+                        <span class="badge bg-warning text-dark position-absolute campus-step-badge">2</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 2: Supervisor Review (Approve or Reject)</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Assigned Thesis Supervisor(s) (Primary Supervisor &amp; optional Co-Supervisor)</p>
                         <p class="mb-2">Each assigned supervisor reviews the request and clicks <strong>Approve Supervision</strong> (if a Co-Supervisor is assigned, both must approve before advancing to the Proposal stage), or clicks <strong>Reject</strong> with a written reason.</p>
@@ -58,7 +58,7 @@
 
                     <!-- STAGE 3 -->
                     <div class="mb-4 ps-4 border-start border-4 border-primary position-relative">
-                        <span class="badge bg-primary position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">3</span>
+                        <span class="badge bg-primary position-absolute campus-step-badge">3</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 3: Proposal Stage &amp; Progress Logs</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Student (logs progress) &amp; Primary Supervisor (reviews &amp; approves proposal)</p>
                         <p class="mb-2">During the Proposal stage, the student records consultation milestones, notes, completion percentage, and optional file attachments. The supervisor reviews each log (<em>Approved</em> or <em>Needs Revision</em>) and clicks <strong>Approve Proposal</strong> when ready.</p>
@@ -73,7 +73,7 @@
 
                     <!-- STAGE 4 -->
                     <div class="mb-4 ps-4 border-start border-4 border-info position-relative">
-                        <span class="badge bg-info text-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">4</span>
+                        <span class="badge bg-info text-dark position-absolute campus-step-badge">4</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 4: Thesis Writing &amp; Supervisor Approval</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Student &amp; Primary Supervisor</p>
                         <p class="mb-2">The student continues logging thesis consultations and drafts until completion. When finished, the Primary Supervisor clicks <strong>Approve Thesis</strong> to move the student into Yudisium Filing.</p>
@@ -81,7 +81,7 @@
 
                     <!-- STAGE 5 -->
                     <div class="mb-4 ps-4 border-start border-4 border-success position-relative">
-                        <span class="badge bg-success position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">5</span>
+                        <span class="badge bg-success position-absolute campus-step-badge">5</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 5: Yudisium Documents &amp; 3-Step Sequential Clearance</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Student (uploads documents), Academic Staff / Admin (verifies documents), then Supervisor → Academic Advisor (PA) → Faculty Dean</p>
                         <ol class="text-muted mb-2">
@@ -102,7 +102,7 @@
 
                     <!-- STAGE 6 -->
                     <div class="mb-4 ps-4 border-start border-4 border-dark position-relative">
-                        <span class="badge bg-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">6</span>
+                        <span class="badge bg-dark position-absolute campus-step-badge">6</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 6: Graduation &amp; Nearest Wisuda Schedule</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Automatic upon Dean's final approval</p>
                         <p class="mb-2">As soon as the Faculty Dean approves, the student's status automatically changes to <strong>Graduated</strong> and the system assigns them to the <strong>nearest open Graduation (Wisuda) batch</strong> that still has available seats. Students and staff can then print the official <strong>Graduation Clearance Sheet (PDF)</strong>.</p>

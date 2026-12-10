@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.addons.campus_employees.models.academic_records_security import (
     _active_academic_jurisdiction_rows,
 )
@@ -306,14 +306,14 @@ class CampusThesis(models.Model):
     def _validate_student_eligibility(self, student, allow_graduated=False, passed_research_ids=None):
         """Verify that a partner is an active student with a program who passed Research Methodology."""
         if not student.exists() or not student.is_student:
-            raise ValidationError(_("Only contacts marked as Student can register a thesis."))
+            raise ValidationError(self.env._("Only contacts marked as Student can register a thesis."))
         if not student.program_id or not student.faculty_id:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Student %(student)s must have a Study Program and Faculty assigned before registering a thesis."
             ) % {'student': student.display_name})
         allowed_statuses = ('active', 'graduated') if allow_graduated else ('active',)
         if student.student_status not in allowed_statuses:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Student %(student)s must have Active status to register or advance a thesis."
             ) % {'student': student.display_name})
         passed = (
@@ -322,7 +322,7 @@ class CampusThesis(models.Model):
             else student._has_passed_research_method()
         )
         if not passed:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Student %(student)s cannot take a thesis yet: they must pass a "
                 "Research Methodology subject in their KHS first.",
                 student=student.display_name,
@@ -334,9 +334,9 @@ class CampusThesis(models.Model):
             if record.state == 'cancelled':
                 continue
             if not record.program_id or not record.faculty_id:
-                raise ValidationError(_("Thesis must specify both a Study Program and a Faculty."))
+                raise ValidationError(self.env._("Thesis must specify both a Study Program and a Faculty."))
             if record.program_id.faculty_id != record.faculty_id:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Study Program '%(program)s' does not belong to Faculty '%(faculty)s'.",
                     program=record.program_id.display_name,
                     faculty=record.faculty_id.display_name,
@@ -346,7 +346,7 @@ class CampusThesis(models.Model):
                 and record.student_id.program_id
                 and record.program_id != record.student_id.program_id
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Draft thesis program must match the student's current study program."
                 ))
 
@@ -370,34 +370,34 @@ class CampusThesis(models.Model):
         for record in self:
             if record.supervisor_id:
                 if not record.supervisor_id.active:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Primary Supervisor %(name)s is archived and cannot be assigned.",
                         name=record.supervisor_id.name,
                     ))
                 if record.supervisor_id.academic_role != 'lecturer':
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "%(name)s is not a lecturer and cannot be assigned as Primary Supervisor.",
                         name=record.supervisor_id.name,
                     ))
                 if record.program_id and record.supervisor_id.program_id != record.program_id:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Primary Supervisor %(name)s must belong to the student's study program (%(program)s).",
                         name=record.supervisor_id.name,
                         program=record.program_id.display_name,
                     ))
             if record.co_supervisor_id:
                 if not record.co_supervisor_id.active:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Co-Supervisor %(name)s is archived and cannot be assigned.",
                         name=record.co_supervisor_id.name,
                     ))
                 if record.co_supervisor_id.academic_role != 'lecturer':
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "%(name)s is not a lecturer and cannot be assigned as Co-Supervisor.",
                         name=record.co_supervisor_id.name,
                     ))
                 if record.co_supervisor_id == record.supervisor_id:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Primary Supervisor and Co-Supervisor must be different lecturers."
                     ))
 
@@ -408,7 +408,7 @@ class CampusThesis(models.Model):
             return
         non_graduated = assigned.filtered(lambda r: r.state != 'graduated')
         if non_graduated:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "A graduation schedule can only be assigned after Yudisium is approved."
             ))
         schedules = assigned.mapped('graduation_id')
@@ -418,7 +418,7 @@ class CampusThesis(models.Model):
         schedules.invalidate_recordset(['state', 'quota', 'participant_count'])
         not_open = schedules.filtered(lambda s: s.state != 'open')
         if not_open:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Graduation schedule '%(name)s' is not open for assignment.",
                 name=not_open[0].display_name,
             ))
@@ -433,7 +433,7 @@ class CampusThesis(models.Model):
         }
         for schedule in schedules:
             if schedule.quota > 0 and live_counts.get(schedule.id, 0) > schedule.quota:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Graduation schedule '%(name)s' is full (quota: %(quota)s)."
                 ) % {'name': schedule.display_name, 'quota': schedule.quota})
 
@@ -485,34 +485,34 @@ class CampusThesis(models.Model):
         for record in active_records:
             allowed_statuses = ('active', 'graduated') if record.state == 'graduated' else ('active',)
             if record.student_id.student_status not in allowed_statuses:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Student %(student)s must have Active status to proceed with their thesis."
                 ) % {'student': record.student_id.display_name})
             if record.student_id.id not in passed_ids:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Student %(student)s must pass a Research Methodology subject before "
                     "proceeding with their thesis.",
                     student=record.student_id.display_name,
                 ))
             if record.state in self._THESIS_STAGE_STATES and record.student_id.id not in enrolled_ids:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Student %(student)s must enroll in a Thesis subject in an approved "
                     "or locked KRS before entering the Thesis stage.",
                     student=record.student_id.display_name,
                 ))
             if record.state in self._YUDISIUM_APPROVAL_STATES and not record.documents_complete:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "All required Yudisium documents must be verified before submitting "
                     "for Yudisium approval."
                 ))
             if record.state == 'yudisium_advisor' and not record.yudisium_supervisor_approved:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Thesis Supervisor must approve Yudisium before Academic Advisor approval."
                 ))
             if record.state == 'yudisium_dean' and not (
                 record.yudisium_supervisor_approved and record.yudisium_advisor_approved
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Thesis Supervisor and Academic Advisor must both approve Yudisium "
                     "before Dean approval."
                 ))
@@ -521,7 +521,7 @@ class CampusThesis(models.Model):
                 and record.yudisium_advisor_approved
                 and record.yudisium_dean_approved
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Supervisor, Academic Advisor, and Dean must all approve Yudisium "
                     "before graduation."
                 ))
@@ -531,7 +531,7 @@ class CampusThesis(models.Model):
             if record.state == new_state:
                 continue
             if new_state not in self._STATE_TRANSITIONS.get(record.state, set()):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Invalid thesis status change from '%(old)s' to '%(new)s'.",
                     old=record.state,
                     new=new_state,
@@ -560,7 +560,7 @@ class CampusThesis(models.Model):
         target_programs = programs if programs is not None else [rec.program_id for rec in self]
         for prog in target_programs:
             if not any(row._covers_program(prog) for row in rows):
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "You are not authorized to perform Academic Staff actions outside your assigned jurisdiction."
                 ))
 
@@ -597,17 +597,17 @@ class CampusThesis(models.Model):
 
     def _check_protected_writes(self, vals):
         if not self.env.su and self._COMPUTED_PROTECTED_FIELDS.intersection(vals):
-            raise AccessError(_(
+            raise AccessError(self.env._(
                 "Computed thesis progress and document metrics cannot be modified directly."
             ))
         if 'student_id' in vals:
             for record in self:
                 if vals['student_id'] != record.student_id.id:
-                    raise ValidationError(_("The student on a thesis record cannot be changed."))
+                    raise ValidationError(self.env._("The student on a thesis record cannot be changed."))
 
         is_workflow = self._is_workflow_context()
         if self._WORKFLOW_APPROVAL_FIELDS.intersection(vals) and not self.env.su and not is_workflow:
-            raise AccessError(_(
+            raise AccessError(self.env._(
                 "Approval flags can only be updated through the official approval buttons."
             ))
 
@@ -615,18 +615,18 @@ class CampusThesis(models.Model):
         is_staff = self.env.user.has_group('campus_core.group_campus_academic_staff')
         if not is_admin:
             if self._ADMIN_ONLY_FIELDS.intersection(vals) and not is_workflow:
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Reference number, snapshot, academic year, and workflow audit fields cannot be modified directly."
                 ))
             if 'graduation_id' in vals and not is_workflow:
                 if not is_staff:
-                    raise AccessError(_(
+                    raise AccessError(self.env._(
                         "Only Academic Staff or Campus Administrators can assign a graduation schedule."
                     ))
                 self._check_staff_program_jurisdiction()
             if ('supervisor_id' in vals or 'co_supervisor_id' in vals) and not is_workflow:
                 if not is_staff:
-                    raise AccessError(_(
+                    raise AccessError(self.env._(
                         "Only Academic Staff or Campus Administrators can reassign thesis supervisors."
                     ))
                 self._check_staff_program_jurisdiction()
@@ -634,12 +634,12 @@ class CampusThesis(models.Model):
                     lambda record: record.state not in ('draft', 'supervisor_rejected')
                 )
                 if locked:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Supervisors can only be changed while the thesis is in Draft or Supervisor Rejected."
                     ))
             if ('title' in vals or 'research_topic' in vals) and not is_workflow:
                 if not is_staff:
-                    raise AccessError(_(
+                    raise AccessError(self.env._(
                         "Only Academic Staff or Campus Administrators can edit thesis title or topic from the backend."
                     ))
                 self._check_staff_program_jurisdiction()
@@ -647,7 +647,7 @@ class CampusThesis(models.Model):
                     lambda record: record.state not in ('draft', 'supervisor_rejected', 'proposal')
                 )
                 if locked_titles:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Thesis title and topic cannot be changed after proposal approval."
                     ))
 
@@ -682,19 +682,19 @@ class CampusThesis(models.Model):
         for idx, raw_vals in enumerate(vals_list):
             vals = dict(raw_vals)
             if not self.env.su and self._COMPUTED_PROTECTED_FIELDS.intersection(vals):
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Computed thesis progress and document metrics cannot be set directly."
                 ))
             if vals.get('state') and vals['state'] != 'draft':
-                raise ValidationError(_("New thesis records must start in Draft status."))
+                raise ValidationError(self.env._("New thesis records must start in Draft status."))
             if not is_admin and not is_workflow:
                 blocked = forbidden_create.intersection(vals)
                 if blocked:
-                    raise AccessError(_(
+                    raise AccessError(self.env._(
                         "Protected fields (%s) cannot be set when creating a thesis."
                     ) % ', '.join(sorted(blocked)))
                 if vals.get('name') and vals['name'] != 'New':
-                    raise AccessError(_("Thesis numbers are assigned automatically."))
+                    raise AccessError(self.env._("Thesis numbers are assigned automatically."))
             if vals.get('student_id'):
                 student = students_by_id[vals['student_id']]
                 if not is_admin and not is_workflow:
@@ -702,15 +702,15 @@ class CampusThesis(models.Model):
                 self._validate_student_eligibility(student, passed_research_ids=passed_research_ids)
                 if not is_admin and not is_workflow:
                     if vals.get('program_id') and vals['program_id'] != student.program_id.id:
-                        raise AccessError(_("Thesis study program must match the student's program."))
+                        raise AccessError(self.env._("Thesis study program must match the student's program."))
                     if vals.get('faculty_id') and vals['faculty_id'] != student.faculty_id.id:
-                        raise AccessError(_("Thesis faculty must match the student's faculty."))
+                        raise AccessError(self.env._("Thesis faculty must match the student's faculty."))
                 if not is_admin or ('program_id' not in vals and 'faculty_id' not in vals):
                     vals['program_id'] = student.program_id.id
                     vals['faculty_id'] = student.faculty_id.id
                 pair = (vals['student_id'], vals.get('program_id') or student.program_id.id)
                 if pair in existing_active_pairs:
-                    raise ValidationError(_("This student already has an active thesis record."))
+                    raise ValidationError(self.env._("This student already has an active thesis record."))
                 existing_active_pairs.add(pair)
             if not vals.get('name') or vals.get('name') == 'New':
                 needs_sequence_indices.append(idx)
@@ -722,7 +722,7 @@ class CampusThesis(models.Model):
         return super().create(clean_list)
 
     def copy(self, default=None):
-        raise UserError(_("Thesis records cannot be duplicated."))
+        raise UserError(self.env._("Thesis records cannot be duplicated."))
 
     def write(self, vals):
         self._check_protected_writes(vals)
@@ -731,7 +731,7 @@ class CampusThesis(models.Model):
             self._check_state_transition_allowed(vals['state'])
             changing = self.filtered(lambda r: r.state != vals['state'])
             if changing and not is_workflow:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Thesis status cannot be changed directly; use the workflow action buttons."
                 ))
         changed_sup = (
@@ -758,7 +758,7 @@ class CampusThesis(models.Model):
                     record._schedule_thesis_activity(
                         'campus_thesis.mail_activity_type_yudisium_approval',
                         record.supervisor_id,
-                        _("Yudisium Step 1: Thesis Supervisor approval for %s") % record.student_id.name,
+                        self.env._("Yudisium Step 1: Thesis Supervisor approval for %s") % record.student_id.name,
                     )
         return res
 
@@ -769,7 +769,85 @@ class CampusThesis(models.Model):
             lambda record: record.state not in ('draft', 'supervisor_rejected', 'cancelled')
         )
         if protected:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Active or graduated thesis records cannot be deleted. Cancel them instead."
             ))
         return super().unlink()
+
+    # --- Shared Activity & Supervisor Sync Helpers ------------------------
+
+    def _schedule_thesis_activity(self, xmlid, employees, summary):
+        self.ensure_one()
+        activity_type = self.env.ref(xmlid, raise_if_not_found=False)
+        if not activity_type:
+            return
+        for user in employees.mapped('user_id'):
+            self.activity_schedule(xmlid, user_id=user.id, summary=summary)
+
+    def _close_thesis_activities(self, xmlids):
+        for xmlid in xmlids:
+            self.activity_feedback([xmlid])
+
+    def _sync_supervisor_approval_after_change(self):
+        """Re-evaluate activities and auto-transition if supervisors change in supervisor_approval."""
+        for record in self.filtered(lambda r: r.state == 'supervisor_approval'):
+            record._close_thesis_activities(['campus_thesis.mail_activity_type_thesis_supervisor'])
+            all_approved = record.supervisor_approved and (
+                not record.co_supervisor_id or record.co_supervisor_approved
+            )
+            if all_approved:
+                record._workflow_write({'state': 'proposal'})
+                record.message_post(
+                    body=self.env._("All required supervisors have approved. Thesis moved to Proposal Stage."),
+                )
+            else:
+                pending = self.env['hr.employee']
+                if not record.supervisor_approved and record.supervisor_id:
+                    pending |= record.supervisor_id
+                if record.co_supervisor_id and not record.co_supervisor_approved:
+                    pending |= record.co_supervisor_id
+                if pending:
+                    record._schedule_thesis_activity(
+                        'campus_thesis.mail_activity_type_thesis_supervisor',
+                        pending,
+                        self.env._("Review thesis supervision request from %s") % record.student_id.name,
+                    )
+
+    # --- Shared Activity & Supervisor Sync Helpers ------------------------
+
+    def _schedule_thesis_activity(self, xmlid, employees, summary):
+        self.ensure_one()
+        activity_type = self.env.ref(xmlid, raise_if_not_found=False)
+        if not activity_type:
+            return
+        for user in employees.mapped('user_id'):
+            self.activity_schedule(xmlid, user_id=user.id, summary=summary)
+
+    def _close_thesis_activities(self, xmlids):
+        for xmlid in xmlids:
+            self.activity_feedback([xmlid])
+
+    def _sync_supervisor_approval_after_change(self):
+        """Re-evaluate activities and auto-transition if supervisors change in supervisor_approval."""
+        for record in self.filtered(lambda r: r.state == 'supervisor_approval'):
+            record._close_thesis_activities(['campus_thesis.mail_activity_type_thesis_supervisor'])
+            all_approved = record.supervisor_approved and (
+                not record.co_supervisor_id or record.co_supervisor_approved
+            )
+            if all_approved:
+                record._workflow_write({'state': 'proposal'})
+                record.message_post(
+                    body=self.env._("All required supervisors have approved. Thesis moved to Proposal Stage."),
+                )
+            else:
+                pending = self.env['hr.employee']
+                if not record.supervisor_approved and record.supervisor_id:
+                    pending |= record.supervisor_id
+                if record.co_supervisor_id and not record.co_supervisor_approved:
+                    pending |= record.co_supervisor_id
+                if pending:
+                    record._schedule_thesis_activity(
+                        'campus_thesis.mail_activity_type_thesis_supervisor',
+                        pending,
+                        self.env._("Review thesis supervision request from %s") % record.student_id.name,
+                    )

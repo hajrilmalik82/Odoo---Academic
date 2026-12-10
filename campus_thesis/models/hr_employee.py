@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 
 
 class HrEmployee(models.Model):
@@ -70,9 +70,9 @@ class HrEmployee(models.Model):
                 titles_by_emp.setdefault(thesis.co_supervisor_id.id, []).append(thesis.title)
         for emp_id, titles in titles_by_emp.items():
             label = (
-                _("Thesis supervision history (%(count)s): %(titles)s")
+                self.env._("Thesis supervision history (%(count)s): %(titles)s")
                 if is_unlink
-                else _("Active thesis supervision (%(count)s): %(titles)s")
+                else self.env._("Active thesis supervision (%(count)s): %(titles)s")
             )
             by_emp[emp_id].append(label % {
                 'count': len(titles),
@@ -97,7 +97,7 @@ class HrEmployee(models.Model):
                         signed_by_emp.setdefault(signer.id, set()).add(thesis.name)
             for emp_id, refs in signed_by_emp.items():
                 ordered = sorted(refs)
-                by_emp[emp_id].append(_(
+                by_emp[emp_id].append(self.env._(
                     "Yudisium clearance sign-offs (%(count)s): %(refs)s",
                     count=len(ordered),
                     refs=", ".join(ordered[:5]) + ("..." if len(ordered) > 5 else ""),
@@ -108,7 +108,7 @@ class HrEmployee(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Theses Supervised"),
+            'name': self.env._("Theses Supervised"),
             'res_model': 'campus.thesis',
             'view_mode': 'list,form',
             'domain': [

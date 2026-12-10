@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import tagged
 
@@ -145,7 +146,7 @@ class TestKrsSubmission(CampusCommon):
         krs.action_lock()
         plain_user = self.env['res.users'].create({
             'name': 'Staf Biasa', 'login': 'staf.biasa.test',
-            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
+            'group_ids': [Command.set([self.env.ref('base.group_user').id])],
         })
         with self.assertRaises(AccessError):
             krs.with_user(plain_user).action_unlock()
@@ -174,7 +175,7 @@ class TestKrsSubmission(CampusCommon):
         advisor_user = self.env['res.users'].create({
             'name': 'ZZTEST Advisor Reset',
             'login': 'zz.advisor.reset.test',
-            'group_ids': [(6, 0, [self.env.ref('base.group_user').id, lecturer_group.id])],
+            'group_ids': [Command.set([self.env.ref('base.group_user').id, lecturer_group.id])],
         })
         self.advisor.user_id = advisor_user
         krs = self._make_krs()
@@ -196,7 +197,7 @@ class TestKrsSubmission(CampusCommon):
             'name': False,
             'student_id': self.student.id,
             'academic_year_id': self.year.id,
-            'line_ids': [(0, 0, {'schedule_id': self.schedule.id})],
+            'line_ids': [Command.create({'schedule_id': self.schedule.id})],
         })
         self.assertTrue(krs.name and krs.name != 'New')
         krs.action_submit()

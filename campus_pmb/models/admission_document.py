@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
 from .admission import _STATE_TRANSITION_TOKEN
@@ -13,12 +13,12 @@ class CampusAdmissionDocument(models.Model):
     def _document_type_selection(self):
         """One definition of the document types, shared with the requirements."""
         return [
-            ('identity_card', _('Identity Card')),
-            ('family_card', _('Family Card')),
-            ('diploma', _('Diploma or Graduation Letter')),
-            ('photo', _('Photo')),
-            ('transcript', _('Transcript')),
-            ('other', _('Other')),
+            ('identity_card', self.env._('Identity Card')),
+            ('family_card', self.env._('Family Card')),
+            ('diploma', self.env._('Diploma or Graduation Letter')),
+            ('photo', self.env._('Photo')),
+            ('transcript', self.env._('Transcript')),
+            ('other', self.env._('Other')),
         ]
 
     @api.model
@@ -65,7 +65,7 @@ class CampusAdmissionDocument(models.Model):
             lambda line: line.admission_id.state in ('accepted', 'registered', 'rejected')
         )
         if frozen:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Document checklists cannot be modified once an admission is accepted, registered, or rejected."
             ))
 
@@ -84,7 +84,7 @@ class CampusAdmissionDocument(models.Model):
                 if adm.state in ('accepted', 'registered', 'rejected')
             ]
             if frozen:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Documents cannot be added once an admission is accepted, registered, or rejected."
                 ))
         if not is_admin and not is_token:
@@ -96,7 +96,7 @@ class CampusAdmissionDocument(models.Model):
                     if path not in specs_by_path:
                         specs_by_path[path] = dict(self._default_document_specs(path))
                     if specs_by_path[path].get(vals.get('document_type')):
-                        raise AccessError(_(
+                        raise AccessError(self.env._(
                             "Only Campus Administrators can mark a mandatory admission document as optional."
                         ))
         return super().create(vals_list)
@@ -108,11 +108,11 @@ class CampusAdmissionDocument(models.Model):
         if 'admission_id' in vals:
             moved = self.filtered(lambda line: line.admission_id.id != vals['admission_id'])
             if moved:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Admission document checklist lines cannot be moved to another admission record."
                 ))
         if 'required' in vals and not is_admin and not is_token:
-            raise AccessError(_("Only Campus Administrators can change whether an admission document is required."))
+            raise AccessError(self.env._("Only Campus Administrators can change whether an admission document is required."))
         return super().write(vals)
 
     def unlink(self):
@@ -120,5 +120,5 @@ class CampusAdmissionDocument(models.Model):
         is_token = self.env.context.get('_pmb_state_token') is _STATE_TRANSITION_TOKEN
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not is_admin and not is_token and self.filtered('required'):
-            raise AccessError(_("Only Campus Administrators can delete required admission document lines."))
+            raise AccessError(self.env._("Only Campus Administrators can delete required admission document lines."))
         return super().unlink()

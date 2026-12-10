@@ -43,9 +43,9 @@ class CampusAdmission(models.Model):
     def _admission_path_selection(self):
         """One definition, shared with campus.admission.requirement."""
         return [
-            ('regular', _('Regular')),
-            ('scholarship', _('Scholarship')),
-            ('transfer', _('Transfer')),
+            ('regular', self.env._('Regular')),
+            ('scholarship', self.env._('Scholarship')),
+            ('transfer', self.env._('Transfer')),
         ]
 
     registration_number = fields.Char(
@@ -102,7 +102,7 @@ class CampusAdmission(models.Model):
                 and record.faculty_id
                 and record.program_id.faculty_id != record.faculty_id
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Program '%(program)s' does not belong to Faculty '%(faculty)s'."
                 ) % {
                     'program': record.program_id.display_name,
@@ -112,7 +112,7 @@ class CampusAdmission(models.Model):
     @api.model
     def _validate_email_value(self, email):
         if email and not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email.strip()):
-            raise ValidationError(_("Invalid email address format: %(email)s") % {'email': email})
+            raise ValidationError(self.env._("Invalid email address format: %(email)s") % {'email': email})
 
     @api.model
     def _validate_phone_value(self, phone):
@@ -120,7 +120,7 @@ class CampusAdmission(models.Model):
             return
         cleaned = re.sub(r'[\s\-\(\)\.]', '', phone)
         if not re.match(r'^\+?[0-9]{8,15}$', cleaned):
-            raise ValidationError(_("Invalid phone number format: %(phone)s") % {'phone': phone})
+            raise ValidationError(self.env._("Invalid phone number format: %(phone)s") % {'phone': phone})
 
     @api.constrains('email')
     def _check_email_format(self):
@@ -192,7 +192,7 @@ class CampusAdmission(models.Model):
     def _check_non_negative_fees(self):
         for record in self:
             if record.registration_fee < 0 or record.reregistration_fee < 0:
-                raise ValidationError(_("Admission fees cannot be negative."))
+                raise ValidationError(self.env._("Admission fees cannot be negative."))
 
     _SYSTEM_MANAGED_FIELDS = frozenset(('partner_id', 'user_id', 'registration_number'))
     _COMPUTED_PROTECTED_FIELDS = frozenset((
@@ -227,19 +227,19 @@ class CampusAdmission(models.Model):
         for idx, raw_vals in enumerate(vals_list):
             vals = dict(raw_vals)
             if not self.env.su and self._COMPUTED_PROTECTED_FIELDS.intersection(vals):
-                raise AccessError(_("Computed document progress fields cannot be set directly."))
+                raise AccessError(self.env._("Computed document progress fields cannot be set directly."))
             if vals.get('email'):
                 vals['email'] = str(vals['email']).strip().lower()
                 self._validate_email_value(vals['email'])
             if vals.get('phone'):
                 self._validate_phone_value(vals['phone'])
             if not is_admin and ('partner_id' in vals or 'user_id' in vals):
-                raise AccessError(_("Student profile and portal user links are managed automatically upon registration."))
+                raise AccessError(self.env._("Student profile and portal user links are managed automatically upon registration."))
             program = Program.browse(vals['program_id']) if vals.get('program_id') else Program.browse()
             if not self.env.su:
                 _check_pmb_program_jurisdiction(self.env, program)
             if vals.get('faculty_id') and program and program.faculty_id.id != vals['faculty_id']:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Program '%(program)s' does not belong to Faculty '%(faculty)s'."
                 ) % {
                     'program': program.display_name,
@@ -249,15 +249,15 @@ class CampusAdmission(models.Model):
                 path = vals.get('admission_path') or 'regular'
                 exp_reg, exp_rereg = self._expected_configured_fees(path, program, fee_index=fee_index)
                 if 'registration_fee' in vals and float_compare(vals['registration_fee'] or 0.0, exp_reg, precision_digits=2) != 0:
-                    raise AccessError(_("Only Campus Administrators can manually override configured admission fees."))
+                    raise AccessError(self.env._("Only Campus Administrators can manually override configured admission fees."))
                 if 'reregistration_fee' in vals and float_compare(vals['reregistration_fee'] or 0.0, exp_rereg, precision_digits=2) != 0:
-                    raise AccessError(_("Only Campus Administrators can manually override configured admission fees."))
+                    raise AccessError(self.env._("Only Campus Administrators can manually override configured admission fees."))
             if vals.get('state') and vals['state'] != 'draft':
-                raise ValidationError(_("New admissions must start in draft status."))
+                raise ValidationError(self.env._("New admissions must start in draft status."))
             if not vals.get('registration_number') or vals.get('registration_number') == 'New':
                 needs_sequence_indices.append(idx)
             elif not is_admin:
-                raise AccessError(_("Registration numbers are assigned automatically."))
+                raise AccessError(self.env._("Registration numbers are assigned automatically."))
             cleaned.append(vals)
 
         # Allocate sequence numbers ONLY after all validation passes so rejected
@@ -288,7 +288,7 @@ class CampusAdmission(models.Model):
         return records
 
     def copy(self, default=None):
-        raise UserError(_(
+        raise UserError(self.env._(
             "Admission records cannot be duplicated. Create a new application for the applicant instead."
         ))
 
@@ -361,7 +361,7 @@ class CampusAdmission(models.Model):
             if record.state == new_state:
                 continue
             if new_state not in self._STATE_TRANSITIONS.get(record.state, set()):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Invalid admission status change from '%(old)s' to '%(new)s'."
                 ) % {'old': record.state, 'new': new_state})
 
@@ -379,13 +379,13 @@ class CampusAdmission(models.Model):
         if self._REGISTERED_LOCKED_FIELDS.intersection(vals):
             finalized = self.filtered(lambda r: r.state in ('registered', 'rejected'))
             if finalized:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Core admission details, fees, and documents cannot be modified once an application is %(state)s."
                 ) % {'state': finalized[0].state})
         if self._ACCEPTED_LOCKED_FIELDS.intersection(vals):
             accepted = self.filtered(lambda r: r.state == 'accepted')
             if accepted:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Application details, documents, and registration fees are locked after acceptance."
                 ))
 
@@ -397,9 +397,9 @@ class CampusAdmission(models.Model):
         is_token = self.env.context.get('_pmb_state_token') is _STATE_TRANSITION_TOKEN
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not self.env.su and self._COMPUTED_PROTECTED_FIELDS.intersection(vals):
-            raise AccessError(_("Computed document progress fields cannot be modified directly."))
+            raise AccessError(self.env._("Computed document progress fields cannot be modified directly."))
         if not is_token and not is_admin and self._SYSTEM_MANAGED_FIELDS.intersection(vals):
-            raise AccessError(_(
+            raise AccessError(self.env._(
                 "Registration number, student profile, and portal user links cannot be modified directly."
             ))
         if not self.env.su and 'program_id' in vals:
@@ -423,14 +423,14 @@ class CampusAdmission(models.Model):
                     'registration_fee' in vals
                     and float_compare(vals['registration_fee'] or 0.0, exp_reg, precision_digits=2) != 0
                 ):
-                    raise AccessError(_(
+                    raise AccessError(self.env._(
                         "Only Campus Administrators can manually override configured admission fees."
                     ))
                 if (
                     'reregistration_fee' in vals
                     and float_compare(vals['reregistration_fee'] or 0.0, exp_rereg, precision_digits=2) != 0
                 ):
-                    raise AccessError(_(
+                    raise AccessError(self.env._(
                         "Only Campus Administrators can manually override configured admission fees."
                     ))
         self._check_post_acceptance_locks(vals)
@@ -440,7 +440,7 @@ class CampusAdmission(models.Model):
             self._check_state_transition_allowed(vals['state'])
             changing = self.filtered(lambda r: r.state != vals['state'])
             if changing and not is_token:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Admission status cannot be changed directly; use the workflow action buttons."
                 ))
 
@@ -490,7 +490,7 @@ class CampusAdmission(models.Model):
             or r.reregistration_fee_paid
         )
         if protected:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Admissions with recorded fee payments or finalized decisions cannot be deleted. Reject them instead."
             ))
         return super().unlink()
@@ -546,7 +546,7 @@ class CampusAdmission(models.Model):
         )
         unpaid = self.filtered(lambda rec: rec.registration_fee > 0 and not rec.registration_fee_paid)
         if unpaid:
-            pay_tpl = _("Verify registration fee payment for %s")
+            pay_tpl = self.env._("Verify registration fee payment for %s")
             unpaid._schedule_pmb_activity(
                 'campus_pmb.mail_activity_type_payment_verification',
                 lambda rec: pay_tpl % (rec.name or '-'),
@@ -563,25 +563,25 @@ class CampusAdmission(models.Model):
         """Refuse the action unless every record is in one of these states."""
         wrong = self.filtered(lambda record: record.state not in allowed_states)
         if wrong:
-            raise UserError(_(
+            raise UserError(self.env._(
                 "This action is not allowed from the current admission status."
             ))
 
     def action_submit(self):
-        self._check_pmb_staff(_("submit an application"))
+        self._check_pmb_staff(self.env._("submit an application"))
         self._require_state({'draft'})
         self._ensure_default_documents()
         self._write_state('submitted')
         self._schedule_review_and_payment_activities(
-            _("Review admission documents for %s"),
+            self.env._("Review admission documents for %s"),
         )
 
     def action_start_document_review(self):
-        self._check_pmb_staff(_("start document review"))
+        self._check_pmb_staff(self.env._("start document review"))
         self._require_state({'submitted'})
         self._write_state('document_review')
         self._schedule_review_and_payment_activities(
-            _("Complete document verification for %s"),
+            self.env._("Complete document verification for %s"),
         )
 
     def _check_pmb_staff(self, action_label):
@@ -592,18 +592,18 @@ class CampusAdmission(models.Model):
         if user.has_group('campus_pmb.group_pmb') or user.has_group('campus_core.group_campus_administrator'):
             self.check_access('write')
             return
-        raise AccessError(_("Only PMB staff or Campus Administrators can %s.") % action_label)
+        raise AccessError(self.env._("Only PMB staff or Campus Administrators can %s.") % action_label)
 
     def _check_may_accept(self):
         """Accepting an applicant is a PMB decision, not an ordinary edit."""
-        self._check_pmb_staff(_("accept an application"))
+        self._check_pmb_staff(self.env._("accept an application"))
 
     def action_reject(self):
         self._require_state({'draft', 'submitted', 'document_review', 'accepted'})
-        self._check_pmb_staff(_("reject an application"))
+        self._check_pmb_staff(self.env._("reject an application"))
         already_linked = self.filtered(lambda r: r.partner_id or r.user_id)
         if already_linked:
-            raise UserError(_("Admissions that already have a linked student account cannot be rejected."))
+            raise UserError(self.env._("Admissions that already have a linked student account cannot be rejected."))
         self.activity_feedback([
             'campus_pmb.mail_activity_type_document_review',
             'campus_pmb.mail_activity_type_payment_verification',
@@ -617,16 +617,16 @@ class CampusAdmission(models.Model):
         self._check_may_accept()
         incomplete = self.filtered(lambda record: not record.documents_complete)
         if incomplete:
-            raise UserError(_("All required documents must be received first."))
+            raise UserError(self.env._("All required documents must be received first."))
         self._check_registration_fee_paid(
-            _("Registration fee must be paid before accepting an applicant.")
+            self.env._("Registration fee must be paid before accepting an applicant.")
         )
         self._write_state('accepted')
         self.activity_feedback([
             'campus_pmb.mail_activity_type_document_review',
             'campus_pmb.mail_activity_type_payment_verification',
         ])
-        account_tpl = _("Create student portal account and NIM for %s")
+        account_tpl = self.env._("Create student portal account and NIM for %s")
         self._schedule_pmb_activity(
             'campus_pmb.mail_activity_type_create_account',
             lambda rec: account_tpl % (rec.name or '-'),
@@ -635,7 +635,7 @@ class CampusAdmission(models.Model):
             lambda rec: rec.reregistration_fee > 0 and not rec.reregistration_fee_paid
         )
         if unpaid_rereg:
-            rereg_tpl = _("Verify re-registration fee payment for %s")
+            rereg_tpl = self.env._("Verify re-registration fee payment for %s")
             unpaid_rereg._schedule_pmb_activity(
                 'campus_pmb.mail_activity_type_payment_verification',
                 lambda rec: rereg_tpl % (rec.name or '-'),

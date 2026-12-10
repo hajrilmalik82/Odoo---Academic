@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import tagged
 
@@ -17,12 +18,12 @@ class TestCampusSecurity(CampusCommon):
 
         cls.lecturer_user = cls.env['res.users'].create({
             'name': 'Dosen Lain', 'login': 'dosen.lain.test',
-            'group_ids': [(6, 0, [cls.internal_group.id, cls.lecturer_group.id])],
+            'group_ids': [Command.set([cls.internal_group.id, cls.lecturer_group.id])],
         })
         cls.portal_user = cls.env['res.users'].create({
             'name': 'Budi Santoso', 'login': 'budi.test',
             'partner_id': cls.student.id,
-            'group_ids': [(6, 0, [cls.env.ref('base.group_portal').id])],
+            'group_ids': [Command.set([cls.env.ref('base.group_portal').id])],
         })
 
     def test_portal_cannot_write_its_own_krs(self):
@@ -78,7 +79,7 @@ class TestCampusSecurity(CampusCommon):
     def test_academic_staff_cannot_delete_contacts(self):
         staff_user = self.env['res.users'].create({
             'name': 'Staf TU', 'login': 'staf.tu.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 self.internal_group.id,
                 self.env.ref('campus_core.group_campus_academic_staff').id,
             ])],
@@ -93,7 +94,7 @@ class TestCampusSecurity(CampusCommon):
     def test_non_advisor_lecturer_cannot_reject_or_request_revision(self):
         other_lecturer_user = self.env['res.users'].create({
             'name': 'Dosen Penguji', 'login': 'dosen.penguji.test',
-            'group_ids': [(6, 0, [self.internal_group.id, self.lecturer_group.id])],
+            'group_ids': [Command.set([self.internal_group.id, self.lecturer_group.id])],
         })
         self.advisor.user_id = self.lecturer_user
         krs = self._make_krs()
@@ -148,7 +149,7 @@ class TestCampusSecurity(CampusCommon):
         package = self.env['academic.course.package'].create({
             'name': 'Paket Test ACL', 'program_id': self.program.id,
             'academic_year_id': self.year.id, 'semester': '1',
-            'line_ids': [(0, 0, {'subject_id': self.subject_a.id})],
+            'line_ids': [Command.create({'subject_id': self.subject_a.id})],
         })
         self.assertEqual(
             self.env['academic.course.package'].with_user(self.lecturer_user).search([('id', '=', package.id)]),
@@ -173,11 +174,11 @@ class TestCampusSecurity(CampusCommon):
         })
         draft_krs = self.env['academic.krs'].create({
             'student_id': other_student.id, 'academic_year_id': self.year.id,
-            'line_ids': [(0, 0, {'subject_id': self.subject_b.id})],
+            'line_ids': [Command.create({'subject_id': self.subject_b.id})],
         })
         staff_user = self.env['res.users'].create({
             'name': 'Staf Guard', 'login': 'staf.guard.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 self.internal_group.id,
                 self.env.ref('campus_core.group_campus_academic_staff').id,
             ])],
@@ -203,7 +204,7 @@ class TestCampusSecurity(CampusCommon):
         """An internal user without campus roles must open Contacts without AccessError."""
         accountant = self.env['res.users'].create({
             'name': 'Akuntan Test', 'login': 'akuntan.sec.test',
-            'group_ids': [(6, 0, [self.internal_group.id])],
+            'group_ids': [Command.set([self.internal_group.id])],
         })
         company_contact = self.env['res.partner'].create({
             'name': 'PT Mitra Kampus', 'is_company': True,
@@ -263,7 +264,7 @@ class TestCampusSecurity(CampusCommon):
         ], limit=1)
         staff_user = self.env['res.users'].create({
             'name': 'ZZTEST Staf Computed', 'login': 'zz.staf.computed.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 self.internal_group.id,
                 self.env.ref('campus_core.group_campus_academic_staff').id,
             ])],

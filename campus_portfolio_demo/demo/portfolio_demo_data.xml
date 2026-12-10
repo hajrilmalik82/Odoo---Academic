@@ -4,7 +4,7 @@
         <field name="name">Campus Demo Administrator</field>
         <field name="login">admin@kampus.test</field>
         <field name="password">demo123</field>
-        <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('campus_core.group_campus_administrator')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('campus_core.group_campus_administrator')])]"/>
     </record>
 
     <record id="param_portfolio_demo_show_login" model="ir.config_parameter">

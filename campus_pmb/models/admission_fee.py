@@ -12,8 +12,8 @@ class CampusAdmissionFee(models.Model):
     @api.model
     def _fee_type_selection(self):
         return [
-            ('registration', _('Registration Fee')),
-            ('reregistration', _('Re-registration Fee')),
+            ('registration', self.env._('Registration Fee')),
+            ('reregistration', self.env._('Re-registration Fee')),
         ]
 
     name = fields.Char(string='Label', compute='_compute_name')
@@ -54,12 +54,12 @@ class CampusAdmissionFee(models.Model):
     def _check_amount(self):
         for record in self:
             if record.amount < 0:
-                raise ValidationError(_("Fee amount cannot be negative."))
+                raise ValidationError(self.env._("Fee amount cannot be negative."))
 
     @api.depends('fee_type', 'admission_path', 'program_id')
     def _compute_name(self):
         fee_types = dict(self._fee_type_selection())
-        paths = dict([('all', _('All Paths'))] + self.env['campus.admission']._admission_path_selection())
+        paths = dict([('all', self.env._('All Paths'))] + self.env['campus.admission']._admission_path_selection())
         for record in self:
             parts = [
                 fee_types.get(record.fee_type, ''),

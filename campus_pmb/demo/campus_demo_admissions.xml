@@ -17,7 +17,7 @@
         <field name="name">Joko Santoso, S.Kom.</field>
         <field name="login">pmb@kampus.test</field>
         <field name="password">demo123</field>
-        <field name="group_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user')])]"/>
     </record>
     <record id="campus_core.demo_emp_joko" model="hr.employee">
         <field name="academic_role">pmb</field>
@@ -27,7 +27,7 @@
         <field name="employee_id" ref="campus_core.demo_emp_joko"/>
         <field name="scope">pmb</field>
         <field name="all_programs" eval="True"/>
-        <field name="faculty_ids" eval="[(6, 0, [ref('campus_core.demo_faculty_fti')])]"/>
+        <field name="faculty_ids" eval="[Command.set([ref('campus_core.demo_faculty_fti')])]"/>
     </record>
 
     <!-- Per-programme re-registration fees (daftar ulang), so each study

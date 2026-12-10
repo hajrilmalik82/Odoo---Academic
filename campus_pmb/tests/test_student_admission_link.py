@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.tests.common import tagged
 
 from odoo.addons.campus_core.tests.common import TAG, CampusCommon
@@ -62,7 +63,7 @@ class TestStudentAdmissionLink(CampusCommon):
         pmb_user = self.env['res.users'].create({
             'name': '%s Staf PMB Kontak' % TAG,
             'login': 'zz.pmb.kontak.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 self.env.ref('base.group_user').id,
                 self.env.ref('campus_pmb.group_pmb').id,
             ])],

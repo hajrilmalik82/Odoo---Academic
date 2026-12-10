@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models, Command
+from odoo import api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 
@@ -55,7 +55,7 @@ class AcademicKhs(models.Model):
         """Filename for a KHS or transcript downloaded from the portal."""
         self.ensure_one()
         if self.env.context.get('campus_transcript_filename'):
-            return _("Transcript - %s") % (self.student_id.name or self.name)
+            return self.env._("Transcript - %s") % (self.student_id.name or self.name)
         return '%s - %s' % (self.name, self.student_id.name or '')
 
     def _schedule_grade_entry(self, lecturers):
@@ -69,19 +69,19 @@ class AcademicKhs(models.Model):
             self.activity_schedule(
                 'campus_core.mail_activity_type_input_grades',
                 user_id=user.id,
-                summary=_("Enter grades for %s") % student_name,
+                summary=self.env._("Enter grades for %s") % student_name,
             )
 
     def action_lock_khs(self):
         """Finalize KHS records so lecturers and staff can no longer alter grades."""
         if not self.env.su and not self.env.user.has_group('campus_core.group_campus_administrator'):
-            raise AccessError(_("Only Campus Administrators can finalize a KHS."))
+            raise AccessError(self.env._("Only Campus Administrators can finalize a KHS."))
         self.write({'state': 'locked'})
 
     def action_unlock_khs(self):
         """Reopen finalized KHS records for authorized grade corrections."""
         if not self.env.su and not self.env.user.has_group('campus_core.group_campus_administrator'):
-            raise AccessError(_("Only Campus Administrators can reopen a finalized KHS."))
+            raise AccessError(self.env._("Only Campus Administrators can reopen a finalized KHS."))
         self.write({'state': 'open'})
 
     @api.model_create_multi
@@ -91,18 +91,18 @@ class AcademicKhs(models.Model):
         for raw_vals in vals_list:
             vals = dict(raw_vals)
             if not self.env.su and self._COMPUTED_PROTECTED_FIELDS.intersection(vals):
-                raise AccessError(_("Computed KHS GPA and credit totals cannot be set directly."))
+                raise AccessError(self.env._("Computed KHS GPA and credit totals cannot be set directly."))
             if vals.get('state') == 'locked' and not is_admin:
-                raise AccessError(_("Only Campus Administrators can create finalized KHS records."))
+                raise AccessError(self.env._("Only Campus Administrators can create finalized KHS records."))
             if not vals.get('name') or vals.get('name') == 'New':
                 vals['name'] = self.env['ir.sequence'].sudo().next_by_code('academic.khs') or 'New'
             elif not is_admin:
-                raise AccessError(_("KHS numbers are assigned automatically."))
+                raise AccessError(self.env._("KHS numbers are assigned automatically."))
             cleaned.append(vals)
         return super().create(cleaned)
 
     def copy(self, default=None):
-        raise UserError(_(
+        raise UserError(self.env._(
             "KHS records cannot be duplicated. They are generated automatically when a KRS is locked."
         ))
 
@@ -111,37 +111,37 @@ class AcademicKhs(models.Model):
         is_admin = self.env.su or user.has_group('campus_core.group_campus_administrator')
         is_registrar = is_admin or user.has_group('campus_core.group_campus_academic_staff')
         if not self.env.su and self._COMPUTED_PROTECTED_FIELDS.intersection(vals):
-            raise AccessError(_("Computed KHS GPA and credit totals cannot be modified directly."))
+            raise AccessError(self.env._("Computed KHS GPA and credit totals cannot be modified directly."))
         if not is_admin and ('state' in vals or 'name' in vals):
-            raise AccessError(_("Only Campus Administrators can change KHS status or number."))
+            raise AccessError(self.env._("Only Campus Administrators can change KHS status or number."))
         if not is_admin:
             locked = self.filtered(lambda rec: rec.state == 'locked')
             if locked:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Finalized KHS records cannot be modified. Ask a Campus Administrator to reopen them first."
                 ))
             if self.filtered(lambda rec: rec.student_id.student_status == 'graduated'):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Grades and transcripts of a graduated student can only be modified by a Campus Administrator."
                 ))
         if not is_registrar:
             disallowed = set(vals) - {'line_ids', 'message_main_attachment_id'}
             if disallowed:
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Lecturers can only update grade lines, not KHS details (%s)."
                 ) % ', '.join(sorted(disallowed)))
             for cmd in vals.get('line_ids') or []:
                 if not isinstance(cmd, (list, tuple)) or not cmd or cmd[0] not in (Command.UPDATE, Command.LINK):
-                    raise AccessError(_("Lecturers cannot add, remove, or replace KHS grade lines."))
+                    raise AccessError(self.env._("Lecturers cannot add, remove, or replace KHS grade lines."))
         return super().write(vals)
 
     def unlink(self):
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not is_admin:
             if self.filtered(lambda rec: rec.state == 'locked'):
-                raise ValidationError(_("Finalized KHS records cannot be deleted."))
+                raise ValidationError(self.env._("Finalized KHS records cannot be deleted."))
             if self.filtered(lambda rec: rec.student_id.student_status == 'graduated'):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Transcripts of a graduated student cannot be deleted."
                 ))
             locked_pairs = {
@@ -154,7 +154,7 @@ class AcademicKhs(models.Model):
             }
             for record in self:
                 if (record.student_id.id, record.academic_year_id.id) in locked_pairs:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Cannot delete KHS '%s' while its study plan (KRS) is still locked. "
                         "Ask a Campus Administrator to unlock the KRS first."
                     ) % record.name)
@@ -200,7 +200,7 @@ class AcademicKhs(models.Model):
     def _check_student_is_student(self):
         for record in self:
             if record.student_id and not record.student_id.is_student:
-                raise ValidationError(_("A KHS can only be assigned to a contact marked as Student."))
+                raise ValidationError(self.env._("A KHS can only be assigned to a contact marked as Student."))
 
     @api.constrains('student_id', 'academic_year_id')
     def _check_requires_approved_krs(self):
@@ -220,7 +220,7 @@ class AcademicKhs(models.Model):
         for record in relevant:
             if (record.student_id.id, record.academic_year_id.id) not in approved_pairs:
                 raise ValidationError(
-                    _("An approved KRS is required before creating a KHS for this academic period.")
+                    self.env._("An approved KRS is required before creating a KHS for this academic period.")
                 )
 
     @api.onchange('student_id', 'academic_year_id')
@@ -246,8 +246,8 @@ class AcademicKhs(models.Model):
                 self.line_ids = False
                 return {
                     'warning': {
-                        'title': _("Approved KRS Not Found"),
-                        'message': _("No approved KRS found for this student in the selected academic period."),
+                        'title': self.env._("Approved KRS Not Found"),
+                        'message': self.env._("No approved KRS found for this student in the selected academic period."),
                     }
                 }
 
@@ -321,11 +321,11 @@ class AcademicKhsLine(models.Model):
         if is_admin:
             return
         if khs_records.filtered(lambda khs: khs.state == 'locked'):
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Grades cannot be modified on a finalized KHS."
             ))
         if khs_records.filtered(lambda khs: khs.student_id.student_status == 'graduated'):
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "Grades of a graduated student can only be modified by a Campus Administrator."
             ))
 
@@ -348,7 +348,7 @@ class AcademicKhsLine(models.Model):
     def create(self, vals_list):
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not self.env.su and any(self._COMPUTED_PROTECTED_FIELDS.intersection(vals) for vals in vals_list):
-            raise AccessError(_("Letter grades and grade points are computed automatically and cannot be overridden."))
+            raise AccessError(self.env._("Letter grades and grade points are computed automatically and cannot be overridden."))
         khs_ids = {vals['khs_id'] for vals in vals_list if vals.get('khs_id')}
         khs_by_id = self.env['academic.khs'].sudo().browse(list(khs_ids)).grouped('id') if khs_ids else {}
         if khs_ids:
@@ -361,7 +361,7 @@ class AcademicKhsLine(models.Model):
                 subject = Subject.browse(vals['subject_id']) if vals.get('subject_id') else Subject.browse()
                 khs = khs_by_id.get(vals.get('khs_id'))
                 if vals['credits'] not in self._allowed_line_credits(khs, subject):
-                    raise AccessError(_("Only Campus Administrators can manually override KHS line credits."))
+                    raise AccessError(self.env._("Only Campus Administrators can manually override KHS line credits."))
         cleaned_vals_list = []
         for vals in vals_list:
             vals = dict(vals)
@@ -377,7 +377,7 @@ class AcademicKhsLine(models.Model):
         is_admin = self.env.su or user.has_group('campus_core.group_campus_administrator')
         is_registrar = is_admin or user.has_group('campus_core.group_campus_academic_staff')
         if not self.env.su and self._COMPUTED_PROTECTED_FIELDS.intersection(vals):
-            raise AccessError(_("Letter grades and grade points are computed automatically and cannot be overridden."))
+            raise AccessError(self.env._("Letter grades and grade points are computed automatically and cannot be overridden."))
         if not is_admin and 'credits' in vals:
             Subject = self.env['academic.subject'].sudo()
             for line in self:
@@ -392,12 +392,12 @@ class AcademicKhsLine(models.Model):
                     else line.khs_id
                 )
                 if vals['credits'] not in self._allowed_line_credits(target_khs, target_subject):
-                    raise AccessError(_("Only Campus Administrators can manually override KHS line credits."))
+                    raise AccessError(self.env._("Only Campus Administrators can manually override KHS line credits."))
         self._check_khs_mutable(self.mapped('khs_id'))
         if not is_registrar:
             disallowed = set(vals) - self._LECTURER_WRITABLE_FIELDS
             if disallowed:
-                raise AccessError(_(
+                raise AccessError(self.env._(
                     "Lecturers can only modify grade values, not transcript structure (%s)."
                 ) % ', '.join(sorted(disallowed)))
         if self._has_explicit_grade(vals):
@@ -431,15 +431,15 @@ class AcademicKhsLine(models.Model):
                 continue
             if line.is_graded != was_graded or line.numeric_grade != old_score:
                 new_desc = (
-                    _("%(score).2f (%(letter)s)") % {
+                    self.env._("%(score).2f (%(letter)s)") % {
                         'score': line.numeric_grade,
                         'letter': line.letter_grade or '-',
                     }
                     if line.is_graded
-                    else _("Ungraded")
+                    else self.env._("Ungraded")
                 )
                 line.khs_id.sudo().message_post(
-                    body=_(
+                    body=self.env._(
                         "Grade updated for %(subject)s by %(user)s: %(old_score).2f (%(old_letter)s) -> %(new)s."
                     ) % {
                         'subject': line.subject_id.display_name,

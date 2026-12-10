@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import tagged
 
@@ -170,7 +171,7 @@ class TestAdmission(CampusCommon):
             'name': partner.name,
             'login': login,
             'partner_id': partner.id,
-            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])],
+            'group_ids': [Command.set([self.env.ref('base.group_portal').id])],
         })
 
     def test_an_account_belonging_to_someone_who_is_not_a_student_is_refused(self):
@@ -455,7 +456,7 @@ class TestAdmission(CampusCommon):
         pmb_user = self.env['res.users'].create({
             'name': '%s PMB ACL Check' % TAG,
             'login': 'zz.pmb.acl@contoh.test',
-            'group_ids': [(6, 0, [
+            'group_ids': [Command.set([
                 self.env.ref('base.group_user').id,
                 self.env.ref('campus_pmb.group_pmb').id,
             ])],
@@ -481,7 +482,7 @@ class TestAdmission(CampusCommon):
         })
         officer_a_user = self.env['res.users'].create({
             'name': '%s PMB FTI' % TAG, 'login': 'zz.pmb.fti.c9@contoh.test',
-            'group_ids': [(6, 0, [internal_group.id, pmb_group.id])],
+            'group_ids': [Command.set([internal_group.id, pmb_group.id])],
         })
         officer_a_emp = self.env['hr.employee'].create({
             'name': '%s PMB FTI' % TAG, 'academic_role': 'pmb',
@@ -489,7 +490,7 @@ class TestAdmission(CampusCommon):
         })
         self.env['campus.jurisdiction'].create({
             'employee_id': officer_a_emp.id, 'scope': 'pmb',
-            'faculty_ids': [(6, 0, [self.faculty.id])], 'all_programs': True,
+            'faculty_ids': [Command.set([self.faculty.id])], 'all_programs': True,
         })
 
         adm_other = self._applicant(
@@ -503,7 +504,7 @@ class TestAdmission(CampusCommon):
 
         officer_b_user = self.env['res.users'].create({
             'name': '%s PMB FEB' % TAG, 'login': 'zz.pmb.feb.c9@contoh.test',
-            'group_ids': [(6, 0, [internal_group.id, pmb_group.id])],
+            'group_ids': [Command.set([internal_group.id, pmb_group.id])],
         })
         officer_b_emp = self.env['hr.employee'].create({
             'name': '%s PMB FEB' % TAG, 'academic_role': 'pmb',
@@ -511,7 +512,7 @@ class TestAdmission(CampusCommon):
         })
         self.env['campus.jurisdiction'].create({
             'employee_id': officer_b_emp.id, 'scope': 'pmb',
-            'faculty_ids': [(6, 0, [other_faculty.id])], 'all_programs': True,
+            'faculty_ids': [Command.set([other_faculty.id])], 'all_programs': True,
         })
         adm_other_2 = self._applicant(
             email='zz.c9.feb2@contoh.test',

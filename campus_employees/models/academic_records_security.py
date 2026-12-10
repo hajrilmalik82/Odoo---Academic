@@ -183,6 +183,52 @@ class AcademicKhsLine(models.Model):
         return res
 
 
+class HrEmployeeChatterSecurity(models.Model):
+    """Mask colleague HR chatter/activity fields on hr.employee reads for non-HR campus users."""
+    _inherit = 'hr.employee'
+
+    _PRIVATE_CHATTER_DEFAULTS = {
+        'message_ids': list,
+        'activity_ids': list,
+        'message_follower_ids': list,
+        'message_partner_ids': list,
+        'message_main_attachment_id': lambda: False,
+        'message_attachment_count': lambda: 0,
+        'message_is_follower': lambda: False,
+        'message_needaction': lambda: False,
+        'message_needaction_counter': lambda: 0,
+        'message_has_error': lambda: False,
+        'message_has_error_counter': lambda: 0,
+        'activity_state': lambda: False,
+        'activity_user_id': lambda: False,
+        'activity_type_id': lambda: False,
+        'activity_type_icon': lambda: False,
+        'activity_date_deadline': lambda: False,
+        'my_activity_date_deadline': lambda: False,
+        'activity_summary': lambda: False,
+        'activity_exception_decoration': lambda: False,
+        'activity_exception_icon': lambda: False,
+    }
+
+    def _mask_colleague_chatter_rows(self, rows):
+        if rows and not _can_read_all_employee_chatter(self.env):
+            own_ids = set(_own_employee_ids(self.env))
+            for row in rows:
+                if row.get('id') not in own_ids:
+                    for key, factory in self._PRIVATE_CHATTER_DEFAULTS.items():
+                        if key in row:
+                            row[key] = factory()
+        return rows
+
+    def read(self, fields=None, load='_classic_read'):
+        rows = super().read(fields=fields, load=load)
+        return self._mask_colleague_chatter_rows(rows)
+
+    def web_read(self, specification):
+        rows = super().web_read(specification)
+        return self._mask_colleague_chatter_rows(rows)
+
+
 class MailMessage(models.Model):
     """Prevent non-HR campus users from reading HR chatter on colleagues' employee records."""
     _inherit = 'mail.message'

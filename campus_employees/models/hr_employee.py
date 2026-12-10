@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models, Command
+from odoo import api, fields, models, Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 
@@ -201,7 +201,7 @@ class HrEmployee(models.Model):
 
     def action_open_advisees(self):
         return self._action_pointing_here(
-            _("Students Advised"), 'res.partner', 'academic_advisor_id')
+            self.env._("Students Advised"), 'res.partner', 'academic_advisor_id')
 
     def action_assign_advisees(self):
         """Choosing among the students who already exist - what New used to
@@ -209,7 +209,7 @@ class HrEmployee(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Assign Students"),
+            'name': self.env._("Assign Students"),
             'res_model': 'campus.advisee.assign',
             'view_mode': 'form',
             'target': 'new',
@@ -218,12 +218,12 @@ class HrEmployee(models.Model):
 
     def action_open_schedules(self):
         return self._action_pointing_here(
-            _("Weekly Schedules"), 'academic.class.schedule', 'lecturer_id',
+            self.env._("Weekly Schedules"), 'academic.class.schedule', 'lecturer_id',
         )
 
     def action_open_sessions(self):
         return self._action_pointing_here(
-            _("Class Sessions"), 'academic.class.session', 'lecturer_id',
+            self.env._("Class Sessions"), 'academic.class.session', 'lecturer_id',
         )
 
     # --- onchange ---------------------------------------------------------
@@ -239,7 +239,7 @@ class HrEmployee(models.Model):
     def _check_program_belongs_to_faculty(self):
         for employee in self:
             if employee.program_id and not employee.faculty_id:
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Faculty is required when assigning Program '%(program)s'.",
                     program=employee.program_id.display_name,
                 ))
@@ -248,7 +248,7 @@ class HrEmployee(models.Model):
                 and employee.faculty_id
                 and employee.program_id.faculty_id != employee.faculty_id
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Program '%(program)s' does not belong to Faculty '%(faculty)s'.",
                     program=employee.program_id.display_name,
                     faculty=employee.faculty_id.display_name,
@@ -446,10 +446,10 @@ class HrEmployee(models.Model):
         by_emp = {emp.id: [] for emp in saved}
 
         for faculty in self.env['academic.faculty'].sudo().search([('dean_id', 'in', saved.ids)]):
-            by_emp[faculty.dean_id.id].append(_("Dean of %(faculty)s", faculty=faculty.name))
+            by_emp[faculty.dean_id.id].append(self.env._("Dean of %(faculty)s", faculty=faculty.name))
 
         for program in self.env['academic.program'].sudo().search([('head_id', 'in', saved.ids)]):
-            by_emp[program.head_id.id].append(_("Head of %(program)s", program=program.name))
+            by_emp[program.head_id.id].append(self.env._("Head of %(program)s", program=program.name))
 
         schedule_domain = [('lecturer_id', 'in', saved.ids)]
         if not include_history:
@@ -463,7 +463,7 @@ class HrEmployee(models.Model):
                 for sched in schedules
                 if sched.class_id.subject_id.name
             })
-            by_emp[emp_id].append(_(
+            by_emp[emp_id].append(self.env._(
                 "Teaching %(count)s weekly schedule(s): %(subjects)s",
                 count=len(schedules),
                 subjects=", ".join(subjects) or "-",
@@ -481,7 +481,7 @@ class HrEmployee(models.Model):
         )
         for emp, count in session_groups:
             if count:
-                by_emp[emp.id].append(_("Named on %(count)s class session(s)", count=count))
+                by_emp[emp.id].append(self.env._("Named on %(count)s class session(s)", count=count))
 
         students_by_emp = {}
         partner_domain = [('academic_advisor_id', 'in', saved.ids)]
@@ -491,7 +491,7 @@ class HrEmployee(models.Model):
         for student in archived_aware_partners.search(partner_domain):
             students_by_emp.setdefault(student.academic_advisor_id.id, []).append(student.name or '-')
         for emp_id, names in students_by_emp.items():
-            by_emp[emp_id].append(_(
+            by_emp[emp_id].append(self.env._(
                 "Academic advisor to %(count)s student(s): %(names)s",
                 count=len(names),
                 names=", ".join(names[:5]) + ("..." if len(names) > 5 else ""),
@@ -524,59 +524,13 @@ class HrEmployee(models.Model):
             attached = by_emp.get(employee.id, [])
             if not attached:
                 continue
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "%(person)s cannot be moved to another faculty or programme yet."
                 " These still point at them:\n\n%(items)s\n\n"
                 "Reassign or clear them first, then make this change.",
                 person=employee.name,
                 items="\n".join("  - %s" % item for item in attached),
             ))
-
-    _PRIVATE_CHATTER_DEFAULTS = {
-        'message_ids': list,
-        'activity_ids': list,
-        'message_follower_ids': list,
-        'message_partner_ids': list,
-        'message_main_attachment_id': lambda: False,
-        'message_attachment_count': lambda: 0,
-        'message_is_follower': lambda: False,
-        'message_needaction': lambda: False,
-        'message_needaction_counter': lambda: 0,
-        'message_has_error': lambda: False,
-        'message_has_error_counter': lambda: 0,
-        'activity_state': lambda: False,
-        'activity_user_id': lambda: False,
-        'activity_type_id': lambda: False,
-        'activity_type_icon': lambda: False,
-        'activity_date_deadline': lambda: False,
-        'my_activity_date_deadline': lambda: False,
-        'activity_summary': lambda: False,
-        'activity_exception_decoration': lambda: False,
-        'activity_exception_icon': lambda: False,
-    }
-
-    def _mask_colleague_chatter_rows(self, rows):
-        if (
-            rows
-            and not self.env.su
-            and not self.env.user.has_group('hr.group_hr_user')
-            and not self.env.user.has_group('campus_core.group_campus_administrator')
-        ):
-            own_ids = set(self.env.user.employee_ids.sudo().with_context(active_test=False).ids)
-            for row in rows:
-                if row.get('id') not in own_ids:
-                    for key, factory in self._PRIVATE_CHATTER_DEFAULTS.items():
-                        if key in row:
-                            row[key] = factory()
-        return rows
-
-    def read(self, fields=None, load='_classic_read'):
-        rows = super().read(fields=fields, load=load)
-        return self._mask_colleague_chatter_rows(rows)
-
-    def web_read(self, specification):
-        rows = super().web_read(specification)
-        return self._mask_colleague_chatter_rows(rows)
 
     def _jurisdiction_domain(self, scope, program_path):
         """Record-rule domain across all active campus employee records."""
@@ -634,7 +588,7 @@ class HrEmployee(models.Model):
         """
         if self.env.su or self.env.user.has_group('campus_core.group_campus_administrator'):
             return
-        raise AccessError(_(
+        raise AccessError(self.env._(
             "Only a Campus Administrator can change an employee's Academic Role, "
             "because it grants campus access groups."
         ))

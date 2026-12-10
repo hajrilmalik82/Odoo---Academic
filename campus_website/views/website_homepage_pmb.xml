@@ -16,7 +16,7 @@
             <div class="tab-pane fade" id="content-pmb" role="tabpanel" aria-labelledby="tab-pmb">
                 <section class="mb-5">
                     <div class="d-flex align-items-center mb-4">
-                        <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 50px; height: 50px; font-size: 1.25rem;">
+                        <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm">
                             <i class="fa fa-graduation-cap"/>
                         </div>
                         <h2 class="fw-bold mb-0 text-danger">PMB Module (New Student Admissions)</h2>
@@ -57,7 +57,7 @@
 
                     <!-- TAHAP 1 -->
                     <div class="mb-4 ps-4 border-start border-4 border-secondary position-relative">
-                        <span class="badge bg-secondary position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">1</span>
+                        <span class="badge bg-secondary position-absolute campus-step-badge">1</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 1: Applicant Registration (Draft)</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> Prospective Student (Online) or PMB Committee (Office)</p>
                         <p class="mb-2">The applicant fills in personal data, email, phone, and desired Study Program. The system automatically assigns a unique Registration Number (e.g. <code>PMB/2026/00001</code>) and sets the status to <em>Draft</em>.</p>
@@ -72,7 +72,7 @@
 
                     <!-- TAHAP 2 -->
                     <div class="mb-4 ps-4 border-start border-4 border-warning position-relative">
-                        <span class="badge bg-warning text-dark position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">2</span>
+                        <span class="badge bg-warning text-dark position-absolute campus-step-badge">2</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 2: Document Review &amp; Checklist</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> PMB Committee</p>
                         <p class="mb-2">Every application arrives with a <strong>Document Checklist</strong> (e.g., Diploma, ID Card, Photo) based on the applicant's admission path. Click <strong>Start Document Review</strong>, then check and mark each submitted document and registration fee payment as verified.</p>
@@ -86,7 +86,7 @@
 
                     <!-- TAHAP 3 -->
                     <div class="mb-4 ps-4 border-start border-4 border-primary position-relative">
-                        <span class="badge bg-primary position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">3</span>
+                        <span class="badge bg-primary position-absolute campus-step-badge">3</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 3: Acceptance Decision</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> PMB Committee / Administrator</p>
                         <p class="mb-2">Once all required documents are verified and the applicant passes selection, click <strong>Accept</strong>. The status changes to <em>Accepted</em>.</p>
@@ -94,7 +94,7 @@
 
                     <!-- TAHAP 4 -->
                     <div class="mb-4 ps-4 border-start border-4 border-success position-relative">
-                        <span class="badge bg-success position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">4</span>
+                        <span class="badge bg-success position-absolute campus-step-badge">4</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 4: Final Enrollment (Create NIM &amp; Student Account)</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> PMB Committee / Administrator</p>
                         <p class="mb-2">Click <strong>Register Student</strong> on an <em>Accepted</em> application. The system automatically completes four tasks at once:</p>
@@ -114,7 +114,7 @@
 
                     <!-- TAHAP 5 -->
                     <div class="mb-4 ps-4 border-start border-4 border-danger position-relative">
-                        <span class="badge bg-danger position-absolute" style="left: -15px; top: 0px; font-size: 1rem;">5</span>
+                        <span class="badge bg-danger position-absolute campus-step-badge">5</span>
                         <h5 class="fw-bold text-dark pt-1">Stage 5: Rejecting an Application</h5>
                         <p class="mb-2"><strong>Who performs this:</strong> PMB Committee / Administrator</p>
                         <p class="mb-2">If an applicant does not meet requirements (for example, invalid documents or failed selection), click <strong>Reject</strong> from the form or the <em>Actions</em> menu.</p>

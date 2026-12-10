@@ -1,5 +1,5 @@
 import logging
-from odoo import _, api, fields, models, Command
+from odoo import api, fields, models, Command
 from odoo.exceptions import ValidationError
 from odoo.tools import SQL
 from datetime import datetime, time, timedelta
@@ -34,7 +34,7 @@ class AcademicClass(models.Model):
             if record.subject_id and record.academic_year_id:
                 record.name = f"{record.subject_id.name} - {record.academic_year_id.display_name}"
             else:
-                record.name = _("New Class")
+                record.name = self.env._("New Class")
 
     @api.constrains('subject_id', 'academic_year_id')
     def _check_academic_year_consistency(self):
@@ -44,7 +44,7 @@ class AcademicClass(models.Model):
                 and record.academic_year_id.term_type
                 and record.subject_id.term_type not in ('both', record.academic_year_id.term_type)
             ):
-                raise ValidationError(_(
+                raise ValidationError(self.env._(
                     "Subject '%(subject)s' is not offered in %(year)s."
                 ) % {
                     'subject': record.subject_id.display_name,
@@ -77,9 +77,9 @@ class AcademicClass(models.Model):
     def action_generate_sessions(self):
         self.ensure_one()
         if not self.start_date:
-            raise ValidationError(_("Please set a Start Date to generate sessions."))
+            raise ValidationError(self.env._("Please set a Start Date to generate sessions."))
         if not self.schedule_ids:
-            raise ValidationError(_("Please define at least one schedule to generate sessions."))
+            raise ValidationError(self.env._("Please define at least one schedule to generate sessions."))
 
         # Sessions that have already started are history: attendance, notes and
         # room changes may hang off them. Regenerating used to delete every
@@ -89,7 +89,7 @@ class AcademicClass(models.Model):
             lambda session: session.start_datetime and session.start_datetime <= fields.Datetime.now()
         )
         if started:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "%(count)s session(s) of this class have already started. Delete them "
                 "manually first if you really mean to rebuild the schedule."
             ) % {'count': len(started)})
@@ -136,7 +136,7 @@ class AcademicClass(models.Model):
                 utc_end_dt = user_tz.localize(local_end_dt).astimezone(pytz.utc).replace(tzinfo=None)
 
                 sessions.append(Command.create({
-                    'name': _("Session %(num)s (%(code)s): %(name)s") % {
+                    'name': self.env._("Session %(num)s (%(code)s): %(name)s") % {
                         'num': i + 1,
                         'code': schedule.class_code or '-',
                         'name': self.name,
@@ -151,7 +151,7 @@ class AcademicClass(models.Model):
         _logger.info("Generated %d sessions for class %s", len(sessions), self.name)
 
     def copy(self, default=None):
-        raise ValidationError(_(
+        raise ValidationError(self.env._(
             "Academic classes cannot be duplicated directly because each subject can only have one class per academic year."
         ))
 
@@ -194,7 +194,7 @@ class AcademicClassSession(models.Model):
                 and record.end_datetime
                 and record.end_datetime <= record.start_datetime
             ):
-                raise ValidationError(_("Session end datetime must be after start datetime."))
+                raise ValidationError(self.env._("Session end datetime must be after start datetime."))
 
     @api.constrains('start_datetime', 'end_datetime', 'room_id', 'lecturer_id')
     def _check_session_overlap(self):
@@ -256,10 +256,10 @@ class AcademicClassSession(models.Model):
                         and record.end_datetime > other.start_datetime):
                     continue
                 if record.room_id and other.room_id == record.room_id:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "Room %(room)s is already taken by %(other)s at that time."
                     ) % {'room': record.room_id.display_name, 'other': other.name})
                 if record.lecturer_id and other.lecturer_id == record.lecturer_id:
-                    raise ValidationError(_(
+                    raise ValidationError(self.env._(
                         "%(lecturer)s is already teaching %(other)s at that time."
                     ) % {'lecturer': record.lecturer_id.name, 'other': other.name})
