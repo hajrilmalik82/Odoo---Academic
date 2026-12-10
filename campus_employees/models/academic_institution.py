@@ -94,7 +94,9 @@ class AcademicProgram(models.Model):
     @api.constrains('faculty_id')
     def _check_faculty_move_consistency(self):
         """Revalidate employees and jurisdictions when a program moves to another faculty."""
-        employees = self.env['hr.employee'].sudo().search([('program_id', 'in', self.ids)])
+        employees = self.env['hr.employee'].sudo().with_context(active_test=False).search([
+            ('program_id', 'in', self.ids),
+        ])
         if employees:
             employees._check_program_belongs_to_faculty()
         jurisdictions = self.env['campus.jurisdiction'].sudo().search([('program_ids', 'in', self.ids)])

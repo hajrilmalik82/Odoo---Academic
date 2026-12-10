@@ -156,6 +156,40 @@
         </field>
     </record>
 
+    <record id="view_academic_program_search" model="ir.ui.view">
+        <field name="name">academic.program.search</field>
+        <field name="model">academic.program</field>
+        <field name="arch" type="xml">
+            <search string="Search Programs">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="faculty_id"/>
+                <field name="head_id"/>
+                <group>
+                    <filter string="Faculty" name="group_faculty" context="{'group_by': 'faculty_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_academic_year_search" model="ir.ui.view">
+        <field name="name">academic.year.search</field>
+        <field name="model">academic.year</field>
+        <field name="arch" type="xml">
+            <search string="Search Academic Years">
+                <field name="name"/>
+                <filter string="Active" name="filter_active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="filter_archived" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Odd Term" name="filter_odd" domain="[('term_type', '=', 'odd')]"/>
+                <filter string="Even Term" name="filter_even" domain="[('term_type', '=', 'even')]"/>
+                <group>
+                    <filter string="Term Type" name="group_term_type" context="{'group_by': 'term_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_academic_faculty" model="ir.actions.act_window">
         <field name="name">Faculties</field>
         <field name="res_model">academic.faculty</field>

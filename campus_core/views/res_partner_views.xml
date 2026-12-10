@@ -98,7 +98,7 @@
         <field name="arch" type="xml">
             <form string="Student" create="0">
                 <header>
-                    <field name="student_status" widget="statusbar" options="{'clickable': '1'}"/>
+                    <field name="student_status" widget="statusbar"/>
                 </header>
                 <sheet>
                     <!-- This form had no button box of its own: it is written
@@ -135,7 +135,8 @@
                             <field name="program_id"/>
                             <field name="batch_year"/>
                             <field name="academic_advisor_id"/>
-                            <field name="cgpa"/>
+                            <field name="student_status" groups="campus_core.group_campus_academic_staff,campus_core.group_campus_administrator"/>
+                            <field name="cgpa" readonly="1"/>
                         </group>
                     </group>
                     <notebook>
@@ -161,6 +162,7 @@
                         </page>
                     </notebook>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>

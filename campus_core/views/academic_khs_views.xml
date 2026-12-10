@@ -53,7 +53,7 @@
                     <notebook>
                         <page string="Grades">
                             <field name="line_ids" readonly="state == 'locked'">
-                                <list editable="bottom">
+                                <list editable="bottom" create="0" delete="0">
                                     <field name="subject_id" readonly="id" options="{'no_create': True}"/>
                                     <field name="credits" readonly="1"/>
                                     <field name="numeric_grade"/>

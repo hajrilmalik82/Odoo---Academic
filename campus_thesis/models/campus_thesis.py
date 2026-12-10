@@ -303,7 +303,7 @@ class CampusThesis(models.Model):
     # --- Constraints & Guards ---------------------------------------------
 
     @api.model
-    def _validate_student_eligibility(self, student, allow_graduated=False):
+    def _validate_student_eligibility(self, student, allow_graduated=False, passed_research_ids=None):
         """Verify that a partner is an active student with a program who passed Research Methodology."""
         if not student.exists() or not student.is_student:
             raise ValidationError(_("Only contacts marked as Student can register a thesis."))
@@ -316,7 +316,12 @@ class CampusThesis(models.Model):
             raise ValidationError(_(
                 "Student %(student)s must have Active status to register or advance a thesis."
             ) % {'student': student.display_name})
-        if not student._has_passed_research_method():
+        passed = (
+            student.id in passed_research_ids
+            if passed_research_ids is not None
+            else student._has_passed_research_method()
+        )
+        if not passed:
             raise ValidationError(_(
                 "Student %(student)s cannot take a thesis yet: they must pass a "
                 "Research Methodology subject in their KHS first.",
@@ -347,11 +352,17 @@ class CampusThesis(models.Model):
 
     @api.constrains('student_id')
     def _check_student_eligible(self):
-        for record in self:
-            if record.state == 'cancelled':
-                continue
+        active_records = self.filtered(lambda r: r.state != 'cancelled')
+        if not active_records:
+            return
+        passed_ids = self.env['res.partner']._students_passed_research_method(
+            active_records.mapped('student_id').ids,
+        )
+        for record in active_records:
             self._validate_student_eligibility(
-                record.student_id, allow_graduated=(record.state == 'graduated'),
+                record.student_id,
+                allow_graduated=(record.state == 'graduated'),
+                passed_research_ids=passed_ids,
             )
 
     @api.constrains('supervisor_id', 'co_supervisor_id', 'program_id')
@@ -652,6 +663,22 @@ class CampusThesis(models.Model):
             | (self._ADMIN_ONLY_FIELDS - {'academic_year_id', 'name', 'faculty_id', 'program_id'})
             | {'graduation_id'}
         )
+        Partner = self.env['res.partner'].sudo()
+        batch_student_ids = {v['student_id'] for v in vals_list if v.get('student_id')}
+        students_by_id = {s.id: s for s in Partner.browse(list(batch_student_ids))} if batch_student_ids else {}
+        passed_research_ids = (
+            Partner._students_passed_research_method(list(batch_student_ids))
+            if batch_student_ids else set()
+        )
+        existing_active_pairs = set()
+        if batch_student_ids:
+            for row in self.sudo().search_read(
+                [('student_id', 'in', list(batch_student_ids)), ('state', '!=', 'cancelled')],
+                ['student_id', 'program_id'],
+            ):
+                if row['student_id'] and row['program_id']:
+                    existing_active_pairs.add((row['student_id'][0], row['program_id'][0]))
+
         for idx, raw_vals in enumerate(vals_list):
             vals = dict(raw_vals)
             if not self.env.su and self._COMPUTED_PROTECTED_FIELDS.intersection(vals):
@@ -669,10 +696,10 @@ class CampusThesis(models.Model):
                 if vals.get('name') and vals['name'] != 'New':
                     raise AccessError(_("Thesis numbers are assigned automatically."))
             if vals.get('student_id'):
-                student = self.env['res.partner'].sudo().browse(vals['student_id'])
+                student = students_by_id[vals['student_id']]
                 if not is_admin and not is_workflow:
                     self._check_staff_program_jurisdiction(programs=[student.program_id])
-                self._validate_student_eligibility(student)
+                self._validate_student_eligibility(student, passed_research_ids=passed_research_ids)
                 if not is_admin and not is_workflow:
                     if vals.get('program_id') and vals['program_id'] != student.program_id.id:
                         raise AccessError(_("Thesis study program must match the student's program."))
@@ -681,13 +708,10 @@ class CampusThesis(models.Model):
                 if not is_admin or ('program_id' not in vals and 'faculty_id' not in vals):
                     vals['program_id'] = student.program_id.id
                     vals['faculty_id'] = student.faculty_id.id
-                existing = self.sudo().search_count([
-                    ('student_id', '=', vals['student_id']),
-                    ('program_id', '=', vals.get('program_id') or student.program_id.id),
-                    ('state', '!=', 'cancelled'),
-                ])
-                if existing:
+                pair = (vals['student_id'], vals.get('program_id') or student.program_id.id)
+                if pair in existing_active_pairs:
                     raise ValidationError(_("This student already has an active thesis record."))
+                existing_active_pairs.add(pair)
             if not vals.get('name') or vals.get('name') == 'New':
                 needs_sequence_indices.append(idx)
             clean_list.append(vals)

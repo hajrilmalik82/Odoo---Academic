@@ -7,7 +7,7 @@ class AcademicKrsLine(models.Model):
     _description = 'Academic KRS Line'
 
     krs_id = fields.Many2one('academic.krs', string='KRS', required=True, ondelete='cascade', index=True)
-    student_id = fields.Many2one(related='krs_id.student_id', string='Student', store=True)
+    student_id = fields.Many2one(related='krs_id.student_id', string='Student', store=True, index=True)
     state = fields.Selection(related='krs_id.state', string='Status', store=True)
     # Indexed: every seat count groups academic_krs_line by this column, and
     # the student record rules filter on it. Restrict prevents deleting a class
@@ -15,7 +15,7 @@ class AcademicKrsLine(models.Model):
     schedule_id = fields.Many2one(
         'academic.class.schedule', string='Schedule', ondelete='restrict', index=True,
     )
-    class_id = fields.Many2one(related='schedule_id.class_id', store=True)
+    class_id = fields.Many2one(related='schedule_id.class_id', store=True, index=True)
     subject_id = fields.Many2one(
         'academic.subject', string='Subject', compute='_compute_subject_id',
         store=True, readonly=False, ondelete='restrict',
@@ -41,7 +41,8 @@ class AcademicKrsLine(models.Model):
     @api.depends('schedule_id')
     def _compute_subject_id(self):
         for record in self:
-            record.subject_id = record.schedule_id.class_id.subject_id
+            if record.schedule_id:
+                record.subject_id = record.schedule_id.class_id.subject_id
 
     @api.depends('subject_id')
     def _compute_credits(self):

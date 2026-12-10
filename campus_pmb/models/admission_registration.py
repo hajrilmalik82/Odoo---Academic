@@ -2,6 +2,7 @@ import re
 import zlib
 
 from psycopg2 import IntegrityError
+from psycopg2.errors import LockNotAvailable
 
 from odoo import _, api, fields, models, Command
 from odoo.addons.base.models.ir_mail_server import MailDeliveryException
@@ -23,10 +24,15 @@ class CampusAdmissionRegistration(models.Model):
         self._check_pmb_staff(_("register a student"))
         if self.ids:
             self.flush_recordset()
-            self.env.cr.execute(SQL(
-                "SELECT id FROM %s WHERE id IN %s ORDER BY id FOR UPDATE NOWAIT",
-                SQL.identifier(self._table), tuple(sorted(self.ids)),
-            ))
+            try:
+                self.env.cr.execute(SQL(
+                    "SELECT id FROM %s WHERE id IN %s ORDER BY id FOR UPDATE NOWAIT",
+                    SQL.identifier(self._table), tuple(sorted(self.ids)),
+                ))
+            except LockNotAvailable:
+                raise UserError(_(
+                    "This admission record is currently being processed by another user. Please try again."
+                ))
             self.invalidate_recordset(['state', 'user_id', 'partner_id'])
         self._require_state({'accepted'})
         self._check_registration_fee_paid(
@@ -98,7 +104,7 @@ class CampusAdmissionRegistration(models.Model):
         seq_code = f"student.nim.{prefix}"
 
         lock_key = zlib.crc32(seq_code.encode('utf-8')) & 0x7FFFFFFF
-        self.env.cr.execute("SELECT pg_advisory_xact_lock(%s, %s)", (_NIM_LOCK_CLASSID, lock_key))
+        self.env.cr.execute(SQL("SELECT pg_advisory_xact_lock(%s, %s)", _NIM_LOCK_CLASSID, lock_key))
         seq = self.env['ir.sequence'].sudo().search([('code', '=', seq_code)], limit=1)
         if not seq:
             seq = self.env['ir.sequence'].sudo().create({

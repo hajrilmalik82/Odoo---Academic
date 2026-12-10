@@ -568,6 +568,7 @@ class CampusAdmission(models.Model):
             ))
 
     def action_submit(self):
+        self._check_pmb_staff(_("submit an application"))
         self._require_state({'draft'})
         self._ensure_default_documents()
         self._write_state('submitted')
@@ -576,6 +577,7 @@ class CampusAdmission(models.Model):
         )
 
     def action_start_document_review(self):
+        self._check_pmb_staff(_("start document review"))
         self._require_state({'submitted'})
         self._write_state('document_review')
         self._schedule_review_and_payment_activities(

@@ -90,7 +90,7 @@ class ResPartner(models.Model):
             Program = self.env['academic.program'].sudo()
             for partner in self:
                 will_be_student = vals.get('is_student', partner.is_student)
-                if will_be_student or partner.id != self.env.user.partner_id.id:
+                if will_be_student or partner.is_student:
                     target_prog = (
                         Program.browse(vals['program_id'])
                         if 'program_id' in vals and vals['program_id']

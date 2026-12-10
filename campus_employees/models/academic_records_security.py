@@ -11,7 +11,7 @@ def _active_academic_jurisdiction_rows(env):
     return employees.jurisdiction_ids.filtered(lambda j: j.scope == 'academic')
 
 
-def _check_program_in_academic_jurisdiction(env, program):
+def _check_program_in_academic_jurisdiction(env, program, rows=None):
     """Ensure Academic Staff cannot create or move records outside their jurisdiction.
 
     Enforced before ORM business constraints so out-of-scope operations always
@@ -23,7 +23,8 @@ def _check_program_in_academic_jurisdiction(env, program):
         return
     if not user.has_group('campus_core.group_campus_academic_staff'):
         return
-    rows = _active_academic_jurisdiction_rows(env)
+    if rows is None:
+        rows = _active_academic_jurisdiction_rows(env)
     if not any(row._covers_program(program) for row in rows):
         raise AccessError(_(
             "You are not authorized to manage academic records outside your assigned jurisdiction."
@@ -59,21 +60,22 @@ class AcademicKrs(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su:
+        if not self.env.su and self.env.user.has_group('campus_core.group_campus_academic_staff') and not self.env.user.has_group('campus_core.group_campus_administrator'):
+            rows = _active_academic_jurisdiction_rows(self.env)
             Program = self.env['academic.program'].sudo()
             Partner = self.env['res.partner'].sudo()
+            prog_map = {p.id: p for p in Program.browse({v['program_id'] for v in vals_list if v.get('program_id')})}
+            student_map = {s.id: s for s in Partner.browse({v['student_id'] for v in vals_list if v.get('student_id')})}
             for vals in vals_list:
                 checked = False
                 if vals.get('program_id'):
-                    _check_program_in_academic_jurisdiction(self.env, Program.browse(vals['program_id']))
+                    _check_program_in_academic_jurisdiction(self.env, prog_map[vals['program_id']], rows=rows)
                     checked = True
                 if vals.get('student_id'):
-                    _check_program_in_academic_jurisdiction(
-                        self.env, Partner.browse(vals['student_id']).program_id,
-                    )
+                    _check_program_in_academic_jurisdiction(self.env, student_map[vals['student_id']].program_id, rows=rows)
                     checked = True
                 if not checked:
-                    _check_program_in_academic_jurisdiction(self.env, Program)
+                    _check_program_in_academic_jurisdiction(self.env, Program, rows=rows)
         return super().create(vals_list)
 
     def write(self, vals):
@@ -102,11 +104,13 @@ class AcademicKrsLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su:
+        if not self.env.su and self.env.user.has_group('campus_core.group_campus_academic_staff') and not self.env.user.has_group('campus_core.group_campus_administrator'):
+            rows = _active_academic_jurisdiction_rows(self.env)
             Krs = self.env['academic.krs'].sudo()
+            krs_map = {k.id: k for k in Krs.browse({v['krs_id'] for v in vals_list if v.get('krs_id')})}
             for vals in vals_list:
-                krs = Krs.browse(vals['krs_id']) if vals.get('krs_id') else Krs
-                _check_program_in_academic_jurisdiction(self.env, krs.program_id)
+                krs = krs_map.get(vals.get('krs_id'), Krs)
+                _check_program_in_academic_jurisdiction(self.env, krs.program_id, rows=rows)
         return super().create(vals_list)
 
     def write(self, vals):
@@ -128,11 +132,13 @@ class AcademicKhs(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su:
+        if not self.env.su and self.env.user.has_group('campus_core.group_campus_academic_staff') and not self.env.user.has_group('campus_core.group_campus_administrator'):
+            rows = _active_academic_jurisdiction_rows(self.env)
             Partner = self.env['res.partner'].sudo()
+            student_map = {s.id: s for s in Partner.browse({v['student_id'] for v in vals_list if v.get('student_id')})}
             for vals in vals_list:
-                student = Partner.browse(vals['student_id']) if vals.get('student_id') else Partner
-                _check_program_in_academic_jurisdiction(self.env, student.program_id)
+                student = student_map.get(vals.get('student_id'), Partner)
+                _check_program_in_academic_jurisdiction(self.env, student.program_id, rows=rows)
         return super().create(vals_list)
 
     def write(self, vals):
@@ -154,11 +160,13 @@ class AcademicKhsLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su:
+        if not self.env.su and self.env.user.has_group('campus_core.group_campus_academic_staff') and not self.env.user.has_group('campus_core.group_campus_administrator'):
+            rows = _active_academic_jurisdiction_rows(self.env)
             Khs = self.env['academic.khs'].sudo()
+            khs_map = {k.id: k for k in Khs.browse({v['khs_id'] for v in vals_list if v.get('khs_id')})}
             for vals in vals_list:
-                khs = Khs.browse(vals['khs_id']) if vals.get('khs_id') else Khs
-                _check_program_in_academic_jurisdiction(self.env, khs.student_id.program_id)
+                khs = khs_map.get(vals.get('khs_id'), Khs)
+                _check_program_in_academic_jurisdiction(self.env, khs.student_id.program_id, rows=rows)
         return super().create(vals_list)
 
     def write(self, vals):

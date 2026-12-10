@@ -98,8 +98,7 @@ class AcademicClass(models.Model):
         # The campus timezone, not the timezone of whoever happens to click the
         # button. Taking it from env.user.tz meant two administrators in
         # different timezones produced different UTC times for the same class.
-        tz_name = self.env.company.resource_calendar_id.tz or self.env.user.tz or 'UTC'
-        user_tz = pytz.timezone(tz_name)
+        user_tz = pytz.timezone(self.env['academic.year']._campus_tz())
 
         # How many weekly meetings a term has is institution policy, not a
         # constant. It used to be range(14) buried in the loop below.

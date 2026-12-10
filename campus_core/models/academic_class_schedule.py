@@ -181,12 +181,13 @@ class AcademicClassSchedule(models.Model):
         """Return True when two weekly schedules fall on the same day with overlapping times."""
         self.ensure_one()
         other.ensure_one()
-        return (
-            bool(self.day_of_week and other.day_of_week)
-            and self.day_of_week == other.day_of_week
-            and self.start_time < other.end_time
-            and self.end_time > other.start_time
-        )
+        if not (self.day_of_week and other.day_of_week and self.day_of_week == other.day_of_week):
+            return False
+        s_start = round((self.start_time or 0.0) * 60)
+        s_end = round((self.end_time or 0.0) * 60)
+        o_start = round((other.start_time or 0.0) * 60)
+        o_end = round((other.end_time or 0.0) * 60)
+        return s_start < o_end and s_end > o_start
 
     @api.depends('room_capacity', 'class_id.student_line_ids.schedule_id', 'class_id.student_line_ids.state')
     def _compute_capacity_display(self):

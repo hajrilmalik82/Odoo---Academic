@@ -184,11 +184,15 @@ class AcademicYear(models.Model):
                 ) % {'year': record.display_name, 'krs': bad_krs_line.krs_id.display_name})
 
     @api.model
+    def _campus_tz(self):
+        """Return the institution's canonical timezone (never the caller's personal TZ)."""
+        company = self.env.company.sudo()
+        return company.resource_calendar_id.tz or company.partner_id.tz or 'UTC'
+
+    @api.model
     def _campus_today(self):
         """Return today's date in the institution's timezone (never the caller's personal TZ)."""
-        company = self.env.company.sudo()
-        tz = company.resource_calendar_id.tz or company.partner_id.tz or 'UTC'
-        return fields.Date.context_today(self.with_context(tz=tz))
+        return fields.Date.context_today(self.with_context(tz=self._campus_tz()))
 
     @api.model
     def _get_krs_period_open(self):

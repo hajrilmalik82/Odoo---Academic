@@ -27,11 +27,12 @@ def _drop_linked_departments(departments):
     """
     if not departments:
         return
-    occupied = departments.with_context(active_test=False).filtered(
-        lambda dept: dept.env['hr.employee'].sudo().with_context(active_test=False).search_count([
-            ('department_id', '=', dept.id),
-        ])
+    occupied_groups = departments.env['hr.employee'].sudo().with_context(active_test=False)._read_group(
+        [('department_id', 'in', departments.ids)],
+        ['department_id'],
     )
+    occupied_ids = {dept.id for (dept,) in occupied_groups if dept}
+    occupied = departments.with_context(active_test=False).filtered(lambda d: d.id in occupied_ids)
     if occupied:
         raise UserError(_(
             "Cannot delete %(names)s: employees are still assigned to the "

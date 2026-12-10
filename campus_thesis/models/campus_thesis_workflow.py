@@ -97,10 +97,13 @@ class CampusThesisWorkflow(models.Model):
     def action_submit_supervisor(self):
         self._require_state({'draft'})
         self._require_staff_or_admin(_("submit a thesis for supervisor approval from the backend"))
+        passed_ids = self.env['res.partner']._students_passed_research_method(
+            self.mapped('student_id').ids,
+        )
         for record in self:
             if record.student_id.student_status != 'active':
                 raise ValidationError(_("Student status must be active to submit a thesis."))
-            if not record.student_id._has_passed_research_method():
+            if record.student_id.id not in passed_ids:
                 raise ValidationError(_(
                     "Student %(student)s must pass a Research Methodology subject before submitting.",
                     student=record.student_id.display_name,
@@ -274,8 +277,11 @@ class CampusThesisWorkflow(models.Model):
             _("Primary Thesis Supervisor"),
         )
         today = fields.Date.context_today(self)
+        enrolled_ids = self.env['res.partner']._students_enrolled_thesis_subject(
+            self.mapped('student_id').ids,
+        )
         for record in self:
-            if record.student_id._has_enrolled_thesis_subject():
+            if record.student_id.id in enrolled_ids:
                 record._workflow_write({
                     'proposal_approved_date': today,
                     'state': 'thesis',
@@ -295,8 +301,11 @@ class CampusThesisWorkflow(models.Model):
     def action_start_thesis(self):
         self._require_state({'proposal_approved'})
         self._require_staff_or_admin(_("start the Thesis stage from the backend"))
+        enrolled_ids = self.env['res.partner']._students_enrolled_thesis_subject(
+            self.mapped('student_id').ids,
+        )
         for record in self:
-            if not record.student_id._has_enrolled_thesis_subject():
+            if record.student_id.id not in enrolled_ids:
                 raise ValidationError(_(
                     "Cannot start Thesis stage: %(student)s has not enrolled in a Thesis "
                     "subject in an approved or locked KRS yet.",

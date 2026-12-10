@@ -52,6 +52,22 @@
         </field>
     </record>
 
+    <record id="view_academic_course_package_search" model="ir.ui.view">
+        <field name="name">academic.course.package.search</field>
+        <field name="model">academic.course.package</field>
+        <field name="arch" type="xml">
+            <search string="Search Course Packages">
+                <field name="name"/>
+                <field name="program_id"/>
+                <field name="academic_year_id"/>
+                <group>
+                    <filter string="Program" name="group_program" context="{'group_by': 'program_id'}"/>
+                    <filter string="Academic Year" name="group_year" context="{'group_by': 'academic_year_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_academic_course_package" model="ir.actions.act_window">
         <field name="name">Course Packages</field>
         <field name="res_model">academic.course.package</field>

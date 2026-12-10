@@ -36,7 +36,7 @@ class CampusRoom(models.Model):
     )
 
     name = fields.Char(string='Name', required=True)
-    building_id = fields.Many2one('campus.building', string='Building', required=True, ondelete='restrict')
+    building_id = fields.Many2one('campus.building', string='Building', required=True, ondelete='restrict', index=True)
     capacity = fields.Integer(string='Capacity', required=True)
     room_type = fields.Selection([
         ('theory', 'Theory'),

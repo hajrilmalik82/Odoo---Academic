@@ -173,6 +173,22 @@
         </field>
     </record>
 
+    <record id="view_academic_class_search" model="ir.ui.view">
+        <field name="name">academic.class.search</field>
+        <field name="model">academic.class</field>
+        <field name="arch" type="xml">
+            <search string="Search Classes">
+                <field name="name"/>
+                <field name="subject_id"/>
+                <field name="academic_year_id"/>
+                <group>
+                    <filter string="Subject" name="group_subject" context="{'group_by': 'subject_id'}"/>
+                    <filter string="Academic Year" name="group_year" context="{'group_by': 'academic_year_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_academic_class" model="ir.actions.act_window">
         <field name="name">Classes</field>
         <field name="res_model">academic.class</field>

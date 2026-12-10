@@ -160,6 +160,42 @@ class AcademicKhs(models.Model):
                     ) % record.name)
         return super().unlink()
 
+    def _get_report_term_krs_map(self):
+        """Batch-fetch the matching KRS per KHS record for QWeb report rendering."""
+        if not self:
+            return {}
+        krs_records = self.env['academic.krs'].sudo().search([
+            ('student_id', 'in', self.mapped('student_id').ids),
+            ('academic_year_id', 'in', self.mapped('academic_year_id').ids),
+        ])
+        by_pair = {}
+        for krs in krs_records:
+            pair = (krs.student_id.id, krs.academic_year_id.id)
+            by_pair.setdefault(pair, krs)
+        return {
+            khs.id: by_pair.get((khs.student_id.id, khs.academic_year_id.id), self.env['academic.krs'])
+            for khs in self
+        }
+
+    def _get_unique_transcript_docs(self):
+        """Deduplicate KHS docs by student so cumulative transcripts print once per student."""
+        seen = set()
+        unique_ids = []
+        for khs in self:
+            sid = khs.student_id.id
+            if sid not in seen:
+                seen.add(sid)
+                unique_ids.append(khs.id)
+        return self.browse(unique_ids)
+
+    @api.model
+    def _compute_earned_credits_from_lines(self, transcript_lines, pass_point):
+        """Sum credits of passed lines using float-safe threshold comparison."""
+        return sum(
+            line.credits for line in transcript_lines
+            if line.grade_points >= pass_point - 1e-6
+        )
+
     @api.constrains('student_id')
     def _check_student_is_student(self):
         for record in self:
