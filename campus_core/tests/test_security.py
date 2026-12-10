@@ -289,14 +289,14 @@ class TestCampusSecurity(CampusCommon):
             self.student.with_user(staff_user).write({'cgpa': 4.0})
 
         # Moving a KHS line into a locked KHS or another student's KHS must be blocked
-        other_year = self.env['academic.year'].create({
-            'name': '%s Tahun KHS Lock' % TAG,
-            'term_type': 'even',
-        })
-        locked_khs = self.env['academic.khs'].create({
-            'student_id': self.student.id,
-            'academic_year_id': other_year.id,
-        })
+        krs_retake = self._make_krs(year=self.year_retake, schedules=self.schedule_retake)
+        krs_retake.action_submit()
+        krs_retake.action_approve()
+        krs_retake.action_lock()
+        locked_khs = self.env['academic.khs'].search([
+            ('student_id', '=', self.student.id),
+            ('academic_year_id', '=', self.year_retake.id),
+        ], limit=1)
         locked_khs.action_lock()
         with self.assertRaises(ValidationError):
             khs.line_ids[:1].with_user(staff_user).write({'khs_id': locked_khs.id})
@@ -307,9 +307,13 @@ class TestCampusSecurity(CampusCommon):
             'program_id': self.program.id,
             'academic_advisor_id': self.advisor.id,
         })
-        other_khs = self.env['academic.khs'].create({
-            'student_id': other_student.id,
-            'academic_year_id': other_year.id,
-        })
+        other_krs = self._make_krs(student=other_student, year=self.year_retake, schedules=self.schedule_retake)
+        other_krs.action_submit()
+        other_krs.action_approve()
+        other_krs.action_lock()
+        other_khs = self.env['academic.khs'].search([
+            ('student_id', '=', other_student.id),
+            ('academic_year_id', '=', self.year_retake.id),
+        ], limit=1)
         with self.assertRaises(AccessError):
             khs.line_ids[:1].with_user(staff_user).write({'khs_id': other_khs.id})
