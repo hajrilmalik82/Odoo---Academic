@@ -4,7 +4,9 @@
         <t t-call="web.html_container">
             <t t-set="pass_point" t-value="docs.env['res.config.settings'].sudo()._get_pass_grade_point()"/>
             <t t-set="scale_rows" t-value="docs.env['academic.grade.scale'].sudo()._get_scale_rows()"/>
-            <t t-foreach="docs._get_unique_transcript_docs()" t-as="o">
+            <t t-set="unique_docs" t-value="docs._get_unique_transcript_docs()"/>
+            <t t-set="transcript_lines_by_student" t-value="unique_docs.mapped('student_id')._recognised_khs_lines_by_student()"/>
+            <t t-foreach="unique_docs" t-as="o">
                 <t t-call="web.external_layout">
                     <div class="page" style="font-family: 'Times New Roman', Times, serif;">
 
@@ -44,7 +46,7 @@
                              superseded attempt stays on its own semester's KHS. Both the
                              rows and the totals below come from the same selection on the
                              student record, so the body always adds up to the footer. -->
-                        <t t-set="transcript_lines" t-value="o.student_id._recognised_khs_lines()"/>
+                        <t t-set="transcript_lines" t-value="transcript_lines_by_student.get(o.student_id.id, [])"/>
                         <t t-set="line_no" t-value="0"/>
 
                         <table class="table table-sm table-bordered" style="font-size: 10pt;">

@@ -513,15 +513,16 @@ class CampusAdmission(models.Model):
                 return user
         return self.env.user if not self.env.user._is_public() else self.env['res.users']
 
-    def _schedule_pmb_activity(self, xmlid, summary_by_record):
+    def _schedule_pmb_activity(self, xmlid, summary_by_record, jurisdictions=None):
         activity_type = self.env.ref(xmlid, raise_if_not_found=False)
         if not activity_type or not self:
             return
-        jurisdictions = self.env['campus.jurisdiction'].sudo().search([
-            ('scope', '=', 'pmb'),
-            ('employee_id.active', '=', True),
-            ('employee_id.academic_role', '!=', False),
-        ])
+        if jurisdictions is None:
+            jurisdictions = self.env['campus.jurisdiction'].sudo().search([
+                ('scope', '=', 'pmb'),
+                ('employee_id.active', '=', True),
+                ('employee_id.academic_role', '!=', False),
+            ])
         assignee_by_program = {}
         for record in self:
             prog_id = record.program_id.id
@@ -540,9 +541,15 @@ class CampusAdmission(models.Model):
                 record.activity_schedule(xmlid, user_id=assignee.id, summary=summary)
 
     def _schedule_review_and_payment_activities(self, review_summary_tpl):
+        jurisdictions = self.env['campus.jurisdiction'].sudo().search([
+            ('scope', '=', 'pmb'),
+            ('employee_id.active', '=', True),
+            ('employee_id.academic_role', '!=', False),
+        ])
         self._schedule_pmb_activity(
             'campus_pmb.mail_activity_type_document_review',
             lambda rec: review_summary_tpl % (rec.name or '-'),
+            jurisdictions=jurisdictions,
         )
         unpaid = self.filtered(lambda rec: rec.registration_fee > 0 and not rec.registration_fee_paid)
         if unpaid:
@@ -550,6 +557,7 @@ class CampusAdmission(models.Model):
             unpaid._schedule_pmb_activity(
                 'campus_pmb.mail_activity_type_payment_verification',
                 lambda rec: pay_tpl % (rec.name or '-'),
+                jurisdictions=jurisdictions,
             )
 
     def _check_registration_fee_paid(self, error_message):

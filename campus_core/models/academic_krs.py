@@ -476,21 +476,20 @@ class AcademicKrs(models.Model):
                 ))
 
     def action_approve(self):
-        for record in self:
-            if record.state != 'submitted':
-                raise ValidationError(self.env._("Only submitted KRS records can be approved."))
-            record._check_advisor_review_rights()
-            record.state = 'approved'
-            record.activity_feedback(['campus_core.mail_activity_type_krs_review'])
+        if any(record.state != 'submitted' for record in self):
+            raise ValidationError(self.env._("Only submitted KRS records can be approved."))
+        self._check_advisor_review_rights()
+        self.write({'state': 'approved'})
+        self.activity_feedback(['campus_core.mail_activity_type_krs_review'])
 
     def action_request_revision(self):
+        if any(record.state != 'submitted' for record in self):
+            raise ValidationError(self.env._("Only submitted KRS records can be sent for revision."))
+        self._check_advisor_review_rights()
         revision_type = self.env.ref('campus_core.mail_activity_type_krs_revision', raise_if_not_found=False)
+        self.write({'state': 'revision'})
+        self.activity_feedback(['campus_core.mail_activity_type_krs_review'])
         for record in self:
-            if record.state != 'submitted':
-                raise ValidationError(self.env._("Only submitted KRS records can be sent for revision."))
-            record._check_advisor_review_rights()
-            record.state = 'revision'
-            record.activity_feedback(['campus_core.mail_activity_type_krs_review'])
             student_user = record.student_id.user_ids[:1]
             if student_user and revision_type and student_user._is_internal():
                 record.activity_schedule(
@@ -505,12 +504,11 @@ class AcademicKrs(models.Model):
                 )
 
     def action_reject(self):
-        for record in self:
-            if record.state != 'submitted':
-                raise ValidationError(self.env._("Only submitted KRS records can be rejected."))
-            record._check_advisor_review_rights()
-            record.state = 'rejected'
-            record.activity_feedback(['campus_core.mail_activity_type_krs_review'])
+        if any(record.state != 'submitted' for record in self):
+            raise ValidationError(self.env._("Only submitted KRS records can be rejected."))
+        self._check_advisor_review_rights()
+        self.write({'state': 'rejected'})
+        self.activity_feedback(['campus_core.mail_activity_type_krs_review'])
 
     def action_lock(self):
         if any(record.state != 'approved' for record in self):

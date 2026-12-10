@@ -161,12 +161,19 @@ class AcademicFaculty(models.Model):
             if not normalized:
                 raise ValidationError(self.env._("Faculty code cannot be empty."))
             vals['code'] = normalized
-            for record in self:
-                if normalized != record.code and record._issued_nim_count():
-                    raise ValidationError(self.env._(
-                        "The code of '%(name)s' can no longer be changed: student "
-                        "numbers have already been issued from it."
-                    ) % {'name': record.display_name})
+            changing = self.filtered(lambda r: normalized != r.code)
+            if changing:
+                nim_groups = self.env['res.partner'].sudo().with_context(active_test=False)._read_group(
+                    [('nim', 'not in', (False, '')), ('program_id.faculty_id', 'in', changing.ids)],
+                    ['program_id'],
+                )
+                fac_with_nims = {prog.faculty_id.id for (prog,) in nim_groups if prog and prog.faculty_id}
+                for record in changing:
+                    if record.id in fac_with_nims:
+                        raise ValidationError(self.env._(
+                            "The code of '%(name)s' can no longer be changed: student "
+                            "numbers have already been issued from it."
+                        ) % {'name': record.display_name})
         # Captured before the write, so the programme heads below can tell
         # whether they were reporting to the dean who is now leaving.
         outgoing_deans = {faculty.id: faculty.dean_id for faculty in self} if 'dean_id' in vals else {}
@@ -181,10 +188,14 @@ class AcademicFaculty(models.Model):
         for faculty in self:
             if not faculty.department_id:
                 continue
+            dept_vals = {}
             if 'name' in vals:
-                faculty.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).name = faculty.name
+                dept_vals['name'] = faculty.name
             if 'dean_id' in vals:
-                faculty.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).manager_id = faculty.dean_id.id
+                dept_vals['manager_id'] = faculty.dean_id.id
+            if dept_vals:
+                faculty.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).write(dept_vals)
+            if 'dean_id' in vals:
                 for program in programs_by_faculty.get(faculty.id, ()):
                     program._set_head_reports_to(faculty.dean_id, outgoing_deans.get(faculty.id))
         return res
@@ -323,12 +334,19 @@ class AcademicProgram(models.Model):
             if not normalized:
                 raise ValidationError(self.env._("Programme code cannot be empty."))
             vals['code'] = normalized
-            for record in self:
-                if normalized != record.code and record._issued_nim_count():
-                    raise ValidationError(self.env._(
-                        "The code of '%(name)s' can no longer be changed: student "
-                        "numbers have already been issued from it."
-                    ) % {'name': record.display_name})
+            changing = self.filtered(lambda r: normalized != r.code)
+            if changing:
+                nim_groups = self.env['res.partner'].sudo().with_context(active_test=False)._read_group(
+                    [('nim', 'not in', (False, '')), ('program_id', 'in', changing.ids)],
+                    ['program_id'],
+                )
+                prog_with_nims = {prog.id for (prog,) in nim_groups if prog}
+                for record in changing:
+                    if record.id in prog_with_nims:
+                        raise ValidationError(self.env._(
+                            "The code of '%(name)s' can no longer be changed: student "
+                            "numbers have already been issued from it."
+                        ) % {'name': record.display_name})
         outgoing_heads = (
             {program.id: program.head_id for program in self}
             if 'head_id' in vals else {}
@@ -342,16 +360,31 @@ class AcademicProgram(models.Model):
             if ('faculty_id' in vals or 'head_id' in vals) else {}
         )
         res = super().write(vals)
+        remaining_head_pairs = set()
+        if 'head_id' in vals:
+            old_head_ids = {h.id for h in outgoing_heads.values() if h}
+            old_fac_ids = {f.id for f in outgoing_faculties.values() if f}
+            if old_head_ids and old_fac_ids:
+                head_groups = self.env['academic.program']._read_group(
+                    [('faculty_id', 'in', list(old_fac_ids)), ('head_id', 'in', list(old_head_ids))],
+                    ['faculty_id', 'head_id'],
+                )
+                remaining_head_pairs = {
+                    (fac.id, head.id) for fac, head in head_groups if fac and head
+                }
         for program in self:
             if program.department_id:
+                dept_vals = {}
                 if 'name' in vals:
-                    program.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).name = program.name
+                    dept_vals['name'] = program.name
                 if 'head_id' in vals:
-                    program.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).manager_id = program.head_id.id
+                    dept_vals['manager_id'] = program.head_id.id
                 if 'faculty_id' in vals:
-                    program.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).parent_id = (
+                    dept_vals['parent_id'] = (
                         program.faculty_id.department_id.id if program.faculty_id.department_id else False
                     )
+                if dept_vals:
+                    program.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).write(dept_vals)
             if 'head_id' in vals:
                 old_head = outgoing_heads.get(program.id)
                 old_faculty = outgoing_faculties.get(program.id) or program.faculty_id
@@ -362,10 +395,7 @@ class AcademicProgram(models.Model):
                     and old_dean
                     and old_head.parent_id == old_dean
                     and old_head.department_id != old_faculty.department_id
-                    and not self.env['academic.program'].search_count([
-                        ('faculty_id', '=', old_faculty.id),
-                        ('head_id', '=', old_head.id),
-                    ])
+                    and (old_faculty.id, old_head.id) not in remaining_head_pairs
                 ):
                     old_head.parent_id = False
                 if program.head_id:

@@ -58,10 +58,13 @@ class CampusThesisProgress(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
+        Thesis = self.env['campus.thesis']
+        thesis_ids = {vals['thesis_id'] for vals in vals_list if vals.get('thesis_id')}
+        thesis_by_id = Thesis.browse(list(thesis_ids)).grouped('id') if thesis_ids else {}
         for vals in vals_list:
             thesis_id = vals.get('thesis_id')
             stage = vals.get('stage', 'proposal')
-            thesis = self.env['campus.thesis'].browse(thesis_id) if thesis_id else self.env['campus.thesis']
+            thesis = thesis_by_id.get(thesis_id, Thesis)
             if thesis and not self._is_supervisor_or_admin(thesis):
                 raise AccessError(self.env._(
                     "Only the assigned Thesis Supervisor(s) or Campus Administrator may create progress logs."

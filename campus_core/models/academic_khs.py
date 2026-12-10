@@ -329,20 +329,41 @@ class AcademicKhsLine(models.Model):
                 "Grades of a graduated student can only be modified by a Campus Administrator."
             ))
 
-    def _allowed_line_credits(self, khs, subject):
-        """Return valid non-admin credit values: current subject SKS or snapshotted KRS SKS."""
-        allowed = set()
-        if subject:
-            allowed.add(subject.credits)
-        if khs and subject:
+    def _allowed_line_credits_map(self, khs_subject_pairs):
+        """Batch-compute valid non-admin credit values per ``(khs_id, subject_id)`` pair."""
+        allowed_map = {}
+        student_ids = set()
+        year_ids = set()
+        subject_ids = set()
+        for khs, subject in khs_subject_pairs:
+            key = (khs.id if khs else False, subject.id if subject else False)
+            allowed = allowed_map.setdefault(key, set())
+            if subject:
+                allowed.add(subject.credits)
+                subject_ids.add(subject.id)
+            if khs and subject:
+                student_ids.add(khs.student_id.id)
+                year_ids.add(khs.academic_year_id.id)
+        if student_ids and year_ids and subject_ids:
             krs_lines = self.env['academic.krs.line'].sudo().search([
-                ('krs_id.student_id', '=', khs.student_id.id),
-                ('krs_id.academic_year_id', '=', khs.academic_year_id.id),
+                ('krs_id.student_id', 'in', list(student_ids)),
+                ('krs_id.academic_year_id', 'in', list(year_ids)),
                 ('krs_id.state', 'in', ('approved', 'locked')),
-                ('subject_id', '=', subject.id),
+                ('subject_id', 'in', list(subject_ids)),
             ])
-            allowed.update(krs_lines.mapped('credits'))
-        return allowed
+            credits_by_triple = {}
+            for krs_line in krs_lines:
+                triple = (
+                    krs_line.krs_id.student_id.id,
+                    krs_line.krs_id.academic_year_id.id,
+                    krs_line.subject_id.id,
+                )
+                credits_by_triple.setdefault(triple, set()).add(krs_line.credits)
+            for khs, subject in khs_subject_pairs:
+                if khs and subject:
+                    triple = (khs.student_id.id, khs.academic_year_id.id, subject.id)
+                    allowed_map[(khs.id, subject.id)].update(credits_by_triple.get(triple, ()))
+        return allowed_map
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -354,14 +375,20 @@ class AcademicKhsLine(models.Model):
         if khs_ids:
             self._check_khs_mutable(self.env['academic.khs'].browse(list(khs_ids)))
         if not is_admin:
-            Subject = self.env['academic.subject'].sudo()
-            for vals in vals_list:
-                if 'credits' not in vals:
-                    continue
-                subject = Subject.browse(vals['subject_id']) if vals.get('subject_id') else Subject.browse()
-                khs = khs_by_id.get(vals.get('khs_id'))
-                if vals['credits'] not in self._allowed_line_credits(khs, subject):
-                    raise AccessError(self.env._("Only Campus Administrators can manually override KHS line credits."))
+            credit_vals = [vals for vals in vals_list if 'credits' in vals]
+            if credit_vals:
+                Subject = self.env['academic.subject'].sudo()
+                subj_ids = {vals['subject_id'] for vals in credit_vals if vals.get('subject_id')}
+                subj_by_id = Subject.browse(list(subj_ids)).grouped('id') if subj_ids else {}
+                pairs = [
+                    (khs_by_id.get(vals.get('khs_id')), subj_by_id.get(vals.get('subject_id')))
+                    for vals in credit_vals
+                ]
+                allowed_map = self._allowed_line_credits_map(pairs)
+                for vals, (khs, subject) in zip(credit_vals, pairs):
+                    key = (khs.id if khs else False, subject.id if subject else False)
+                    if vals['credits'] not in allowed_map.get(key, set()):
+                        raise AccessError(self.env._("Only Campus Administrators can manually override KHS line credits."))
         cleaned_vals_list = []
         for vals in vals_list:
             vals = dict(vals)
@@ -379,19 +406,24 @@ class AcademicKhsLine(models.Model):
         if not self.env.su and self._COMPUTED_PROTECTED_FIELDS.intersection(vals):
             raise AccessError(self.env._("Letter grades and grade points are computed automatically and cannot be overridden."))
         if not is_admin and 'credits' in vals:
-            Subject = self.env['academic.subject'].sudo()
-            for line in self:
-                target_subject = (
-                    Subject.browse(vals['subject_id'])
-                    if vals.get('subject_id')
-                    else line.subject_id
-                )
-                target_khs = (
-                    self.env['academic.khs'].sudo().browse(vals['khs_id'])
-                    if vals.get('khs_id')
-                    else line.khs_id
-                )
-                if vals['credits'] not in self._allowed_line_credits(target_khs, target_subject):
+            explicit_subject = (
+                self.env['academic.subject'].sudo().browse(vals['subject_id'])
+                if vals.get('subject_id')
+                else None
+            )
+            explicit_khs = (
+                self.env['academic.khs'].sudo().browse(vals['khs_id'])
+                if vals.get('khs_id')
+                else None
+            )
+            pairs = [
+                (explicit_khs or line.khs_id, explicit_subject or line.subject_id)
+                for line in self
+            ]
+            allowed_map = self._allowed_line_credits_map(pairs)
+            for khs, subject in pairs:
+                key = (khs.id if khs else False, subject.id if subject else False)
+                if vals['credits'] not in allowed_map.get(key, set()):
                     raise AccessError(self.env._("Only Campus Administrators can manually override KHS line credits."))
         self._check_khs_mutable(self.mapped('khs_id'))
         if 'khs_id' in vals:
@@ -466,6 +498,7 @@ class AcademicKhsLine(models.Model):
         grade_type = self.env.ref('campus_core.mail_activity_type_input_grades', raise_if_not_found=False)
         if not grade_type:
             return
+        activities_to_close = self.env['mail.activity'].sudo()
         for khs in self.mapped('khs_id'):
             khs_sudo = khs.sudo()
             lecturer_users = khs_sudo.line_ids.mapped('schedule_ids.lecturer_id.user_id')
@@ -474,6 +507,8 @@ class AcademicKhsLine(models.Model):
                     lambda l, u=lecturer_user: u in l.schedule_ids.mapped('lecturer_id.user_id')
                 )
                 if user_lines and all(user_lines.mapped('is_graded')):
-                    khs_sudo.activity_ids.filtered(
+                    activities_to_close |= khs_sudo.activity_ids.filtered(
                         lambda act, u=lecturer_user: act.activity_type_id == grade_type and act.user_id == u
-                    ).action_feedback()
+                    )
+        if activities_to_close:
+            activities_to_close.action_feedback()

@@ -45,7 +45,7 @@ def _apply_academic_staff_rule_domains(env, domain_map):
             rule.sudo().write({'domain_force': domain_force})
             updated = True
     if updated:
-        env.registry.clear_cache()
+        env.registry.clear_cache('default')
 
 
 def post_init_hook(env):

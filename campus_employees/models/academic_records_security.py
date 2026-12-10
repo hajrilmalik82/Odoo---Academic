@@ -3,6 +3,15 @@ from odoo.exceptions import AccessError
 from odoo.fields import Domain
 
 
+def _is_scoped_academic_staff(env):
+    """Return True when env.user is an Academic Staff user subject to jurisdiction checks."""
+    return (
+        not env.su
+        and env.user.has_group('campus_core.group_campus_academic_staff')
+        and not env.user.has_group('campus_core.group_campus_administrator')
+    )
+
+
 def _active_academic_jurisdiction_rows(env):
     """Return active ``academic``-scoped jurisdiction rows for ``env.user``."""
     employees = env.user.employee_ids.sudo().with_context(active_test=True).filtered(
@@ -39,8 +48,45 @@ def _can_read_all_employee_chatter(env):
     )
 
 
+def _needs_colleague_chatter_guard(env):
+    """Only non-HR campus users granted hr.employee read ACL need colleague chatter filtering."""
+    if _can_read_all_employee_chatter(env):
+        return False
+    return (
+        env.user.has_group('campus_core.group_campus_lecturer')
+        or env.user.has_group('campus_core.group_campus_academic_staff')
+    )
+
+
 def _own_employee_ids(env):
     return env.user.employee_ids.sudo().with_context(active_test=False).ids
+
+
+def _apply_employee_chatter_search_guard(env, domain, model_field, extra_allow=None):
+    if not _needs_colleague_chatter_guard(env):
+        return domain
+    own_ids = _own_employee_ids(env)
+    guard = Domain(model_field, '!=', 'hr.employee') | Domain('res_id', 'in', own_ids)
+    if extra_allow is not None:
+        guard |= extra_allow
+    return Domain(domain) & guard
+
+
+def _check_employee_chatter_access(records, existing_result, model_field, allowed_predicate=None):
+    if not records or not _needs_colleague_chatter_guard(records.env):
+        return existing_result
+    remaining = records - existing_result[0] if existing_result else records
+    if not remaining:
+        return existing_result
+    own_ids = set(_own_employee_ids(records.env))
+    blocked = remaining.sudo().filtered(
+        lambda rec: (
+            rec[model_field] == 'hr.employee'
+            and rec.res_id not in own_ids
+            and not (allowed_predicate and allowed_predicate(rec))
+        )
+    )
+    return _merge_forbidden_access(existing_result, records.browse(blocked.ids))
 
 
 def _merge_forbidden_access(existing_result, blocked):
@@ -60,7 +106,7 @@ class AcademicKrs(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su and self.env.user.has_group('campus_core.group_campus_academic_staff') and not self.env.user.has_group('campus_core.group_campus_administrator'):
+        if _is_scoped_academic_staff(self.env):
             rows = _active_academic_jurisdiction_rows(self.env)
             Program = self.env['academic.program'].sudo()
             Partner = self.env['res.partner'].sudo()
@@ -79,19 +125,20 @@ class AcademicKrs(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.su:
+        if _is_scoped_academic_staff(self.env):
+            rows = _active_academic_jurisdiction_rows(self.env) if ('program_id' in vals or 'student_id' in vals) else None
             if 'program_id' in vals:
                 target_prog = (
                     self.env['academic.program'].sudo().browse(vals['program_id'])
                     if vals['program_id'] else self.env['academic.program']
                 )
-                _check_program_in_academic_jurisdiction(self.env, target_prog)
+                _check_program_in_academic_jurisdiction(self.env, target_prog, rows=rows)
             if 'student_id' in vals:
                 target_student = (
                     self.env['res.partner'].sudo().browse(vals['student_id'])
                     if vals['student_id'] else self.env['res.partner']
                 )
-                _check_program_in_academic_jurisdiction(self.env, target_student.program_id)
+                _check_program_in_academic_jurisdiction(self.env, target_student.program_id, rows=rows)
         res = super().write(vals)
         if not self.env.su and ('student_id' in vals or 'program_id' in vals):
             self.flush_recordset()
@@ -104,7 +151,7 @@ class AcademicKrsLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su and self.env.user.has_group('campus_core.group_campus_academic_staff') and not self.env.user.has_group('campus_core.group_campus_administrator'):
+        if _is_scoped_academic_staff(self.env):
             rows = _active_academic_jurisdiction_rows(self.env)
             Krs = self.env['academic.krs'].sudo()
             krs_map = {k.id: k for k in Krs.browse({v['krs_id'] for v in vals_list if v.get('krs_id')})}
@@ -114,7 +161,7 @@ class AcademicKrsLine(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.su and 'krs_id' in vals:
+        if _is_scoped_academic_staff(self.env) and 'krs_id' in vals:
             target_krs = (
                 self.env['academic.krs'].sudo().browse(vals['krs_id'])
                 if vals['krs_id'] else self.env['academic.krs']
@@ -132,7 +179,7 @@ class AcademicKhs(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su and self.env.user.has_group('campus_core.group_campus_academic_staff') and not self.env.user.has_group('campus_core.group_campus_administrator'):
+        if _is_scoped_academic_staff(self.env):
             rows = _active_academic_jurisdiction_rows(self.env)
             Partner = self.env['res.partner'].sudo()
             student_map = {s.id: s for s in Partner.browse({v['student_id'] for v in vals_list if v.get('student_id')})}
@@ -142,7 +189,7 @@ class AcademicKhs(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.su and 'student_id' in vals:
+        if _is_scoped_academic_staff(self.env) and 'student_id' in vals:
             target_student = (
                 self.env['res.partner'].sudo().browse(vals['student_id'])
                 if vals['student_id'] else self.env['res.partner']
@@ -160,7 +207,7 @@ class AcademicKhsLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su and self.env.user.has_group('campus_core.group_campus_academic_staff') and not self.env.user.has_group('campus_core.group_campus_administrator'):
+        if _is_scoped_academic_staff(self.env):
             rows = _active_academic_jurisdiction_rows(self.env)
             Khs = self.env['academic.khs'].sudo()
             khs_map = {k.id: k for k in Khs.browse({v['khs_id'] for v in vals_list if v.get('khs_id')})}
@@ -170,7 +217,7 @@ class AcademicKhsLine(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.su and 'khs_id' in vals:
+        if _is_scoped_academic_staff(self.env) and 'khs_id' in vals:
             target_khs = (
                 self.env['academic.khs'].sudo().browse(vals['khs_id'])
                 if vals['khs_id'] else self.env['academic.khs']
@@ -213,8 +260,14 @@ class HrEmployeeChatterSecurity(models.Model):
     def _mask_colleague_chatter_rows(self, rows):
         if rows and not _can_read_all_employee_chatter(self.env):
             own_ids = set(_own_employee_ids(self.env))
-            for row in rows:
-                if row.get('id') not in own_ids:
+            paired = (
+                zip(self.ids, rows)
+                if len(rows) == len(self)
+                else ((row.get('id'), row) for row in rows)
+            )
+            for rec_id, row in paired:
+                effective_id = row.get('id', rec_id)
+                if effective_id not in own_ids:
                     for key, factory in self._PRIVATE_CHATTER_DEFAULTS.items():
                         if key in row:
                             row[key] = factory()
@@ -235,24 +288,12 @@ class MailMessage(models.Model):
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
-        if not _can_read_all_employee_chatter(self.env):
-            own_ids = _own_employee_ids(self.env)
-            guard = Domain('model', '!=', 'hr.employee') | Domain('res_id', 'in', own_ids)
-            domain = Domain(domain) & guard
+        domain = _apply_employee_chatter_search_guard(self.env, domain, 'model')
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
     def _check_access(self, operation):
         res = super()._check_access(operation)
-        if not self or _can_read_all_employee_chatter(self.env):
-            return res
-        remaining = self - res[0] if res else self
-        if not remaining:
-            return res
-        own_ids = set(_own_employee_ids(self.env))
-        blocked = remaining.sudo().filtered(
-            lambda rec: rec.model == 'hr.employee' and rec.res_id not in own_ids
-        )
-        return _merge_forbidden_access(res, self.browse(blocked.ids))
+        return _check_employee_chatter_access(self, res, 'model')
 
 
 class MailActivity(models.Model):
@@ -261,24 +302,12 @@ class MailActivity(models.Model):
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
-        if not _can_read_all_employee_chatter(self.env):
-            own_ids = _own_employee_ids(self.env)
-            guard = Domain('res_model', '!=', 'hr.employee') | Domain('res_id', 'in', own_ids)
-            domain = Domain(domain) & guard
+        domain = _apply_employee_chatter_search_guard(self.env, domain, 'res_model')
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
     def _check_access(self, operation):
         res = super()._check_access(operation)
-        if not self or _can_read_all_employee_chatter(self.env):
-            return res
-        remaining = self - res[0] if res else self
-        if not remaining:
-            return res
-        own_ids = set(_own_employee_ids(self.env))
-        blocked = remaining.sudo().filtered(
-            lambda rec: rec.res_model == 'hr.employee' and rec.res_id not in own_ids
-        )
-        return _merge_forbidden_access(res, self.browse(blocked.ids))
+        return _check_employee_chatter_access(self, res, 'res_model')
 
 
 class MailFollowers(models.Model):
@@ -287,24 +316,12 @@ class MailFollowers(models.Model):
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
-        if not _can_read_all_employee_chatter(self.env):
-            own_ids = _own_employee_ids(self.env)
-            guard = Domain('res_model', '!=', 'hr.employee') | Domain('res_id', 'in', own_ids)
-            domain = Domain(domain) & guard
+        domain = _apply_employee_chatter_search_guard(self.env, domain, 'res_model')
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
     def _check_access(self, operation):
         res = super()._check_access(operation)
-        if not self or _can_read_all_employee_chatter(self.env):
-            return res
-        remaining = self - res[0] if res else self
-        if not remaining:
-            return res
-        own_ids = set(_own_employee_ids(self.env))
-        blocked = remaining.sudo().filtered(
-            lambda rec: rec.res_model == 'hr.employee' and rec.res_id not in own_ids
-        )
-        return _merge_forbidden_access(res, self.browse(blocked.ids))
+        return _check_employee_chatter_access(self, res, 'res_model')
 
 
 class IrAttachment(models.Model):
@@ -318,29 +335,19 @@ class IrAttachment(models.Model):
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
-        if not _can_read_all_employee_chatter(self.env):
-            own_ids = _own_employee_ids(self.env)
-            guard = (
-                Domain('res_model', '!=', 'hr.employee')
-                | Domain('res_id', 'in', own_ids)
-                | Domain('res_field', 'in', self._PUBLIC_EMPLOYEE_IMAGE_FIELDS)
-            )
-            domain = Domain(domain) & guard
+        domain = _apply_employee_chatter_search_guard(
+            self.env,
+            domain,
+            'res_model',
+            extra_allow=Domain('res_field', 'in', self._PUBLIC_EMPLOYEE_IMAGE_FIELDS),
+        )
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
     def _check_access(self, operation):
         res = super()._check_access(operation)
-        if not self or _can_read_all_employee_chatter(self.env):
-            return res
-        remaining = self - res[0] if res else self
-        if not remaining:
-            return res
-        own_ids = set(_own_employee_ids(self.env))
-        blocked = remaining.sudo().filtered(
-            lambda rec: (
-                rec.res_model == 'hr.employee'
-                and rec.res_id not in own_ids
-                and rec.res_field not in self._PUBLIC_EMPLOYEE_IMAGE_FIELDS
-            )
+        return _check_employee_chatter_access(
+            self,
+            res,
+            'res_model',
+            allowed_predicate=lambda rec: rec.res_field in self._PUBLIC_EMPLOYEE_IMAGE_FIELDS,
         )
-        return _merge_forbidden_access(res, self.browse(blocked.ids))

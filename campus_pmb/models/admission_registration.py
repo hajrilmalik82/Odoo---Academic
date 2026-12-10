@@ -45,9 +45,8 @@ class CampusAdmissionRegistration(models.Model):
             raise UserError(self.env._("Re-registration fee must be paid before registering a student."))
         # Pre-validate every record before generating any NIM sequences so a
         # batch failure on record #N never burns NIM numbers for #1..#N-1.
-        self._prevalidate_account_creation()
-        for record in self:
-            record._create_account()
+        prevalidated = self._prevalidate_account_creation()
+        self._create_account(prevalidated_targets=prevalidated)
         self._write_state('registered')
         self.activity_feedback([
             'campus_pmb.mail_activity_type_create_account',
@@ -191,17 +190,23 @@ class CampusAdmissionRegistration(models.Model):
 
     def _prevalidate_account_creation(self):
         seen_emails = set()
+        targets_by_id = {}
         for record in self:
-            email_clean, _user, _partner = record._find_account_targets()
+            email_clean, existing_user, partner = record._find_account_targets()
             if email_clean in seen_emails:
                 raise UserError(self.env._(
                     "Duplicate email '%s' found in the same registration batch."
                 ) % email_clean)
             seen_emails.add(email_clean)
+            targets_by_id[record.id] = (email_clean, existing_user, partner)
+        return targets_by_id
 
-    def _create_account(self):
+    def _create_account(self, prevalidated_targets=None):
         for record in self:
-            email_clean, existing_user, partner = record._find_account_targets()
+            if prevalidated_targets and record.id in prevalidated_targets:
+                email_clean, existing_user, partner = prevalidated_targets[record.id]
+            else:
+                email_clean, existing_user, partner = record._find_account_targets()
             if existing_user:
                 record.with_context(_pmb_state_token=_STATE_TRANSITION_TOKEN).write({
                     'user_id': existing_user.id,

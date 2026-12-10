@@ -219,7 +219,7 @@ class CampusThesisPortal(CustomerPortal):
 
         flash = pop_flash_messages()
         partner = request.env.user.partner_id
-        if thesis.state in ('draft', 'supervisor_rejected'):
+        if thesis.state == 'draft':
             primary_lecturers, co_lecturers = self._get_available_lecturers(thesis.program_id)
         else:
             empty_emp = request.env['hr.employee'].sudo().browse()
@@ -233,7 +233,7 @@ class CampusThesisPortal(CustomerPortal):
         proposal_logs = thesis.progress_line_ids.filtered(lambda l: l.stage == 'proposal')
         thesis_logs = thesis.progress_line_ids.filtered(lambda l: l.stage == 'thesis')
 
-        has_campus_portal = 'campus_portal' in request.env['ir.module.module'].sudo()._installed()
+        has_campus_portal = 'campus_portal' in request.env.registry._init_modules
         values = self._prepare_portal_layout_values()
         values.update({
             'thesis': thesis,

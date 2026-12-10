@@ -76,20 +76,25 @@ class AcademicSubject(models.Model):
                     'pre': cross_program[0].display_name,
                     'subject': record.display_name,
                 })
-            if isinstance(record.id, int):
-                reverse_deps = self.sudo().search([
-                    ('prerequisite_ids', 'in', [record.id]),
-                    ('program_id', '!=', record.program_id.id),
-                ], limit=1)
-                if reverse_deps:
-                    raise ValidationError(self.env._(
-                        "Cannot move '%(subject)s' to '%(program)s' while '%(dependent)s' "
-                        "still lists it as a prerequisite."
-                    ) % {
-                        'subject': record.display_name,
-                        'program': record.program_id.display_name,
-                        'dependent': reverse_deps.display_name,
-                    })
+        saved = self.filtered(lambda r: isinstance(r.id, int))
+        if saved:
+            dependents = self.sudo().search([('prerequisite_ids', 'in', saved.ids)])
+            if dependents:
+                by_prereq = {}
+                for dep in dependents:
+                    for prereq in dep.prerequisite_ids:
+                        by_prereq.setdefault(prereq.id, []).append(dep)
+                for record in saved:
+                    for dep in by_prereq.get(record.id, ()):
+                        if dep.program_id != record.program_id:
+                            raise ValidationError(self.env._(
+                                "Cannot move '%(subject)s' to '%(program)s' while '%(dependent)s' "
+                                "still lists it as a prerequisite."
+                            ) % {
+                                'subject': record.display_name,
+                                'program': record.program_id.display_name,
+                                'dependent': dep.display_name,
+                            })
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
@@ -157,31 +162,36 @@ class AcademicYear(models.Model):
         saved = self.filtered(lambda y: isinstance(y.id, int) and y.term_type)
         if not saved:
             return
-        for record in saved:
-            bad_class = self.env['academic.class'].sudo().search([
-                ('academic_year_id', '=', record.id),
-                ('subject_id.term_type', 'not in', ('both', record.term_type)),
-            ], limit=1)
-            if bad_class:
+        year_term = {y.id: y.term_type for y in saved}
+        classes = self.env['academic.class'].sudo().search([
+            ('academic_year_id', 'in', saved.ids),
+            ('subject_id.term_type', '!=', 'both'),
+        ])
+        for klass in classes:
+            if klass.subject_id.term_type != year_term[klass.academic_year_id.id]:
                 raise ValidationError(self.env._(
                     "Cannot change term type of '%(year)s': class '%(klass)s' requires the other term."
-                ) % {'year': record.display_name, 'klass': bad_class.display_name})
-            bad_pkg = self.env['academic.course.package.line'].sudo().search([
-                ('package_id.academic_year_id', '=', record.id),
-                ('subject_id.term_type', 'not in', ('both', record.term_type)),
-            ], limit=1)
-            if bad_pkg:
+                ) % {'year': klass.academic_year_id.display_name, 'klass': klass.display_name})
+        pkg_lines = self.env['academic.course.package.line'].sudo().search([
+            ('package_id.academic_year_id', 'in', saved.ids),
+            ('subject_id.term_type', '!=', 'both'),
+        ])
+        for pkg_line in pkg_lines:
+            year = pkg_line.package_id.academic_year_id
+            if pkg_line.subject_id.term_type != year_term[year.id]:
                 raise ValidationError(self.env._(
                     "Cannot change term type of '%(year)s': course package '%(pkg)s' contains subjects for the other term."
-                ) % {'year': record.display_name, 'pkg': bad_pkg.package_id.display_name})
-            bad_krs_line = self.env['academic.krs.line'].sudo().search([
-                ('krs_id.academic_year_id', '=', record.id),
-                ('subject_id.term_type', 'not in', ('both', record.term_type)),
-            ], limit=1)
-            if bad_krs_line:
+                ) % {'year': year.display_name, 'pkg': pkg_line.package_id.display_name})
+        krs_lines = self.env['academic.krs.line'].sudo().search([
+            ('krs_id.academic_year_id', 'in', saved.ids),
+            ('subject_id.term_type', '!=', 'both'),
+        ])
+        for krs_line in krs_lines:
+            year = krs_line.krs_id.academic_year_id
+            if krs_line.subject_id.term_type != year_term[year.id]:
                 raise ValidationError(self.env._(
                     "Cannot change term type of '%(year)s': existing KRS '%(krs)s' contains subjects for the other term."
-                ) % {'year': record.display_name, 'krs': bad_krs_line.krs_id.display_name})
+                ) % {'year': year.display_name, 'krs': krs_line.krs_id.display_name})
 
     @api.model
     def _campus_tz(self):

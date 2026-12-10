@@ -138,7 +138,7 @@ class CampusJurisdiction(models.Model):
             ])
             if to_enable:
                 super(CampusJurisdiction, to_enable).write({'all_programs': True})
-        self.env.registry.clear_cache()
+        self.env.registry.clear_cache('default')
         return records
 
     def write(self, vals):
@@ -148,12 +148,12 @@ class CampusJurisdiction(models.Model):
             with_no_programs = self.filtered(lambda rec: not rec.program_ids and not rec.all_programs)
             if with_no_programs:
                 super(CampusJurisdiction, with_no_programs).write({'all_programs': True})
-        self.env.registry.clear_cache()
+        self.env.registry.clear_cache('default')
         return res
 
     def unlink(self):
         res = super().unlink()
-        self.env.registry.clear_cache()
+        self.env.registry.clear_cache('default')
         return res
 
     def _domain_for(self, program_path):

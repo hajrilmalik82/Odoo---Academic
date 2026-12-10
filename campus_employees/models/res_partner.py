@@ -1,7 +1,11 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
-from .academic_records_security import _check_program_in_academic_jurisdiction
+from .academic_records_security import (
+    _active_academic_jurisdiction_rows,
+    _check_program_in_academic_jurisdiction,
+    _is_scoped_academic_staff,
+)
 
 
 class ResPartner(models.Model):
@@ -77,26 +81,32 @@ class ResPartner(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su:
-            Program = self.env['academic.program'].sudo()
-            for vals in vals_list:
-                if vals.get('is_student'):
-                    prog = Program.browse(vals['program_id']) if vals.get('program_id') else Program
-                    _check_program_in_academic_jurisdiction(self.env, prog)
+        if _is_scoped_academic_staff(self.env):
+            student_vals = [vals for vals in vals_list if vals.get('is_student')]
+            if student_vals:
+                rows = _active_academic_jurisdiction_rows(self.env)
+                Program = self.env['academic.program'].sudo()
+                prog_ids = {vals['program_id'] for vals in student_vals if vals.get('program_id')}
+                prog_map = {p.id: p for p in Program.browse(list(prog_ids))} if prog_ids else {}
+                for vals in student_vals:
+                    prog = prog_map.get(vals.get('program_id'), Program)
+                    _check_program_in_academic_jurisdiction(self.env, prog, rows=rows)
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.su and ('program_id' in vals or 'is_student' in vals):
+        if _is_scoped_academic_staff(self.env) and ('program_id' in vals or 'is_student' in vals):
+            rows = _active_academic_jurisdiction_rows(self.env)
             Program = self.env['academic.program'].sudo()
+            explicit_prog = (
+                Program.browse(vals['program_id'])
+                if 'program_id' in vals and vals['program_id']
+                else Program
+            )
             for partner in self:
                 will_be_student = vals.get('is_student', partner.is_student)
                 if will_be_student or partner.is_student:
-                    target_prog = (
-                        Program.browse(vals['program_id'])
-                        if 'program_id' in vals and vals['program_id']
-                        else (Program if 'program_id' in vals else partner.program_id)
-                    )
-                    _check_program_in_academic_jurisdiction(self.env, target_prog)
+                    target_prog = explicit_prog if 'program_id' in vals else partner.program_id
+                    _check_program_in_academic_jurisdiction(self.env, target_prog, rows=rows)
         res = super().write(vals)
         if not self.env.su and ('program_id' in vals or 'is_student' in vals):
             # Flush before re-checking write access so the DB reflects the new

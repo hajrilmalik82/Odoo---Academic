@@ -248,18 +248,23 @@ class AcademicClassSession(models.Model):
             '|', ('room_id', 'in', relevant.room_id.ids),
             ('lecturer_id', 'in', relevant.lecturer_id.ids),
         ])
+        by_room = {}
+        by_lecturer = {}
+        for other in candidates:
+            if other.room_id:
+                by_room.setdefault(other.room_id.id, []).append(other)
+            if other.lecturer_id:
+                by_lecturer.setdefault(other.lecturer_id.id, []).append(other)
         for record in relevant:
-            for other in candidates:
-                if other.id == record.id:
-                    continue
-                if not (record.start_datetime < other.end_datetime
-                        and record.end_datetime > other.start_datetime):
-                    continue
-                if record.room_id and other.room_id == record.room_id:
-                    raise ValidationError(self.env._(
-                        "Room %(room)s is already taken by %(other)s at that time."
-                    ) % {'room': record.room_id.display_name, 'other': other.name})
-                if record.lecturer_id and other.lecturer_id == record.lecturer_id:
-                    raise ValidationError(self.env._(
-                        "%(lecturer)s is already teaching %(other)s at that time."
-                    ) % {'lecturer': record.lecturer_id.name, 'other': other.name})
+            if record.room_id:
+                for other in by_room.get(record.room_id.id, ()):
+                    if other.id != record.id and record.start_datetime < other.end_datetime and record.end_datetime > other.start_datetime:
+                        raise ValidationError(self.env._(
+                            "Room %(room)s is already taken by %(other)s at that time."
+                        ) % {'room': record.room_id.display_name, 'other': other.name})
+            if record.lecturer_id:
+                for other in by_lecturer.get(record.lecturer_id.id, ()):
+                    if other.id != record.id and record.start_datetime < other.end_datetime and record.end_datetime > other.start_datetime:
+                        raise ValidationError(self.env._(
+                            "%(lecturer)s is already teaching %(other)s at that time."
+                        ) % {'lecturer': record.lecturer_id.name, 'other': other.name})

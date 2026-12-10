@@ -195,19 +195,29 @@ class CampusThesisWorkflow(models.Model):
                     thesis=record.name,
                 ))
         self._check_supervisors_valid()
-        for record in cancelled_records:
-            self._validate_student_eligibility(record.student_id)
-            other_active = self.sudo().search_count([
-                ('student_id', '=', record.student_id.id),
-                ('program_id', '=', record.program_id.id),
+        if cancelled_records:
+            student_ids = cancelled_records.mapped('student_id').ids
+            program_ids = cancelled_records.mapped('program_id').ids
+            passed_research_ids = self.env['res.partner']._students_passed_research_method(student_ids)
+            active_rows = self.sudo().search_read([
+                ('student_id', 'in', student_ids),
+                ('program_id', 'in', program_ids),
                 ('state', '!=', 'cancelled'),
-                ('id', '!=', record.id),
-            ])
-            if other_active:
-                raise ValidationError(self.env._(
-                    "Student %(student)s already has another active thesis record.",
-                    student=record.student_id.display_name,
-                ))
+            ], ['student_id', 'program_id'])
+            active_by_pair = {}
+            for row in active_rows:
+                pair = (row['student_id'][0], row['program_id'][0])
+                active_by_pair.setdefault(pair, set()).add(row['id'])
+            for record in cancelled_records:
+                self._validate_student_eligibility(
+                    record.student_id, passed_research_ids=passed_research_ids,
+                )
+                other_ids = active_by_pair.get((record.student_id.id, record.program_id.id), set()) - {record.id}
+                if other_ids:
+                    raise ValidationError(self.env._(
+                        "Student %(student)s already has another active thesis record.",
+                        student=record.student_id.display_name,
+                    ))
         if cancelled_records:
             stale_docs = cancelled_records.mapped('yudisium_document_ids').filtered('received')
             if stale_docs:

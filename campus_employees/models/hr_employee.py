@@ -305,7 +305,7 @@ class HrEmployee(models.Model):
         academic_employees = employees.filtered('academic_role')
         academic_employees._sync_academic_user_role()
         if academic_employees.filtered('user_id'):
-            self.env.registry.clear_cache()
+            self.env.registry.clear_cache('default')
         return employees
 
     def write(self, vals):
@@ -380,7 +380,7 @@ class HrEmployee(models.Model):
             affected = had_role | self.filtered('academic_role')
             affected._sync_academic_user_role(extra_users=previous_users)
         if cache_needed and (had_role or had_jurisdiction or self.filtered('academic_role')):
-            self.env.registry.clear_cache()
+            self.env.registry.clear_cache('default')
         return res
 
     def unlink(self):
@@ -393,7 +393,7 @@ class HrEmployee(models.Model):
         if affected_users:
             self.env['hr.employee']._sync_academic_user_role(extra_users=affected_users)
         if had_academic_or_juris:
-            self.env.registry.clear_cache()
+            self.env.registry.clear_cache('default')
         return res
 
     # --- moving somebody between units ------------------------------------
