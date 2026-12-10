@@ -166,3 +166,38 @@ class TestMirroredDepartments(CampusCommon):
         department.name = '%s Keuangan dan Akuntansi' % TAG
         self.assertEqual(department.name, '%s Keuangan dan Akuntansi' % TAG)
         department.unlink()
+
+    def test_multi_record_copy_on_master_models(self):
+        """Batch copy() must not raise Expected singleton on master models."""
+        fac2 = self.env['academic.faculty'].create({'name': '%s Fakultas Kedua' % TAG, 'code': 'ZFC'})
+        copied_facs = (self.faculty | fac2).copy()
+        self.assertEqual(len(copied_facs), 2)
+        self.assertTrue(all(not f.code for f in copied_facs))
+
+        prog2 = self.env['academic.program'].create({
+            'name': '%s Prodi Kedua' % TAG, 'faculty_id': self.faculty.id, 'code': 'ZPC',
+        })
+        copied_progs = (self.program | prog2).copy()
+        self.assertEqual(len(copied_progs), 2)
+        self.assertTrue(all(not p.code for p in copied_progs))
+
+        b1 = self.env['campus.building'].create({'name': '%s Gedung 1' % TAG, 'code': 'ZB1', 'location': 'A'})
+        b2 = self.env['campus.building'].create({'name': '%s Gedung 2' % TAG, 'code': 'ZB2', 'location': 'B'})
+        copied_buildings = (b1 | b2).copy()
+        self.assertEqual(len(copied_buildings), 2)
+
+        r1 = self.env['campus.room'].create({'name': '%s Ruang 1' % TAG, 'building_id': b1.id, 'capacity': 30})
+        r2 = self.env['campus.room'].create({'name': '%s Ruang 2' % TAG, 'building_id': b2.id, 'capacity': 30})
+        copied_rooms = (r1 | r2).copy()
+        self.assertEqual(len(copied_rooms), 2)
+
+        subj1 = self.env['academic.subject'].create({
+            'name': '%s Algoritma' % TAG, 'code': 'ZAL1', 'credits': 3, 'program_id': self.program.id,
+        })
+        subj2 = self.env['academic.subject'].create({
+            'name': '%s Basis Data' % TAG, 'code': 'ZBD1', 'credits': 3, 'program_id': self.program.id,
+        })
+        copied_subjs = (subj1 | subj2).copy()
+        self.assertEqual(len(copied_subjs), 2)
+        second_copy = subj1.copy()
+        self.assertNotEqual(second_copy.code, copied_subjs[0].code)

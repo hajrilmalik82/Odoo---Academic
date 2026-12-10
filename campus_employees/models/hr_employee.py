@@ -555,8 +555,7 @@ class HrEmployee(models.Model):
         'activity_exception_icon': lambda: False,
     }
 
-    def read(self, fields=None, load='_classic_read'):
-        rows = super().read(fields=fields, load=load)
+    def _mask_colleague_chatter_rows(self, rows):
         if (
             rows
             and not self.env.su
@@ -570,6 +569,14 @@ class HrEmployee(models.Model):
                         if key in row:
                             row[key] = factory()
         return rows
+
+    def read(self, fields=None, load='_classic_read'):
+        rows = super().read(fields=fields, load=load)
+        return self._mask_colleague_chatter_rows(rows)
+
+    def web_read(self, specification):
+        rows = super().web_read(specification)
+        return self._mask_colleague_chatter_rows(rows)
 
     def _jurisdiction_domain(self, scope, program_path):
         """Record-rule domain across all active campus employee records."""

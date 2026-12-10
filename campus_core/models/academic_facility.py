@@ -16,10 +16,13 @@ class CampusBuilding(models.Model):
     code = fields.Char(string='Code', copy=False)
     location = fields.Char(string='Location', required=True, help="Example: Campus A Sudirman")
 
-    def copy(self, default=None):
-        default = dict(default or {})
-        default.setdefault('name', _("%s (Copy)") % self.name)
-        return super().copy(default)
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        default = default or {}
+        for record, vals in zip(self, vals_list):
+            if 'name' not in default:
+                vals['name'] = _("%s (Copy)") % record.name
+        return vals_list
 
 
 class CampusRoom(models.Model):
@@ -67,7 +70,10 @@ class CampusRoom(models.Model):
                         'enrolled': enrolled,
                     })
 
-    def copy(self, default=None):
-        default = dict(default or {})
-        default.setdefault('name', _("%s (Copy)") % self.name)
-        return super().copy(default)
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        default = default or {}
+        for record, vals in zip(self, vals_list):
+            if 'name' not in default:
+                vals['name'] = _("%s (Copy)") % record.name
+        return vals_list

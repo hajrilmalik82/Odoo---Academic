@@ -91,11 +91,36 @@ class AcademicSubject(models.Model):
                         'dependent': reverse_deps.display_name,
                     })
 
-    def copy(self, default=None):
-        default = dict(default or {})
-        default.setdefault('code', '%s-COPY' % (self.code or 'SUB'))
-        default.setdefault('name', _("%s (Copy)") % self.name)
-        return super().copy(default)
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        default = default or {}
+        existing_codes = set()
+        if 'code' not in default:
+            program_ids = {
+                vals.get('program_id') or record.program_id.id
+                for record, vals in zip(self, vals_list)
+                if vals.get('program_id') or record.program_id.id
+            }
+            if program_ids:
+                existing_subjects = self.sudo().search([('program_id', 'in', list(program_ids))])
+                existing_codes = {
+                    (subj.program_id.id, (subj.code or '').upper())
+                    for subj in existing_subjects
+                }
+        for record, vals in zip(self, vals_list):
+            if 'name' not in default:
+                vals['name'] = _("%s (Copy)") % record.name
+            if 'code' not in default:
+                base = record.code or 'SUB'
+                program_id = vals.get('program_id') or record.program_id.id
+                candidate = f'{base}-COPY'
+                seq = 2
+                while (program_id, candidate.upper()) in existing_codes:
+                    candidate = f'{base}-COPY{seq}'
+                    seq += 1
+                existing_codes.add((program_id, candidate.upper()))
+                vals['code'] = candidate
+        return vals_list
 
 
 class AcademicYear(models.Model):

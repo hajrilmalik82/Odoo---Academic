@@ -37,7 +37,7 @@ class CampusPMBWebsite(http.Controller):
         req_origin = (request.httprequest.headers.get('Origin') or '').strip()
         if req_origin and req_origin in allowed:
             return req_origin
-        return next(iter(allowed), '')
+        return ''
 
     def _cors_headers(self, extra=None):
         headers = {'Vary': 'Origin, Accept-Language'}
@@ -49,7 +49,20 @@ class CampusPMBWebsite(http.Controller):
         return headers
 
     @staticmethod
+    def _reset_submit_rate_limit():
+        """Clear in-memory rate-limit buckets (intended for automated tests)."""
+        with _RATE_LOCK:
+            _SUBMIT_TIMESTAMPS.clear()
+
+    @staticmethod
     def _check_submit_rate_limit():
+        """Per-process IP rate limiter for unauthenticated submissions.
+
+        In multi-worker deployments behind a reverse proxy, enable Odoo's
+        ``proxy_mode = True`` (so ``remote_addr`` reflects the client IP rather
+        than 127.0.0.1) and enforce primary rate limiting at the reverse proxy
+        or WAF layer.
+        """
         raw_limit = (
             request.env['ir.config_parameter']
             .sudo()
@@ -102,7 +115,8 @@ class CampusPMBWebsite(http.Controller):
         if request.httprequest.method == 'OPTIONS':
             return request.make_response('', headers=self._cors_headers({
                 'Access-Control-Allow-Methods': 'GET, OPTIONS',
-                'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
+                'Access-Control-Allow-Headers': 'Content-Type, X-Requested-With',
+                'Access-Control-Max-Age': '600',
             }))
         faculties = request.env['academic.faculty'].sudo().search([])
         programs = request.env['academic.program'].sudo().search([])
@@ -212,7 +226,8 @@ class CampusPMBWebsite(http.Controller):
         if request.httprequest.method == 'OPTIONS':
             return request.make_response('', headers=self._cors_headers({
                 'Access-Control-Allow-Methods': 'POST, OPTIONS',
-                'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
+                'Access-Control-Allow-Headers': 'Content-Type, X-Requested-With',
+                'Access-Control-Max-Age': '600',
             }))
         if not self._check_submit_rate_limit():
             return request.make_json_response(

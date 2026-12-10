@@ -673,12 +673,41 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         self.assertTrue(sess.exists())
 
     def test_colleague_hr_chatter_is_masked_from_non_hr_campus_users(self):
-        self.advisor.message_post(body="CONFIDENTIAL HR DISCIPLINARY NOTE")
+        msg = self.advisor.message_post(body="CONFIDENTIAL HR DISCIPLINARY NOTE")
+        attachment = self.env['ir.attachment'].sudo().create({
+            'name': 'hr_secret.txt',
+            'res_model': 'hr.employee',
+            'res_id': self.advisor.id,
+            'raw': b'CONFIDENTIAL',
+        })
         data = self.advisor.with_user(self.staff_user).read(['message_ids', 'activity_ids'])
         self.assertEqual(data[0]['message_ids'], [])
         self.assertEqual(data[0]['activity_ids'], [])
+        web_data = self.advisor.with_user(self.staff_user).web_read({'message_ids': {}, 'activity_summary': {}})
+        self.assertEqual(web_data[0]['message_ids'], [])
+        self.assertFalse(web_data[0]['activity_summary'])
         direct_msgs = self.env['mail.message'].with_user(self.staff_user).search([
             ('model', '=', 'hr.employee'),
             ('res_id', '=', self.advisor.id),
         ])
         self.assertFalse(direct_msgs)
+        # Direct ID access (IDOR) must also be blocked by _check_access()
+        with self.assertRaises(AccessError):
+            msg.with_user(self.staff_user).read(['body'])
+        with self.assertRaises(AccessError):
+            attachment.with_user(self.staff_user).read(['datas'])
+
+    def test_krs_create_blocks_foreign_student_even_with_in_scope_program(self):
+        """Passing an in-scope program_id alongside an out-of-scope student_id must fail with AccessError."""
+        self.env['campus.jurisdiction'].sudo().create({
+            'employee_id': self.staff_employee.id,
+            'scope': 'academic',
+            'faculty_ids': [(6, 0, [self.faculty.id])],
+            'all_programs': True,
+        })
+        with self.assertRaises(AccessError):
+            self.env['academic.krs'].with_user(self.staff_user).create({
+                'student_id': self.other_student.id,
+                'program_id': self.program.id,
+                'academic_year_id': self.year.id,
+            })

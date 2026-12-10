@@ -151,12 +151,17 @@ class AcademicFaculty(models.Model):
                     program._set_head_reports_to(faculty.dean_id, outgoing_deans.get(faculty.id))
         return res
 
-    def copy(self, default=None):
-        default = dict(default or {})
-        default.setdefault('name', _("%s (Copy)") % self.name)
-        default.setdefault('code', False)
-        default.setdefault('department_id', False)
-        return super().copy(default)
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        default = default or {}
+        for record, vals in zip(self, vals_list):
+            if 'name' not in default:
+                vals['name'] = _("%s (Copy)") % record.name
+            if 'code' not in default:
+                vals['code'] = False
+            if 'department_id' not in default:
+                vals['department_id'] = False
+        return vals_list
 
     def unlink(self):
         departments = self.department_id
@@ -323,12 +328,17 @@ class AcademicProgram(models.Model):
                 program._set_head_reports_to(program.faculty_id.dean_id, outgoing_deans.get(program.id))
         return res
 
-    def copy(self, default=None):
-        default = dict(default or {})
-        default.setdefault('name', _("%s (Copy)") % self.name)
-        default.setdefault('code', False)
-        default.setdefault('department_id', False)
-        return super().copy(default)
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        default = default or {}
+        for record, vals in zip(self, vals_list):
+            if 'name' not in default:
+                vals['name'] = _("%s (Copy)") % record.name
+            if 'code' not in default:
+                vals['code'] = False
+            if 'department_id' not in default:
+                vals['department_id'] = False
+        return vals_list
 
     def unlink(self):
         departments = self.department_id

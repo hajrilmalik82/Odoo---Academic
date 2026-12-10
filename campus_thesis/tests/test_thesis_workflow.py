@@ -613,6 +613,13 @@ class TestThesisWorkflow(ThesisFixtureMixin, CampusCommon):
         with self.assertRaises(AccessError):
             thesis.with_user(dual_user).write({'documents_complete': True})
 
+        # Dual-role Co-Supervisor (Staff of another faculty) can reset their own supervisor_rejected thesis
+        thesis.action_submit_supervisor()
+        thesis.with_user(dual_user).action_supervisor_reject("Needs clearer scope")
+        self.assertEqual(thesis.state, 'supervisor_rejected')
+        thesis.with_user(dual_user).action_reset_to_draft()
+        self.assertEqual(thesis.state, 'draft')
+
         thesis.action_submit_supervisor()
         thesis.with_user(self.supervisor_user).action_supervisor_approve()
         thesis.with_user(dual_user).action_supervisor_approve()

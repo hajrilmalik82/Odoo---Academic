@@ -65,19 +65,24 @@ class AcademicKrsLine(models.Model):
     _inherit = 'academic.krs.line'
 
     def write(self, vals):
+        affected_krs = self.env['academic.krs']
         if any(field in vals for field in ('subject_id', 'schedule_id', 'krs_id')):
             thesis_lines = self.filtered(
                 lambda line: line.subject_id.thesis_role == 'thesis'
                 and line.krs_id.state in ('approved', 'locked')
             )
-            if thesis_lines:
-                thesis_lines.mapped('krs_id')._check_active_thesis_still_covered(
-                    exclude_line_ids=thesis_lines.ids,
-                )
-        return super().write(vals)
+            affected_krs = thesis_lines.mapped('krs_id')
+        res = super().write(vals)
+        if affected_krs:
+            self.flush_recordset()
+            affected_krs._check_active_thesis_still_covered()
+        return res
 
     def unlink(self):
-        thesis_lines = self.filtered(lambda line: line.subject_id.thesis_role == 'thesis')
+        thesis_lines = self.filtered(
+            lambda line: line.subject_id.thesis_role == 'thesis'
+            and line.krs_id.state in ('approved', 'locked')
+        )
         if thesis_lines:
             thesis_lines.mapped('krs_id')._check_active_thesis_still_covered(
                 exclude_line_ids=thesis_lines.ids,

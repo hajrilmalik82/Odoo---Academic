@@ -211,17 +211,24 @@ class CampusThesisWorkflow(models.Model):
 
     def action_reset_to_draft(self):
         self._require_state({'supervisor_rejected', 'cancelled'})
-        is_staff = self._is_admin() or self.env.user.has_group('campus_core.group_campus_academic_staff')
         cancelled_records = self.filtered(lambda record: record.state == 'cancelled')
         if cancelled_records:
             cancelled_records._require_staff_or_admin(_("reopen a cancelled thesis"))
-        if not is_staff:
-            self._require_actor(
-                lambda record: record.supervisor_id | record.co_supervisor_id,
-                _("Thesis Supervisor, Academic Staff,"),
-            )
-        elif not self._is_admin():
-            self._check_staff_program_jurisdiction()
+        rejected_records = self - cancelled_records
+        if rejected_records and not self._is_admin():
+            is_staff = self.env.user.has_group('campus_core.group_campus_academic_staff')
+            caller_employees = self._current_user_employees()
+            for record in rejected_records:
+                if caller_employees & (record.supervisor_id | record.co_supervisor_id):
+                    continue
+                if is_staff:
+                    record._check_staff_program_jurisdiction()
+                    continue
+                raise AccessError(_(
+                    "Only the assigned Thesis Supervisor, Academic Staff, or a Campus Administrator "
+                    "can perform this action on %(thesis)s.",
+                    thesis=record.name,
+                ))
         self._check_supervisors_valid()
         for record in cancelled_records:
             self._validate_student_eligibility(record.student_id)

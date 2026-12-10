@@ -1,5 +1,4 @@
 import logging
-import zlib
 from odoo import _, api, fields, models, Command
 from odoo.exceptions import ValidationError
 from odoo.tools import SQL
@@ -7,7 +6,6 @@ from datetime import datetime, time, timedelta
 import pytz
 
 _logger = logging.getLogger(__name__)
-_SESSION_SLOT_LOCK_NS = 0x43534553  # 'CSES' advisory lock namespace
 
 
 class AcademicClass(models.Model):
@@ -220,17 +218,28 @@ class AcademicClassSession(models.Model):
         if not relevant:
             return
         # Serialize concurrent session bookings for the same room or lecturer
-        # under REPEATABLE READ via deterministic sorted advisory locks.
-        lock_keys = sorted({
-            zlib.crc32(f"room:{rid}".encode()) & 0x7FFFFFFF
-            for rid in relevant.room_id.ids
-        } | {
-            zlib.crc32(f"lec:{lid}".encode()) & 0x7FFFFFFF
-            for lid in relevant.lecturer_id.ids
-        })
-        for key in lock_keys:
-            self.env.cr.execute(SQL("SELECT pg_advisory_xact_lock(%s, %s)", _SESSION_SLOT_LOCK_NS, key))
+        # under PostgreSQL REPEATABLE READ. Advisory locks alone do not refresh
+        # an already-taken snapshot, so we lock and touch the contending room
+        # and lecturer rows in deterministic table/ID order to force a 40001
+        # serialization conflict and Odoo retry on races.
         self.flush_recordset()
+        for model_name, raw_ids in (
+            ('campus.room', relevant.room_id.ids),
+            ('hr.employee', relevant.lecturer_id.ids),
+        ):
+            ordered_ids = tuple(sorted(set(raw_ids)))
+            if not ordered_ids:
+                continue
+            target_model = self.env[model_name]
+            target_model.flush_model(['write_date'])
+            self.env.cr.execute(SQL(
+                "SELECT id FROM %s WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
+                SQL.identifier(target_model._table), ordered_ids,
+            ))
+            self.env.cr.execute(SQL(
+                "UPDATE %s SET write_date = write_date WHERE id IN %s",
+                SQL.identifier(target_model._table), ordered_ids,
+            ))
         # One window covering the batch. Narrower than "every session", and it
         # cannot miss a clash: anything overlapping a record in self must start
         # before the latest end and end after the earliest start.

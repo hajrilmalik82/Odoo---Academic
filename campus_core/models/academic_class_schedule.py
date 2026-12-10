@@ -1,10 +1,6 @@
-import zlib
-
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import SQL
-
-_SCHEDULE_SLOT_LOCK_NS = 0x43534348  # 'CSCH' advisory lock namespace
 
 
 class AcademicClassSchedule(models.Model):
@@ -245,18 +241,29 @@ class AcademicClassSchedule(models.Model):
         if not relevant:
             return
         years = relevant.class_id.academic_year_id
-        # Serialize concurrent schedule edits on the same (year, day, room/lecturer)
-        # so REPEATABLE READ transactions cannot double-book an identical slot.
-        lock_keys = set()
-        for rec in relevant:
-            yid = rec.class_id.academic_year_id.id
-            if rec.room_id:
-                lock_keys.add(zlib.crc32(f"{yid}:{rec.day_of_week}:r:{rec.room_id.id}".encode()) & 0x7FFFFFFF)
-            if rec.lecturer_id:
-                lock_keys.add(zlib.crc32(f"{yid}:{rec.day_of_week}:l:{rec.lecturer_id.id}".encode()) & 0x7FFFFFFF)
-        for key in sorted(lock_keys):
-            self.env.cr.execute(SQL("SELECT pg_advisory_xact_lock(%s, %s)", _SCHEDULE_SLOT_LOCK_NS, key))
+        # Serialize concurrent schedule edits on the same room or lecturer under
+        # PostgreSQL REPEATABLE READ. Advisory locks alone do not refresh an
+        # already-taken snapshot, so we lock and touch the contending room and
+        # lecturer rows in deterministic table/ID order to force a 40001
+        # serialization conflict and Odoo retry on races.
         self.flush_recordset()
+        for model_name, raw_ids in (
+            ('campus.room', relevant.room_id.ids),
+            ('hr.employee', relevant.lecturer_id.ids),
+        ):
+            ordered_ids = tuple(sorted(set(raw_ids)))
+            if not ordered_ids:
+                continue
+            target_model = self.env[model_name]
+            target_model.flush_model(['write_date'])
+            self.env.cr.execute(SQL(
+                "SELECT id FROM %s WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
+                SQL.identifier(target_model._table), ordered_ids,
+            ))
+            self.env.cr.execute(SQL(
+                "UPDATE %s SET write_date = write_date WHERE id IN %s",
+                SQL.identifier(target_model._table), ordered_ids,
+            ))
         candidates = self.sudo().search([
             ('day_of_week', 'in', list(set(relevant.mapped('day_of_week')))),
             ('class_id.academic_year_id', 'in', years.ids),

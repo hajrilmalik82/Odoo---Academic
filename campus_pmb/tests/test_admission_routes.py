@@ -164,7 +164,7 @@ class TestPublicAdmissionApi(CampusHttpCommon):
 
     def test_cors_allowlist_and_strict_json_content_type_enforced(self):
         self.env['ir.config_parameter'].sudo().set_param(
-            'campus_pmb.cors_origin', 'https://pmb.kampus.ac.id',
+            'campus_pmb.cors_origin', 'https://pmb.kampus.ac.id, https://portal.kampus.ac.id',
         )
         opt_resp = self.url_open(
             '/api/admission/options',
@@ -175,12 +175,31 @@ class TestPublicAdmissionApi(CampusHttpCommon):
             'https://pmb.kampus.ac.id',
         )
 
+        # Disallowed origin must NOT receive Access-Control-Allow-Origin
+        disallowed_resp = self.url_open(
+            '/api/admission/options',
+            headers={'Origin': 'https://evil.example.com'},
+        )
+        self.assertIsNone(disallowed_resp.headers.get('Access-Control-Allow-Origin'))
+
         form_resp = self.url_open(
             '/api/admission/submit',
             data={'fullName': 'Form Post', 'email': 'zz.form@contoh.test', 'studyProgramId': str(self.program.id)},
         )
         self.assertEqual(form_resp.status_code, 400)
         self.assertFalse(self._admission('zz.form@contoh.test'))
+
+    def test_submit_rate_limit_returns_429_when_exceeded(self):
+        from odoo.addons.campus_pmb.controllers.main import CampusPMBWebsite
+        CampusPMBWebsite._reset_submit_rate_limit()
+        self.addCleanup(CampusPMBWebsite._reset_submit_rate_limit)
+        self.env['ir.config_parameter'].sudo().set_param(
+            'campus_pmb.submit_rate_limit_per_minute', '2',
+        )
+        self.assertEqual(self._submit(email='zz.rl1@contoh.test').status_code, 200)
+        self.assertEqual(self._submit(email='zz.rl2@contoh.test').status_code, 200)
+        limited = self._submit(email='zz.rl3@contoh.test')
+        self.assertEqual(limited.status_code, 429)
 
 
 @tagged('post_install', '-at_install')

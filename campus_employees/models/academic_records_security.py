@@ -42,6 +42,18 @@ def _own_employee_ids(env):
     return env.user.employee_ids.sudo().with_context(active_test=False).ids
 
 
+def _merge_forbidden_access(existing_result, blocked):
+    """Combine a new forbidden recordset with an existing _check_access() result."""
+    if not blocked:
+        return existing_result
+    if existing_result:
+        prev_forbidden, prev_error = existing_result
+        return prev_forbidden | blocked, prev_error
+    return blocked, lambda: AccessError(_(
+        "You are not allowed to access HR records of other employees."
+    ))
+
+
 class AcademicKrs(models.Model):
     _inherit = 'academic.krs'
 
@@ -51,12 +63,17 @@ class AcademicKrs(models.Model):
             Program = self.env['academic.program'].sudo()
             Partner = self.env['res.partner'].sudo()
             for vals in vals_list:
-                prog = (
-                    Program.browse(vals['program_id'])
-                    if vals.get('program_id')
-                    else (Partner.browse(vals['student_id']).program_id if vals.get('student_id') else Program)
-                )
-                _check_program_in_academic_jurisdiction(self.env, prog)
+                checked = False
+                if vals.get('program_id'):
+                    _check_program_in_academic_jurisdiction(self.env, Program.browse(vals['program_id']))
+                    checked = True
+                if vals.get('student_id'):
+                    _check_program_in_academic_jurisdiction(
+                        self.env, Partner.browse(vals['student_id']).program_id,
+                    )
+                    checked = True
+                if not checked:
+                    _check_program_in_academic_jurisdiction(self.env, Program)
         return super().create(vals_list)
 
     def write(self, vals):
@@ -170,6 +187,19 @@ class MailMessage(models.Model):
             domain = Domain(domain) & guard
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
+    def _check_access(self, operation):
+        res = super()._check_access(operation)
+        if not self or _can_read_all_employee_chatter(self.env):
+            return res
+        remaining = self - res[0] if res else self
+        if not remaining:
+            return res
+        own_ids = set(_own_employee_ids(self.env))
+        blocked = remaining.sudo().filtered(
+            lambda rec: rec.model == 'hr.employee' and rec.res_id not in own_ids
+        )
+        return _merge_forbidden_access(res, self.browse(blocked.ids))
+
 
 class MailActivity(models.Model):
     """Prevent non-HR campus users from reading HR activities on colleagues' employee records."""
@@ -182,6 +212,45 @@ class MailActivity(models.Model):
             guard = Domain('res_model', '!=', 'hr.employee') | Domain('res_id', 'in', own_ids)
             domain = Domain(domain) & guard
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
+
+    def _check_access(self, operation):
+        res = super()._check_access(operation)
+        if not self or _can_read_all_employee_chatter(self.env):
+            return res
+        remaining = self - res[0] if res else self
+        if not remaining:
+            return res
+        own_ids = set(_own_employee_ids(self.env))
+        blocked = remaining.sudo().filtered(
+            lambda rec: rec.res_model == 'hr.employee' and rec.res_id not in own_ids
+        )
+        return _merge_forbidden_access(res, self.browse(blocked.ids))
+
+
+class MailFollowers(models.Model):
+    """Prevent non-HR campus users from reading HR followers on colleagues' employee records."""
+    _inherit = 'mail.followers'
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        if not _can_read_all_employee_chatter(self.env):
+            own_ids = _own_employee_ids(self.env)
+            guard = Domain('res_model', '!=', 'hr.employee') | Domain('res_id', 'in', own_ids)
+            domain = Domain(domain) & guard
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
+
+    def _check_access(self, operation):
+        res = super()._check_access(operation)
+        if not self or _can_read_all_employee_chatter(self.env):
+            return res
+        remaining = self - res[0] if res else self
+        if not remaining:
+            return res
+        own_ids = set(_own_employee_ids(self.env))
+        blocked = remaining.sudo().filtered(
+            lambda rec: rec.res_model == 'hr.employee' and rec.res_id not in own_ids
+        )
+        return _merge_forbidden_access(res, self.browse(blocked.ids))
 
 
 class IrAttachment(models.Model):
@@ -204,3 +273,20 @@ class IrAttachment(models.Model):
             )
             domain = Domain(domain) & guard
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
+
+    def _check_access(self, operation):
+        res = super()._check_access(operation)
+        if not self or _can_read_all_employee_chatter(self.env):
+            return res
+        remaining = self - res[0] if res else self
+        if not remaining:
+            return res
+        own_ids = set(_own_employee_ids(self.env))
+        blocked = remaining.sudo().filtered(
+            lambda rec: (
+                rec.res_model == 'hr.employee'
+                and rec.res_id not in own_ids
+                and rec.res_field not in self._PUBLIC_EMPLOYEE_IMAGE_FIELDS
+            )
+        )
+        return _merge_forbidden_access(res, self.browse(blocked.ids))
