@@ -261,3 +261,28 @@ class TestThesisPortal(ThesisFixtureMixin, CampusHttpCommon):
         self.url_open('/my/thesis/%s/reset_draft' % thesis.id, data={'csrf_token': csrf})
         thesis.invalidate_recordset()
         self.assertEqual(thesis.state, 'cancelled')
+
+        # Cross-thesis doc_id IDOR upload must be rejected
+        other_student = self.env['res.partner'].create({
+            'name': 'ZZTEST Mahasiswa Doc IDOR',
+            'is_student': True,
+            'student_status': 'active',
+            'program_id': self.program.id,
+            'academic_advisor_id': self.advisor.id,
+        })
+        self._record_metopen_grade(other_student, score=85.0)
+        self._enroll_thesis_krs(other_student, approve=True)
+        other_thesis = self._make_thesis(student_id=other_student.id)
+        other_thesis.action_submit_supervisor()
+        other_thesis.with_user(self.supervisor_user).action_supervisor_approve()
+        other_thesis.with_user(self.supervisor_user).action_approve_proposal()
+        other_thesis.with_user(self.supervisor_user).action_approve_thesis()
+        other_doc = other_thesis.yudisium_document_ids[:1]
+        self.assertFalse(other_doc.attachment_filename)
+        self.url_open(
+            '/my/thesis/%s/upload_document/%s' % (thesis.id, other_doc.id),
+            data={'csrf_token': csrf},
+            files={'attachment': ('idor.pdf', b'%PDF-1.4 idor', 'application/pdf')},
+        )
+        other_doc.invalidate_recordset()
+        self.assertFalse(other_doc.attachment_filename)

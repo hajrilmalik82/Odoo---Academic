@@ -1,6 +1,9 @@
+from psycopg2.errors import UniqueViolation
+
 from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import tagged
+from odoo.tools import mute_logger
 
 from .common import CampusCommon
 
@@ -84,7 +87,7 @@ class TestKrsSubmission(CampusCommon):
     def test_one_krs_per_student_and_year(self):
         """The SQL constraint has to exist, not just be declared."""
         self._make_krs()
-        with self.assertRaises(Exception):
+        with mute_logger('odoo.sql_db'), self.cr.savepoint(), self.assertRaises(UniqueViolation):
             self._make_krs()
             self.env.flush_all()
 
@@ -214,3 +217,21 @@ class TestKrsSubmission(CampusCommon):
         rows = Scale._get_scale_rows()
         below = next(row for idx, row in enumerate(rows) if idx > 0 and rows[idx - 1]['letter'] == 'A-')
         self.assertIn('82.49', below['range'])
+
+    def test_submit_rejects_duplicate_subject_and_unassigned_schedule(self):
+        """A KRS cannot carry two lines for the same subject or a line with no schedule."""
+        krs = self.env['academic.krs'].create({
+            'student_id': self.student.id,
+            'academic_year_id': self.year.id,
+            'line_ids': [Command.create({'subject_id': self.subject_a.id})],
+        })
+        with self.assertRaises(ValidationError):
+            krs.action_submit()
+
+        krs.line_ids.write({'schedule_id': self.schedule.id})
+        self.env['academic.krs.line'].create({
+            'krs_id': krs.id,
+            'subject_id': self.subject_a.id,
+        })
+        with self.assertRaises(ValidationError):
+            krs.action_submit()

@@ -18,132 +18,7 @@ msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-bolt text-danger me-2\"/> <strong>Available Options in Actions Menu:</strong>"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-calculator text-success me-2\"/> <strong>Action:</strong> Lecturer inputs final grade (e.g. 80). The system instantly calculates the grade points and GPA (Cumulative Grade Point Average) of the student."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-calculator text-success me-2\"/>KHS Transcript Automation"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-calendar text-dark me-2\"/> <strong>Scheduling System:</strong> Schedule determines Day, Start Time, End Time, Room, and Lecturer. You can create multiple schedules for one class (e.g., theory and lab)."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-calendar-check-o text-primary me-2\"/> <strong>Setup Guide:</strong> Open <strong>Configuration → Academic Years</strong> menu → Choose active Academic Year → Fill <strong>KRS Start Date</strong> and <strong>KRS End Date</strong> fields."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-calendar-check-o text-primary me-2\"/>Dynamic Scheduling"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Action:</strong> Advisor clicks <strong>Approve</strong>. KRS is locked and the student is officially registered in the class."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Action:</strong> Student clicks <strong>Submit</strong> to send KRS to the Academic Advisor (PA)."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-cogs me-2\"/> Campus Core Module"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-cubes text-dark me-2\"/> <strong>Course Packages:</strong> Collect mandatory subjects for each Study Program into a Package per Academic Year."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>Strict Validation:</strong> The system <strong>rejects</strong> KRS submissions if: (1) SKS exceeds the GPA limit, (2) Schedule conflicts, (3) Class quota is full, or (4) Student has not passed the prerequisite subjects."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-flash text-info me-2\"/> <strong>Action (Generate KRS):</strong> Click \"Generate KRS\" on the Package, and the system will filter students of that program who have not created KRS. Check dozens of student names, and mass <em>Draft KRS</em> (with their subject lines) will be issued in the blink of an eye!"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-info-circle text-info me-2\"/> <strong>Note:</strong> This period restriction <strong>only applies to Students</strong> (Portal users). Academic Admin can create or edit KRS anytime without being bound by the period, assisting students who cannot fill it themselves."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-info-circle text-info me-2\"/> <strong>Smart Note:</strong> The system automatically skips lines with mismatching status. For example, if you check 10 KRS and select <em>Mass Approve</em>, only KRS in Submitted status will be processed; Draft KRS will remain untouched."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-list-ul text-dark me-2\"/> <strong>How to Use:</strong> Open <strong>Study Plan (KRS)</strong> menu → Check one or more KRS lines to process → Click <strong>\"⚙️ Actions\"</strong> button at the top of the table."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-lock text-dark me-2\"/> <strong>Security (Row-Level Security):</strong> Advisor A <strong>cannot</strong> approve or view KRS from Advisor B's students. Access rights are absolutely restricted."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-magic text-dark me-2\"/> <strong>Automatic Creation:</strong> Admin does not need to create KHS from scratch. Simply click <strong>Lock &amp; Generate KHS</strong> on the student's KRS, and the system automatically creates an exact copy in the KHS module!"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-magic text-primary me-2\"/> <strong>Action (Assign Schedule):</strong> Open Class form, click <strong>Students</strong> tab, then click <strong>Assign Schedule (Massive)</strong>. The system will search for all students taking this class but have no schedule, and you can assign them to a schedule at once!"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-shield text-danger me-2\"/>Smart Constraints"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-user-md text-info me-2\"/>Smart Advisor Assignment"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<i class=\"fa fa-users text-info me-2\"/> <strong>Automatic Capacity:</strong> Odoo automatically calculates the class maximum capacity based on the capacity of the selected Room in the schedule!"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<span class=\"badge bg-danger position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">8</span>"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<span class=\"badge bg-info position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">2</span>"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<span class=\"badge bg-info position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">6</span>"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "<span class=\"badge bg-primary position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">3</span>"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<span class=\"badge bg-primary position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">7</span>"
 msgstr ""
 
 #. module: campus_website
@@ -163,61 +38,6 @@ msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Actor:</strong> Academic Admin"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Actor:</strong> Academic Admin / Academic Advisor"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Actor:</strong> Academic Administrator (Academic Office)"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Actor:</strong> Academic Advisor (PA)"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Actor:</strong> Course Lecturer / Academic Admin"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Actor:</strong> Student / Academic Admin"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Mass Approve</strong> — Approve all checked Submitted KRS at once (Advisor / Admin only)."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Mass Lock</strong> — Lock all checked Approved KRS and automatically generate KHS (Admin only)."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Mass Reject</strong> — Reject all checked Submitted KRS at once."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Mass Submit</strong> — Send all checked Draft KRS at once to Academic Advisor."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "<strong>Mass Unlock</strong> — Reopen locked KRS back to Approved status if corrections are needed (Admin only)."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Academic Admin"
 msgstr "Admin Akademik"
 
@@ -225,16 +45,6 @@ msgstr "Admin Akademik"
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Academic Advisor"
 msgstr "Dosen Pembimbing Akademik"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Academic Advisor Approval (KRS Approval)"
-msgstr "Persetujuan Pembimbing Akademik (KRS Approval)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Academic Information System (SIAKAD) Technical Documentation"
-msgstr "Dokumentasi Teknis Sistem Informasi Akademik (SIAKAD)."
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
@@ -248,48 +58,8 @@ msgstr "Tindakan"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Admin creates a <strong>Class (Class)</strong> for the subject to be taught, then arranges the <strong>Class Schedule (Class Schedule)</strong>."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "After KRS is generated, the Admin no need to set student schedules one by one manually!"
-msgstr "Setelah KRS dihasilkan, Admin tidak perlu lagi mengatur jadwal siswa satu per satu secara manual!"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Approve / Reject KRS"
 msgstr "Setujui / Tolak KRS"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "At the end of the lecture period, grades must be issued in the form of a Study Result Card (KHS)."
-msgstr "Pada akhir masa perkuliahan, nilai harus diterbitkan dalam bentuk Kartu Hasil Studi (KHS)."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Before the semester starts, the Admin must prepare the curriculum foundation:"
-msgstr "Sebelum semester dimulai, Admin harus mempersiapkan landasan kurikulum:"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Campus Core Module (Core Academic Management)"
-msgstr "Modul Inti Kampus (Inti Manajemen Akademik)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Create &amp; Edit KRS (during open period)"
-msgstr "Buat &amp; Edit KRS (selama periode buka)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Create active <strong>Academic Year</strong> (Example: 2026/2027 Odd)."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Enter the list of <strong>Subjects</strong> and assign credits (SKS) weights."
-msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
@@ -298,33 +68,8 @@ msgstr "Nilai Masukan (KHS)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "KHS Issuance &amp; Grading (End of Semester)"
-msgstr "Penerbitan &amp; Penilaian (Akhir Semester)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "KRS Period Configuration"
-msgstr "Konfigurasi Periode KRS"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Lecturers only need to enter the final numeric score (e.g. 85). The system automatically converts it to a letter grade (A), multiplies the points (4.0) by credits (SKS), and calculates the student's GPA without manual calculation."
-msgstr "Dosen hanya perlu memasukkan nilai numerik akhir (misal 85). Sistem secara otomatis mengubahnya menjadi nilai huruf (A), mengalikan poin (4,0) dengan SKS (SKS), dan menghitung IPK mahasiswa tanpa perhitungan manual."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Lock KRS &amp; Generate KHS"
 msgstr "Kunci KRS &amp; Hasilkan KHS"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Manage Master Data (Programs, Rooms, etc)"
-msgstr "Kelola Data Master (Program, Ruangan, dll)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Mass KRS Generator &amp; Course Packages (Advanced Automation)"
-msgstr "Generator KRS Massal &amp; Paket Kursus (Otomasi Tingkat Lanjut)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
@@ -333,102 +78,13 @@ msgstr "Penjadwalan Massal"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Mass Status Transitions via Actions Menu"
-msgstr "Transisi Status Massal melalui Menu Tindakan"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Master Data Preparation (Prerequisites)"
-msgstr "Persiapan Data Induk (Prasyarat)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "No need to compile KRS one by one anymore! Now you can use our smart <em>Wizard</em>."
-msgstr "Tidak perlu lagi mengkompilasi KRS satu per satu! Sekarang Anda dapat menggunakan <em>Wizard</em> cerdas kami."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "No need to open KRS documents one by one to change status! Simply use the <em>Actions</em> feature in list view."
-msgstr "Tidak perlu membuka dokumen KRS satu per satu untuk mengubah status! Cukup gunakan fitur <em>Tindakan</em> dalam tampilan daftar."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Register <strong>Classrooms</strong> along with <em>Maximum Capacity</em> (Max Capacity)."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Scheduling &amp; Opening Classes"
-msgstr "Penjadwalan &amp; Kelas Pembukaan"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Student (Portal)"
 msgstr "Mahasiswa (Portal)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Students compile their study plan for the current semester. It can be filled independently via the Portal or assisted by the Admin."
-msgstr "Mahasiswa menyusun rencana studinya untuk semester berjalan. Dapat diisi secara mandiri melalui Portal atau dibantu oleh Admin."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "Study Plan (KRS) Filling"
-msgstr "Pengisian KRS"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Submit KRS"
 msgstr "Ajukan KRS"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "The Advisor reviews the subjects submitted by their advised students."
-msgstr "Penasihat meninjau mata kuliah yang diserahkan oleh siswa yang disarankannya."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "The system automatically blocks students from taking credits (SKS) exceeding their GPA limit, and prevents registration if the class capacity is full. No more manual administrative leniency."
-msgstr "Sistem secara otomatis memblokir mahasiswa untuk mengambil SKS (SKS) yang melebihi batas IPK, dan mencegah pendaftaran jika kapasitas kelas sudah penuh. Tidak ada lagi keringanan administratif manual."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "The system detects class schedule conflict (Time Overlap) in real-time when students compile their KRS, ensuring students do not choose two classes at the same time."
-msgstr "Sistem mendeteksi konflik jadwal kelas (Time Overlap) secara real-time pada saat siswa menyusun KRS, sehingga siswa tidak memilih dua kelas dalam waktu yang bersamaan."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "The system supports limiting KRS entry time so students can only fill during the specified period."
-msgstr "Sistem mendukung pembatasan waktu masuk KRS sehingga mahasiswa hanya dapat mengisi pada jangka waktu yang ditentukan."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid ""
-"This document contains the technical specifications and Standard Operating Procedure (SOP) of the Educational Enterprise Resource Planning (ERP).\n"
-"                            The system is designed with Odoo's modular architecture, implementing Python ORM automation, comprehensive business validation, and layered security systems."
-msgstr ""
-"Dokumen ini memuat spesifikasi teknis dan Standard Operating Procedure (SOP) Educational Enterprise Resource Planning (ERP).\n"
-"                            Sistem ini dirancang dengan arsitektur modular Odoo, menerapkan otomatisasi Python ORM, validasi bisnis komprehensif, dan sistem keamanan berlapis."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "This module is the heart of your campus system. It manages all academic foundation data, starting from curriculum management, course scheduling, Study Plan (KRS) entry, to grade transcript (KHS) printing. Designed to keep academic processes running smoothly, automatically, and with minimal administrative errors."
-msgstr "Modul ini adalah jantung dari sistem kampus Anda. Ia mengelola seluruh data landasan akademik, mulai dari pengelolaan kurikulum, penjadwalan mata kuliah, pencatatan Rencana Studi (KRS), hingga pencetakan transkrip nilai (KHS). Dirancang untuk menjaga proses akademik berjalan lancar, otomatis, dan dengan kesalahan administratif minimal."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "This system is designed with a layered security hierarchy. Each user can only see and perform actions appropriate to their role."
-msgstr "Sistem ini dirancang dengan hierarki keamanan berlapis. Setiap pengguna hanya dapat melihat dan melakukan tindakan yang sesuai dengan perannya."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "User Roles &amp; Permissions"
-msgstr "Peran Pengguna &amp; Izin"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "When assigning an Academic Advisor, the system automatically filters the list to only show active Lecturers within the same Study Program as the student. No more misassigned roles."
-msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout
@@ -444,11 +100,6 @@ msgstr "✓ (semua)"
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "✓ (anytime)"
 msgstr "✓ (kapan saja)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
-msgid "✓ (only their advised students)"
-msgstr "✓ (hanya siswa yang dinasehati)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
@@ -831,138 +482,8 @@ msgstr "<i class=\"fa fa-info-circle text-info me-2\"/> <strong>Catatan:</strong
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Action:</strong> Admin selects the role from the <code>Academic Role</code> dropdown (Lecturer / PMB Staff / Academic Staff) on the Job form. The system will use this parameter as a logic indicator in the next steps."
-msgstr "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Aksi:</strong> Admin memilih peran dari dropdown <code>Academic Role</code> (Lecturer / PMB Staff / Academic Staff) pada form Jabatan. Sistem akan menggunakan parameter ini sebagai indikator logika pada langkah berikutnya."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Action:</strong> Open the *tab* <strong>PMB/Academic Jurisdiction</strong> on the employee profile, then select the Faculty or Study Program that is within their work scope. Odoo will lock data access according to those territory limits."
-msgstr "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Aksi:</strong> Buka *tab* <strong>PMB/Academic Jurisdiction</strong> pada profil pegawai, lalu pilih Fakultas atau Program Studi yang berada dalam ruang lingkup kerjanya. Odoo akan mengunci akses data sesuai batas wilayah tersebut."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Action:</strong> Staff fills in the biodata, uploads photos, and determines the department/faculty the employee belongs to."
-msgstr "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Aksi:</strong> Staf mengisi biodata, mengunggah foto, dan menentukan departemen/fakultas asal pegawai tersebut."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-lock text-success me-2\"/>Security Jurisdictions"
-msgstr "<i class=\"fa fa-lock text-success me-2\"/>Yurisdiksi Keamanan"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-magic text-dark me-2\"/> <strong>UI Automation:</strong> When staff selects a job position that has the \"Lecturer\" role, the academic profile *Tab* will appear. If the job role is \"PMB Staff\" or \"Academic Staff\", the relevant jurisdiction *Tab* will appear. This form is highly dynamic!"
-msgstr "<i class=\"fa fa-magic text-dark me-2\"/> <strong>Otomatisasi UI:</strong> Saat staf memilih posisi pekerjaan yang memiliki peran \"Lecturer\", *Tab* profil akademik akan muncul. Jika peran jabatannya adalah \"PMB Staff\" atau \"Academic Staff\", *Tab* yurisdiksi yang relevan akan muncul. Formulir ini sangat dinamis!"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-shield text-danger me-2\"/> <strong>Strict Security:</strong> Without a clear jurisdiction, faculty-level staff risk viewing/modifying confidential data of other faculties."
-msgstr "<i class=\"fa fa-shield text-danger me-2\"/> <strong>Keamanan Ketat:</strong> Tanpa yurisdiksi yang jelas, staf tingkat fakultas berisiko melihat/mengubah data rahasia fakultas lain."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-sitemap text-primary me-2\"/>Advisory Hierarchy"
-msgstr "<i class=\"fa fa-sitemap text-primary me-2\"/>Hierarki Penasihat Akademik"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-users me-2\"/> HR &amp; Staff Module"
-msgstr "<i class=\"fa fa-users me-2\"/> Modul SDM &amp; Staf"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-vcard-o text-info me-2\"/>Dynamic Employee Profile UI"
-msgstr "<i class=\"fa fa-vcard-o text-info me-2\"/>UI Profil Pegawai Dinamis"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
 msgid "<span class=\"badge bg-info text-dark position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">2</span>"
 msgstr "<span class=\"badge bg-info text-dark position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">2</span>"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<span class=\"badge bg-warning text-dark position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">3</span>"
-msgstr "<span class=\"badge bg-warning text-dark position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">3</span>"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<strong>Actor:</strong> Campus Operations Manager / HR"
-msgstr "<strong>Aktor:</strong> Manajer Operasional Kampus / HR"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<strong>Actor:</strong> HR Manager"
-msgstr "<strong>Aktor:</strong> Manajer HR"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<strong>Actor:</strong> HR Staff"
-msgstr "<strong>Aktor:</strong> Staf HR"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "Assigning Security Jurisdictions"
-msgstr "Menetapkan Yurisdiksi Keamanan"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "Defines the working territory limits of Registration Staff (PMB) or Academic Staff (TU)."
-msgstr "Menentukan batas wilayah kerja Staf Pendaftaran (PMB) atau Staf Akademik (TU)."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "Employee Profile Creation"
-msgstr "Pembuatan Profil Pegawai"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "Employees with Lecturer status can be linked directly with students as Academic Advisors (PA). This relation triggers their authority to approve KRS."
-msgstr "Pegawai berstatus Dosen dapat ditautkan langsung dengan mahasiswa sebagai Pembimbing Akademik (PA). Relasi ini memicu otoritas mereka untuk menyetujui KRS."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "HR &amp; Staff Module (HR)"
-msgstr "Modul SDM &amp; Staf (HR)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "HR Admin creates the campus organizational structure."
-msgstr "Admin SDM membuat struktur organisasi kampus."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "HR Management Workflow"
-msgstr "Alur Kerja Manajemen SDM"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "Job Positions Setup"
-msgstr "Pengaturan Jabatan"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "Operational access rights (PMB, KRS, KHS) are restricted only to specific Faculty or Study Program levels directly from the employee profile (Jurisdiction)."
-msgstr "Hak akses operasional (PMB, KRS, KHS) dibatasi hanya pada tingkat Fakultas atau Program Studi tertentu langsung dari profil pegawai (Yurisdiksi)."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "Staff enters new employee data into the system."
-msgstr "Staf memasukkan data pegawai baru ke dalam sistem."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "The employee profile form interface changes automatically based on their job role. Lecturers get the NIDN field, while PMB Staff and Academic Staff get different jurisdiction fields."
-msgstr "Antarmuka formulir profil pegawai berubah secara otomatis berdasarkan peran jabatannya. Dosen mendapatkan kolom NIDN, sementara Staf PMB dan Staf Akademik mendapatkan kolom yurisdiksi yang berbeda."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "This module modifies the standard Odoo HR framework (<code>hr.employee</code>), injecting academic-specific capabilities into employee profiles. The system allows you to manage Lecturers, PMB Staff, and Academic Staff (TU) with a data hierarchy fully integrated into other academic modules."
-msgstr "Modul ini memodifikasi kerangka kerja SDM standar Odoo (<code>hr.employee</code>), menyuntikkan kapabilitas khusus akademik ke dalam profil pegawai. Sistem ini memungkinkan Anda mengelola Dosen, Staf PMB, dan Staf Akademik (TU) dengan hierarki data yang terintegrasi penuh ke modul akademik lainnya."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-users me-2\"/> HR &amp; Staff (Employees &amp; Access)"
-msgstr "<i class=\"fa fa-users me-2\"/> Kepegawaian &amp; Hak Akses Staf"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
@@ -971,33 +492,13 @@ msgstr "Modul Kepegawaian (Dosen, Staf &amp; Wilayah Kerja)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "This module manages campus staff and lecturer profiles—including Lecturers, Admissions (PMB) Staff, Academic Staff (TU), and Deans—and controls which Faculty or Study Program data each staff member is allowed to manage."
-msgstr "Modul ini mengelola data dosen dan tenaga kependidikan—termasuk Dosen, Staf PMB, Staf Akademik (TU), dan Dekan—serta mengatur Fakultas atau Program Studi mana saja yang boleh dikelola oleh masing-masing staf."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-vcard-o text-info me-2\"/>Role-Based Employee Form"
-msgstr "<i class=\"fa fa-vcard-o text-info me-2\"/>Formulir Pegawai Sesuai Jabatan"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
 msgid "The employee form automatically shows the right fields based on the selected job role—such as NIDN for Lecturers, or work-area limits for PMB and Academic Staff."
 msgstr "Formulir pegawai otomatis menampilkan kolom sesuai jabatan yang dipilih—seperti NIDN untuk Dosen, atau batas wilayah kerja untuk Staf PMB dan Akademik."
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-sitemap text-primary me-2\"/>Lecturer &amp; Advisor Roles"
-msgstr "<i class=\"fa fa-sitemap text-primary me-2\"/>Peran Dosen &amp; Pembimbing"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
 msgid "Employees registered as Lecturers can be assigned as Academic Advisors (PA), Course Lecturers, or Thesis Supervisors."
 msgstr "Pegawai yang terdaftar sebagai Dosen dapat ditunjuk sebagai Dosen PA, Dosen Pengampu Mata Kuliah, maupun Pembimbing Skripsi."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-lock text-success me-2\"/>Faculty &amp; Program Scope"
-msgstr "<i class=\"fa fa-lock text-success me-2\"/>Batas Wilayah Fakultas &amp; Prodi"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
@@ -1016,16 +517,6 @@ msgstr "Tahap 1: Mengatur Jabatan (Job Positions)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<strong>Who performs this:</strong> HR Manager / System Admin"
-msgstr "<strong>Pelaksana:</strong> Manajer SDM / Admin Sistem"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "Before adding employees, open <strong>Employees → Configuration → Job Positions</strong> and set the <strong>Academic Role</strong> for each position (such as <em>Lecturer</em>, <em>PMB Staff</em>, <em>Academic Staff</em>, or <em>Dean</em>)."
-msgstr "Sebelum menambah data pegawai, buka <strong>Karyawan → Konfigurasi → Jabatan (Job Positions)</strong> lalu pilih <strong>Peran Akademik</strong> pada setiap jabatan (seperti <em>Dosen</em>, <em>Staf PMB</em>, <em>Staf Akademik</em>, atau <em>Dekan</em>)."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
 msgid "If a Job Position does not have an <strong>Academic Role</strong> selected, the system will not show the Lecturer or Jurisdiction tabs on the employee profile, and the person will not appear in Lecturer/Advisor dropdowns."
 msgstr "Jika Jabatan belum diisi <strong>Peran Akademik</strong>, tab profil Dosen atau Wilayah Kerja tidak akan muncul di data pegawai, dan orang tersebut tidak akan muncul di pilihan Dosen/Pembimbing."
 
@@ -1036,18 +527,8 @@ msgstr "Tahap 2: Membuat Profil Pegawai &amp; Dosen"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<strong>Who performs this:</strong> HR Staff"
-msgstr "<strong>Pelaksana:</strong> Staf SDM"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
 msgid "Create the employee record, fill in personal details, choose their Department/Faculty, link their <strong>Related User</strong> account, and select their Job Position."
 msgstr "Buat data pegawai baru, lengkapi biodata, pilih Departemen/Fakultas, hubungkan akun login di kolom <strong>Pengguna Terkait (Related User)</strong>, lalu pilih Jabatannya."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>What happens next:</strong> Choosing a <em>Lecturer</em> job reveals the academic profile fields (such as NIDN and Home Study Program). Choosing <em>PMB Staff</em> or <em>Academic Staff</em> reveals the Jurisdiction tab."
-msgstr "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Yang terjadi selanjutnya:</strong> Memilih jabatan <em>Dosen</em> akan memunculkan kolom akademik (seperti NIDN dan Prodi Asal). Memilih <em>Staf PMB</em> atau <em>Staf Akademik</em> akan memunculkan tab Wilayah Kerja."
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
@@ -1066,16 +547,6 @@ msgstr "Tahap 3: Menentukan Wilayah Kerja (Jurisdiction)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "<strong>Who performs this:</strong> HR Manager / Campus Operations Manager"
-msgstr "<strong>Pelaksana:</strong> Manajer SDM / Manajer Operasional Kampus"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
-msgid "Open the <strong>PMB / Academic Jurisdiction</strong> tab on the employee profile and select which <strong>Faculties</strong> or <strong>Study Programs</strong> that staff member is responsible for."
-msgstr "Buka tab <strong>Wilayah Kerja PMB / Akademik</strong> pada profil pegawai, lalu pilih <strong>Fakultas</strong> atau <strong>Program Studi</strong> yang menjadi tanggung jawabnya."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
 msgid "<strong>Strict Area Limit:</strong> Staff can only view and process applicants, students, KRS, or KHS inside their assigned Faculty/Program."
 msgstr "<strong>Batas Wilayah Ketat:</strong> Staf hanya dapat melihat dan memproses pendaftar, mahasiswa, KRS, maupun KHS di Fakultas/Prodi yang sudah ditetapkan untuknya."
 
@@ -1086,178 +557,13 @@ msgstr "<strong>Jika daftar staf terlihat kosong:</strong> Periksa profil pegawa
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-calendar-check-o text-success me-2\"/> <strong>Automated Academic Year:</strong> Candidates do not need to manually select the Academic Year. The backend controller automatically fetches the currently active Academic Year and attaches it to the candidate's application in the background."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Action:</strong> Committee clicks <strong>Accept</strong>. The status changes to <em>Accepted</em>."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Action:</strong> Committee clicks <strong>Submit</strong> from the <em>Actions</em> menu (Gear Icon) or form view."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> <strong>Action:</strong> If all documents are complete, the committee clicks <strong>Accept</strong>."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-check-circle text-success me-2\"/> Next, the committee continues the review process from within the Odoo backend following the workflow stages above."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-cogs text-success me-2\"/>Document Automation &amp; Validation"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>Restrictions:</strong> Candidates who are already in <em>Accepted</em> or <em>Registered</em> status <strong>cannot</strong> be rejected anymore to prevent accidental cancellation after account creation."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>Strict Validation:</strong> The committee <strong>cannot</strong> proceed to the next stage if there are still mandatory documents that have not been received (Checklist is not 100%)."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-filter text-info me-2\"/> <strong>Dynamic Form Filtering:</strong> The online registration form is equipped with smart JavaScript that automatically filters the available Study Programs based on the selected Faculty. This guarantees error-free data entry from candidates."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-filter text-primary me-2\"/>Smart Navigation (Search Panel)"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-globe text-primary me-2\"/> <strong>URL Access:</strong> Prospective students simply open the page <strong>/admission</strong> (or click PMB Admission on the menu), fill out the online form, and click <strong>Submit Application</strong>. The system automatically creates a new record in Admissions with <em>Draft</em> status."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-graduation-cap me-2\"/> PMB Admission Module"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-id-card text-dark me-2\"/> <strong>Automatic Student ID &amp; Academic Attributes:</strong> The system automatically creates the Student Registration Number (NIM) based on Faculty, Study Program, and Year. It also sets the enrollment generation automatically."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-magic text-dark me-2\"/> <strong>Access Provisioning:</strong> Student accounts are instantly linked with Portal access so they can log in to view schedules or fill out KRS."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-magic text-dark me-2\"/> <strong>Contact Creation (Res.Partner):</strong> Candidate data is automatically migrated into a official Campus Contact database with Faculty and Study Program linked."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-magic text-dark me-2\"/> <strong>Portal Account Creation (Res.Users):</strong> Odoo automatically creates login accounts for students with their Email as the username."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-shield text-danger me-2\"/>Data Security (Row-Level Security)"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-times-circle text-danger me-2\"/> <strong>Action:</strong> Committee clicks <strong>Reject</strong> from the form or <em>Actions</em> menu. The status changes to <em>Rejected</em> and cannot be processed further."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<span class=\"badge bg-danger position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">5</span>"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<span class=\"badge bg-success position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">4</span>"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<span class=\"badge bg-warning text-dark position-absolute\" style=\"left: -15px; top: 0px; font-size: 1rem;\">2</span>"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<strong>Actor:</strong> Automation System (Odoo Backend)"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<strong>Actor:</strong> Candidate / Prospective Student"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<strong>Actor:</strong> PMB Committee"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<strong>Actor:</strong> PMB Committee / Administrator"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Accept / Reject Candidate"
-msgstr "Terima / Tolak Calon"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "Administrator"
 msgstr "Administrator"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Application Rejection (Reject)"
-msgstr "Penolakan Lamaran (Tolak)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Candidate (Public)"
-msgstr "Calon Mahasiswa (Publik)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Candidates who have passed all verifications are now ready to be officially accepted as prospective students."
-msgstr "Kandidat yang telah lolos seluruh verifikasi kini siap diterima secara resmi sebagai calon mahasiswa."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "Document Review"
 msgstr "Verifikasi Dokumen"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Equipped with an interactive *Search Panel* on the left side of the table. The committee can filter thousands of application records with one click by Faculty, Program, or Application Status."
-msgstr "Dilengkapi dengan *Panel Pencarian* interaktif di sisi kiri tabel. Panitia dapat menyaring ribuan data pendaftaran dengan satu klik berdasarkan Fakultas, Program, atau Status Pendaftaran."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Final Registration (Zero-Touch Provisioning)"
-msgstr "Pendaftaran Akhir (Penyediaan Zero-Touch)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Graduation &amp; Acceptance"
-msgstr "Wisuda &amp; Penerimaan"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "If the candidate does not meet the requirements at any stage, for example documents that cannot be verified, the process can be terminated."
-msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
@@ -1271,88 +577,8 @@ msgstr "Modul PMB (Penerimaan Siswa Baru)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Register Student (Create account &amp; Student ID)"
-msgstr "Daftar Pelajar (Buat akun & ID Pelajar)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Register via website (online)"
-msgstr "Daftar melalui website (online)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Registration &amp; Initial Draft"
-msgstr "Pendaftaran &amp; Draf Awal"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Self-Registration via Website (Online)"
-msgstr "Pendaftaran Mandiri melalui Website (Online)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Student Admission Workflow"
-msgstr "Alur Penerimaan Mahasiswa Baru"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "The PMB module also provides a public application page that prospective students can access directly from the campus website without needing to log in first."
-msgstr "Modul PMB juga menyediakan halaman aplikasi publik yang dapat diakses langsung oleh calon mahasiswa dari website kampus tanpa perlu login terlebih dahulu."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "The final stage demonstrating the power of Odoo ERP. When the committee clicks <strong>Register Student</strong>, python code executes in the background without human intervention:"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "The process starts when the candidate fills out the form. Each applicant is automatically assigned a unique Registration Number (e.g. PMB/2026/0001)."
-msgstr "Prosesnya dimulai saat kandidat mengisi formulir. Setiap pemohon secara otomatis diberi Nomor Pendaftaran unik (misalnya PMB/2026/0001)."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "The system blocks acceptance while any required document is still outstanding. Transitions between states are tightly controlled by backend algorithms."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "The system restricts PMB Committee access rights. Committee members can only view and process candidates who apply to the Faculty or Study Program under their responsibility. Candidate privacy is guaranteed."
-msgstr "Sistem membatasi hak akses Komite PMB. Anggota panitia hanya dapat melihat dan memproses calon yang melamar ke Fakultas atau Program Studi yang berada di bawah tanggung jawabnya. Privasi kandidat terjamin."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "This module is designed to digitize and automate the entire student admissions cycle. From filling out application forms to document verification and automatic portal account creation. This module ensures that no data is missed and minimizes human error."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "User Roles &amp; Permissions (PMB)"
-msgstr "Peran Pengguna &amp; Izin (PMB)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "When entering this stage, the system intelligently creates a *Checklist* of required documents (Diploma, ID Card, Photo) based on the candidate's admission path."
-msgstr "Saat memasuki tahap ini, sistem secara cerdas membuat *Daftar Periksa* dokumen yang diperlukan (Ijazah, KTP, Foto) berdasarkan jalur penerimaan kandidat."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "✓ (only their program jurisdictions)"
-msgstr "✓ (hanya yurisdiksi program mereka)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-graduation-cap me-2\"/> PMB Admission (New Students)"
-msgstr "<i class=\"fa fa-graduation-cap me-2\"/> PMB (Penerimaan Mahasiswa Baru)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "This module handles the entire new student admissions process—from online or office registration, document verification, acceptance decisions, up to creating the official Student ID (NIM) and Portal login account."
 msgstr "Modul ini mengelola seluruh proses penerimaan mahasiswa baru—mulai dari pendaftaran online maupun di loket, verifikasi berkas, keputusan kelulusan, hingga pembuatan NIM resmi dan akun login Portal Mahasiswa."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-shield text-danger me-2\"/>Faculty-Scoped Access"
-msgstr "<i class=\"fa fa-shield text-danger me-2\"/>Akses Sesuai Fakultas/Prodi"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
@@ -1361,18 +587,8 @@ msgstr "Panitia PMB hanya melihat dan memproses calon mahasiswa yang mendaftar k
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-filter text-primary me-2\"/>Quick Filtering"
-msgstr "<i class=\"fa fa-filter text-primary me-2\"/>Penyaringan Data Cepat"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "Use the left-hand Search Panel in the Admissions list to filter applicants with one click by Faculty, Study Program, or Status."
 msgstr "Gunakan panel filter di sebelah kiri daftar Pendaftaran untuk menyaring calon mahasiswa dengan satu klik berdasarkan Fakultas, Program Studi, atau Status."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-cogs text-success me-2\"/>Document &amp; Status Checks"
-msgstr "<i class=\"fa fa-cogs text-success me-2\"/>Pemeriksaan Berkas &amp; Status"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
@@ -1396,18 +612,8 @@ msgstr "<strong>Pelaksana:</strong> Calon Mahasiswa (Online) atau Panitia PMB (L
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "The applicant fills in personal data, email, phone, and desired Study Program. The system automatically assigns a unique Registration Number (e.g. <code>PMB/2026/0001</code>) and sets the status to <em>Draft</em>."
-msgstr "Calon mahasiswa mengisi data diri, email, nomor telepon, dan Program Studi pilihan. Sistem otomatis memberikan Nomor Pendaftaran unik (contoh: <code>PMB/2026/0001</code>) dengan status <em>Draf</em>."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "Full name, valid email, chosen Faculty, and Study Program must be filled in before the application can be submitted."
 msgstr "Nama lengkap, email yang valid, Fakultas, dan Program Studi wajib diisi sebelum pendaftaran dapat diajukan."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Click <strong>Submit</strong> when the initial data is ready to move to Document Review."
-msgstr "Klik <strong>Ajukan (Submit)</strong> jika data awal sudah lengkap untuk masuk ke tahap Verifikasi Berkas."
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
@@ -1418,11 +624,6 @@ msgstr "Tahap 2: Verifikasi &amp; Daftar Periksa Berkas"
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "<strong>Who performs this:</strong> PMB Committee"
 msgstr "<strong>Pelaksana:</strong> Panitia PMB"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "When submitted, the system automatically creates a <strong>Document Checklist</strong> (e.g., Diploma, ID Card, Photo) based on the applicant's admission path. Check and mark each submitted document as verified."
-msgstr "Saat diajukan, sistem otomatis membuat <strong>Daftar Periksa Berkas</strong> (misalnya Ijazah, KTP, Pas Foto) sesuai jalur masuk pendaftar. Periksa dan tandai setiap berkas yang sudah diterima."
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
@@ -1476,11 +677,6 @@ msgstr "<strong>Memberikan Akses Portal:</strong> Mahasiswa dapat langsung login
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "An applicant can only be registered once. Make sure the applicant's email is unique and not already used by another portal account."
-msgstr "Satu pendaftar hanya dapat didaftarkan menjadi mahasiswa satu kali. Pastikan email pendaftar unik dan belum dipakai akun portal lain."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "Stage 5: Rejecting an Application"
 msgstr "Tahap 5: Menolak Pendaftaran"
 
@@ -1491,36 +687,6 @@ msgstr "Jika pendaftar tidak memenuhi syarat (misalnya berkas tidak sah atau tid
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<strong>Protected Final Statuses:</strong> Applications that are already <em>Accepted</em> or <em>Registered</em> <strong>cannot</strong> be rejected, preventing accidental cancellation after a Student ID and account have been issued."
-msgstr "<strong>Status Final Dilindungi:</strong> Pendaftaran yang sudah berstatus <em>Diterima</em> atau <em>Terdaftar (Registered)</em> <strong>tidak dapat</strong> ditolak lagi untuk mencegah pembatalan tidak sengaja setelah NIM dan akun dibuat."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Online Self-Registration (Public Website)"
-msgstr "Pendaftaran Mandiri Online (Website Publik)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Prospective students can apply directly from the campus website without logging in first:"
-msgstr "Calon mahasiswa dapat mendaftar langsung melalui website kampus tanpa perlu login terlebih dahulu:"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-globe text-primary me-2\"/> <strong>Step 1 — Open Registration Form:</strong> Go to <strong>/admission</strong> (or click <em>PMB Admission</em> in the top menu), fill in personal details, and click <strong>Submit Application</strong>. A new <em>Draft</em> application is created automatically."
-msgstr "<i class=\"fa fa-globe text-primary me-2\"/> <strong>Langkah 1 — Buka Formulir Pendaftaran:</strong> Buka halaman <strong>/admission</strong> (atau klik menu <em>Pendaftaran PMB</em>), isi data diri, lalu klik <strong>Kirim Pendaftaran</strong>. Data pendaftaran berstatus <em>Draf</em> akan langsung tersimpan."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-filter text-info me-2\"/> <strong>Step 2 — Choosing Faculty &amp; Program:</strong> After choosing a Faculty, the Study Program list automatically narrows down to only programs inside that Faculty so applicants cannot pick a mismatched combination."
-msgstr "<i class=\"fa fa-filter text-info me-2\"/> <strong>Langkah 2 — Memilih Fakultas &amp; Prodi:</strong> Setelah memilih Fakultas, daftar Program Studi otomatis menyaring prodi yang ada di Fakultas tersebut saja agar tidak salah pilih kombinasi."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "<i class=\"fa fa-calendar-check-o text-success me-2\"/> <strong>Step 3 — Active Academic Year:</strong> Applicants do not need to pick the Academic Year—the system automatically links the application to the currently active Academic Year, and the PMB Committee reviews it from the backend."
-msgstr "<i class=\"fa fa-calendar-check-o text-success me-2\"/> <strong>Langkah 3 — Tahun Akademik Otomatis:</strong> Pendaftar tidak perlu memilih Tahun Akademik—sistem otomatis mengaitkan pendaftaran ke Tahun Akademik yang sedang aktif, lalu Panitia PMB melanjutkan proses verifikasi."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "Who Can Do What (PMB Roles)"
 msgstr "Pembagian Tugas &amp; Hak Akses PMB"
 
@@ -1528,11 +694,6 @@ msgstr "Pembagian Tugas &amp; Hak Akses PMB"
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "Applicant (Public)"
 msgstr "Calon Mahasiswa (Publik)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
-msgid "Submit online application (/admission)"
-msgstr "Daftar mandiri via website (/admission)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
@@ -1553,76 +714,6 @@ msgstr "Terima / Tolak pendaftar"
 #: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "Register Student (Create NIM &amp; Account)"
 msgstr "Daftarkan Mahasiswa (Buat NIM &amp; Akun)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<i class=\"fa fa-eye-slash text-dark me-2\"/> <strong>Horizontal Data Isolation (Data Leakage Prevention):</strong> Absolute <em>Domain Filtering</em> is injected at the <em>ORM Query</em> level. Student A cannot perform <em>URL Spoofing</em> (e.g., changing the ID in the URL from /krs/1 to /krs/2) to view Student B's data. Odoo automatically returns an *Error 403 Forbidden* if the document ownership (Partner ID) does not intersect with the current logged-in session."
-msgstr "<i class=\"fa fa-eye-slash text-dark me-2\"/> <strong>Isolasi Data Horizontal (Data Leakage Prevention):</strong> <em>Domain Filtering</em> absolut diinjeksikan pada level <em>ORM Query</em>. Mahasiswa A tidak dapat melakukan <em>URL Spoofing</em> (misal: mengubah ID pada URL dari /krs/1 menjadi /krs/2) untuk melihat data Mahasiswa B. Odoo secara otomatis mengembalikan *Error 403 Forbidden* jika kepemilikan dokumen (Partner ID) tidak beririsan dengan sesi login saat ini."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<i class=\"fa fa-laptop me-2\"/> Campus Portal Module"
-msgstr "<i class=\"fa fa-laptop me-2\"/> Modul Portal Kampus"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<i class=\"fa fa-lock text-dark me-2\"/> Cyber Security &amp; Data Isolation"
-msgstr "<i class=\"fa fa-lock text-dark me-2\"/> Keamanan Cyber &amp; Isolasi Data"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<i class=\"fa fa-shield text-danger me-2\"/> <strong>Encrypted Sessions &amp; Authorization Middleware:</strong> Every URL route (Controller) in this module is fortified by the <code>@http.route(auth='user')</code> decorator. Odoo's <em>Middleware</em> layer redirects anonymous traffic trying to bypass screens and neutralizes *Cross-Site Request Forgery* (CSRF) threats."
-msgstr "<i class=\"fa fa-shield text-danger me-2\"/> <strong>Sesi Terenkripsi &amp; Middleware Otorisasi:</strong> Setiap rute URL (Controller) pada modul ini dibentengi oleh dekorator <code>@http.route(auth='user')</code>. Lapisan <em>Middleware</em> Odoo mengalihkan lalu lintas anonim yang mencoba memotong layar dan menetralkan ancaman *Cross-Site Request Forgery* (CSRF)."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<i class=\"fa fa-star text-warning me-2\"/> Self-Service Operational Steps"
-msgstr "<i class=\"fa fa-star text-warning me-2\"/> Langkah Operasional Self-Service"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "An architectural extension that acts as a Frontend bridge between the Core ERP system and the Student as an End-User. Built on Odoo web controllers, this module prioritizes a smooth User Experience (UX) while maintaining real-time data integrity to and from the main database."
-msgstr "Ekstensi arsitektural yang bertindak sebagai jembatan Frontend antara sistem ERP Core dan Mahasiswa sebagai End-User. Dibangun di atas web controller Odoo, modul ini mengutamakan User Experience (UX) yang mulus sekaligus menjaga integritas data real-time dari dan ke database utama."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Campus Portal Module (Self-Service Frontend)"
-msgstr "Modul Portal Kampus (Self-Service Frontend)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Step 1: Accessing the Student Dashboard"
-msgstr "Langkah 1: Mengakses Dashboard Mahasiswa"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Step 2: Automated KRS Compilation (One-Click Enrollment)"
-msgstr "Langkah 2: Automasi Penyusunan KRS (Pendaftaran Satu Klik)"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Step 3: Real-Time KHS Transcript Monitoring"
-msgstr "Langkah 3: Pemantauan Transkrip KHS Real-Time"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Students log in and are redirected to the <code>/my/home</code> route (Portal My Account) by default. This interface is ergonomically designed to display main metric aggregations, such as current running KRS and grade transcripts."
-msgstr "Mahasiswa login dan diarahkan ke rute <code>/my/home</code> (Portal My Account) secara default. Antarmuka ini dirancang secara ergonomis untuk menampilkan agregasi metrik utama, seperti KRS yang sedang berjalan dan transkrip nilai."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Through the KHS menu, students monitor grade movements in real-time. The <em>Single Source of Truth</em> principle ensures that the second a Lecturer publishes grades in the backend, the grades propagate and display on the student portal screen, minimizing information latency."
-msgstr "Melalui menu KHS, mahasiswa memantau pergerakan nilai secara real-time. Prinsip <em>Single Source of Truth</em> memastikan bahwa saat Dosen mempublikasikan nilai di backend, nilai tersebut merambat dan tampil di layar portal mahasiswa, meminimalkan latensi informasi."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "When a student opens a Draft KRS document, the bottom table dynamically renders all currently offered class schedules (*Available Schedules*). The student interacts via *Point-and-Click* (clicking the <strong>\"Take\"</strong> button) on the desired class. The HTTP request is sent via the <em>Web Controller</em> to the <em>Odoo Backend</em> to bind the data immediately without manual typing. If SKS limits are exceeded, the portal UI blocks it immediately with a *Flash Message*."
-msgstr "Saat mahasiswa membuka dokumen Draft KRS, tabel bawah secara dinamis merender semua jadwal kelas yang ditawarkan saat ini (*Jadwal Tersedia*). Mahasiswa berinteraksi melalui *Point-and-Click* (mengklik tombol <strong>\"Ambil\"</strong>) pada kelas yang diinginkan. Request HTTP dikirim melalui <em>Web Controller</em> ke <em>Odoo Backend</em> untuk mengikat data secara langsung tanpa pengetikan manual. Jika batas SKS terlampaui, UI portal akan langsung memblokirnya dengan *Flash Message*."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<i class=\"fa fa-laptop me-2\"/> Student Portal (Self-Service)"
-msgstr "<i class=\"fa fa-laptop me-2\"/> Portal Mahasiswa (Layanan Mandiri)"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
@@ -1676,43 +767,8 @@ msgstr "Lihat daftar <strong>Jadwal Tersedia</strong> di bagian bawah lalu klik 
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Once your subjects and total SKS are ready, click <strong>Submit KRS</strong> to send it to your Academic Advisor (PA)."
-msgstr "Jika daftar mata kuliah dan total SKS sudah sesuai, klik <strong>Ajukan KRS</strong> untuk mengirimnya ke Dosen PA."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System Rules &amp; Validations (What to do if blocked):</strong>"
-msgstr "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>Aturan &amp; Validasi Sistem (Apa yang harus dilakukan jika tertahan):</strong>"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<strong>Only Editable in Draft / Revision:</strong> You cannot add or remove subjects once the KRS is <em>Submitted</em>, <em>Approved</em>, or <em>Locked</em>. If you need changes after submitting, ask your Academic Advisor to return it for revision."
-msgstr "<strong>Hanya Bisa Diubah Saat Draf / Revisi:</strong> Anda tidak bisa menambah atau menghapus mata kuliah jika KRS sudah berstatus <em>Diajukan</em>, <em>Disetujui</em>, atau <em>Dikunci</em>. Jika perlu perubahan setelah diajukan, minta Dosen PA mengembalikannya untuk direvisi."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
 msgid "<strong>KRS Period Must Be Open:</strong> Students can only edit KRS within the active KRS dates. Outside this period, contact Academic Admin."
 msgstr "<strong>Periode KRS Harus Sedang Buka:</strong> Mahasiswa hanya dapat mengubah KRS dalam rentang tanggal periode KRS aktif. Di luar jadwal tersebut, hubungi Admin Akademik."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<strong>Automatic Checks on \"Take\":</strong> The portal immediately blocks and shows an alert banner if adding a class exceeds your GPA SKS limit, overlaps with another chosen schedule, has a full classroom, or misses a prerequisite subject."
-msgstr "<strong>Pemeriksaan Otomatis Saat Klik \"Ambil\":</strong> Portal langsung menahan dan menampilkan pesan peringatan jika kelas yang dipilih melebihi batas SKS IPK Anda, jadwalnya bentrok, kuota kelas sudah penuh, atau mata kuliah prasyaratnya belum lulus."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Stage 3: Viewing KHS &amp; GPA"
-msgstr "Tahap 3: Melihat KHS &amp; IPK"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Open the <strong>KHS</strong> menu to see your subjects, letter grades, semester GPA (IP), and cumulative GPA (IPK). Grades appear automatically as soon as your lecturer enters them."
-msgstr "Buka menu <strong>KHS</strong> untuk melihat daftar mata kuliah, nilai huruf, IP semester, dan IPK. Nilai akan langsung tampil segera setelah dosen pengampu menginputkannya."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Stage 4: Tracking Thesis &amp; Uploading Yudisium Documents"
-msgstr "Tahap 4: Memantau Skripsi &amp; Unggah Berkas Yudisium"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
@@ -1721,73 +777,8 @@ msgstr "<strong>Pelaksana:</strong> Mahasiswa Tingkat Akhir"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "Open <strong>My Thesis</strong> (<code>/my/thesis</code>) to register your thesis, add consultation progress notes, upload Yudisium clearance documents, and download your Graduation Clearance Sheet PDF once approved."
-msgstr "Buka menu <strong>Skripsi Saya</strong> (<code>/my/thesis</code>) untuk mendaftarkan skripsi, mencatat progres bimbingan, mengunggah berkas yudisium, dan mengunduh Surat Keterangan Lulus/Yudisium (PDF) setelah disetujui."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
-msgid "<i class=\"fa fa-lock text-dark me-2\"/> Student Data Privacy"
-msgstr "<i class=\"fa fa-lock text-dark me-2\"/> Privasi Data Mahasiswa"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
 msgid "Each student account can only view and edit its own KRS, KHS, and Thesis records. If someone tries to open another student's document link directly, the system automatically blocks access so personal academic records stay private."
 msgstr "Setiap akun mahasiswa hanya dapat melihat dan mengelola KRS, KHS, dan Skripsi miliknya sendiri. Jika ada yang mencoba membuka tautan dokumen milik mahasiswa lain, sistem otomatis memblokirnya agar data akademik tetap aman."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<i class=\"fa fa-graduation-cap me-2\"/> Campus Thesis Module"
-msgstr "<i class=\"fa fa-graduation-cap me-2\"/> Modul Skripsi &amp; Wisuda"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<i class=\"fa fa-sitemap text-info me-2\"/> End-to-End Thesis &amp; Yudisium Workflow"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Curriculum Prerequisite (Research Methodology):</strong> Only students who have passed a Research Methodology subject in their KHS may register a thesis."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Nearest Graduation Schedule:</strong> Final Dean approval marks the student as Graduated and automatically assigns the nearest open Wisuda batch."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Proposal Stage:</strong> Students log consultation progress until the Primary Supervisor approves the proposal."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Supervisor Selection &amp; Approval:</strong> Students pick a Primary Supervisor (and optional Co-Supervisor). Assigned lecturers approve or reject with feedback."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Thesis Course Gate:</strong> Proceeding to the Thesis Stage requires enrolling in a Thesis subject in an Approved or Locked KRS."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Yudisium Filing &amp; Sequential Approval:</strong> Once the thesis is approved and required documents are verified, clearance runs sequentially: <em>Thesis Supervisor → Academic Advisor (PA) → Dean of Faculty</em>."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "Campus Thesis &amp; Graduation Module"
-msgstr "Modul Skripsi &amp; Wisuda Kampus"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "Manages the full academic lifecycle from Research Methodology prerequisite verification, supervisor approval, proposal &amp; thesis progress logs, sequential Yudisium clearance, to nearest Graduation (Wisuda) assignment."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<i class=\"fa fa-graduation-cap me-2\"/> Thesis, Yudisium &amp; Graduation"
-msgstr "<i class=\"fa fa-graduation-cap me-2\"/> Skripsi, Yudisium &amp; Wisuda"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
@@ -1821,11 +812,6 @@ msgstr "Masukkan rencana <strong>Judul Skripsi</strong>, pilih <strong>Pembimbin
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System Rules &amp; Validations (What to check if blocked):</strong>"
-msgstr "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>Aturan &amp; Validasi Sistem (Apa yang harus dicek jika tertahan):</strong>"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
 msgid "<strong>Active Student Only:</strong> Only students with <em>Active</em> status can register a thesis."
 msgstr "<strong>Khusus Mahasiswa Aktif:</strong> Hanya mahasiswa berstatus <em>Aktif</em> yang dapat mendaftarkan skripsi."
 
@@ -1846,26 +832,6 @@ msgstr "Tahap 2: Persetujuan atau Penolakan oleh Dosen Pembimbing"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Who performs this:</strong> Primary Thesis Supervisor (Lecturer)"
-msgstr "<strong>Pelaksana:</strong> Dosen Pembimbing Utama Skripsi"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "The assigned Primary Supervisor reviews the request and clicks <strong>Approve</strong> to open the Proposal stage, or <strong>Reject</strong> with a written reason."
-msgstr "Dosen Pembimbing Utama meninjau pengajuan lalu klik <strong>Setujui</strong> untuk masuk ke tahap Proposal, atau klik <strong>Tolak</strong> disertai alasan tertulis."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>If Rejected:</strong> The student or Admin can click <strong>Reset to Draft</strong>, revise the title or choose a different supervisor, and submit again."
-msgstr "<strong>Jika Ditolak:</strong> Mahasiswa atau Admin dapat klik <strong>Kembalikan ke Draf</strong>, memperbaiki judul atau memilih pembimbing lain, lalu mengajukan ulang."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Access Check:</strong> Only the assigned Primary Supervisor (or Admin) can approve or reject the request."
-msgstr "<strong>Aturan Akses:</strong> Hanya Pembimbing Utama yang ditunjuk (atau Admin) yang dapat menyetujui atau menolak pengajuan."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
 msgid "Stage 3: Proposal Stage &amp; Progress Logs"
 msgstr "Tahap 3: Tahap Proposal &amp; Catatan Bimbingan"
 
@@ -1878,11 +844,6 @@ msgstr "<strong>Pelaksana:</strong> Mahasiswa (mencatat progres) &amp; Pembimbin
 #: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
 msgid "During the Proposal stage, the student records consultation milestones, notes, completion percentage, and optional file attachments. The supervisor reviews each log (<em>Approved</em> or <em>Needs Revision</em>) and clicks <strong>Approve Proposal</strong> when ready."
 msgstr "Pada tahap Proposal, mahasiswa mencatat tahapan bimbingan, catatan, persentase progres, serta lampiran berkas. Pembimbing meninjau setiap catatan (<em>Disetujui</em> atau <em>Perlu Revisi</em>) dan klik <strong>Setujui Proposal</strong> jika sudah siap."
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>File Upload Rules:</strong> Uploaded files must not be empty and cannot exceed <strong>10 MB</strong>."
-msgstr "<strong>Aturan Unggah Berkas:</strong> Berkas yang diunggah tidak boleh kosong dan ukurannya maksimal <strong>10 MB</strong>."
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
@@ -1908,16 +869,6 @@ msgstr "Mahasiswa melanjutkan pencatatan bimbingan dan penyusunan naskah skripsi
 #: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
 msgid "Stage 5: Yudisium Documents &amp; 3-Step Sequential Clearance"
 msgstr "Tahap 5: Pemberkasan Yudisium &amp; Persetujuan Berjenjang 3 Tahap"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Who performs this:</strong> Student / Admin (uploads documents), then Supervisor → Academic Advisor (PA) → Faculty Dean"
-msgstr "<strong>Pelaksana:</strong> Mahasiswa / Admin (unggah berkas), lalu Pembimbing Skripsi → Dosen PA → Dekan Fakultas"
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
-msgid "<strong>Document Filing:</strong> Upload all required Yudisium clearance documents (via Portal or Backend) and verify them, then submit for Yudisium approval."
-msgstr "<strong>Pemberkasan Dokumen:</strong> Unggah seluruh berkas syarat yudisium (lewat Portal atau Sistem) dan lakukan verifikasi, lalu ajukan untuk persetujuan yudisium."
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs

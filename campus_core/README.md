@@ -66,7 +66,7 @@ database whose name does not match it is not served over HTTP at all, so the
 site comes up blank with no error.
 
 The demo data is a campus that works: two faculties, five programmes, a
-curriculum with a real prerequisite chain, two terms, thirteen students, every
+curriculum with a real prerequisite chain, two terms, twelve students, every
 workflow state occupied. It is built through `action_submit`, so it refuses to
 load if the credit cap, the prerequisites, the seat quota or the timetable
 clash check breaks — it doubles as a smoke test. They are the reason several of the fixes in this history are safe to

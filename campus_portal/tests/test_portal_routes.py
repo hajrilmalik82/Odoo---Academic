@@ -211,6 +211,24 @@ class TestPortalRoutes(CampusHttpCommon):
         self.assertIn(report_resp.status_code, (302, 303))
         self.assertIn('/my/krs', report_resp.headers.get('Location', ''))
 
+        # IDOR protection on another student's KHS report & transcript download.
+        theirs_approved = self._make_krs(student=other, year=self.year, schedules=self.schedule)
+        theirs_approved.action_submit()
+        theirs_approved.action_approve()
+        theirs_approved.action_lock()
+        other_khs = self.env['academic.khs'].search([
+            ('student_id', '=', other.id),
+            ('academic_year_id', '=', self.year.id),
+        ], limit=1)
+        self.assertTrue(other_khs)
+        for khs_url in (
+            '/my/khs/%s/report?download=1' % other_khs.id,
+            '/my/khs/%s/transcript?download=1' % other_khs.id,
+        ):
+            khs_resp = self._get(khs_url, allow_redirects=False)
+            self.assertIn(khs_resp.status_code, (302, 303))
+            self.assertIn('/my/khs', khs_resp.headers.get('Location', ''))
+
         line_id = theirs.line_ids[:1].id
         for url, payload in (
             ('/my/krs/%s/add_line' % theirs.id, {'csrf_token': token, 'schedule_id': str(self.schedule_retake.id)}),
