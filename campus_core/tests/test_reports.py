@@ -1,6 +1,9 @@
+from lxml import html as lxml_html
+
+from odoo import Command
 from odoo.tests.common import tagged
 
-from .common import CampusCommon
+from .common import TAG, CampusCommon
 
 
 @tagged('post_install', '-at_install')
@@ -23,8 +26,11 @@ class TestCampusReports(CampusCommon):
         ], limit=1)
         return krs, khs
 
-    def _render(self, xmlid, records):
-        html, _kind = self.env['ir.actions.report']._render_qweb_html(xmlid, records.ids)
+    def _render(self, xmlid, records, user=None):
+        report_model = self.env['ir.actions.report']
+        if user is not None:
+            report_model = report_model.with_user(user)
+        html, _kind = report_model._render_qweb_html(xmlid, records.ids)
         return html.decode() if isinstance(html, bytes) else html
 
     def test_all_three_reports_render(self):
@@ -36,6 +42,23 @@ class TestCampusReports(CampusCommon):
         ):
             with self.subTest(report=xmlid):
                 self.assertIn(self.student.name, self._render(xmlid, records))
+
+    def test_all_three_reports_render_for_portal_student(self):
+        """Portal students must be able to render their own KRS, KHS, and Transcript."""
+        krs, khs = self._locked()
+        portal_user = self.env['res.users'].create({
+            'name': '%s Portal Report' % TAG,
+            'login': 'zz.portal.report.test',
+            'partner_id': self.student.id,
+            'group_ids': [Command.set([self.env.ref('base.group_portal').id])],
+        })
+        for xmlid, records in (
+            ('campus_core.action_report_krs', krs),
+            ('campus_core.action_report_khs', khs),
+            ('campus_core.action_report_transcript', khs),
+        ):
+            with self.subTest(report=xmlid):
+                self.assertIn(self.student.name, self._render(xmlid, records, user=portal_user))
 
     def test_the_shared_header_and_signatures_are_on_the_documents(self):
         """They were written out verbatim in each file and had already drifted."""
@@ -52,7 +75,7 @@ class TestCampusReports(CampusCommon):
         _krs, khs = self._locked()
         body = self._render('campus_core.action_report_transcript', khs)
         for band in self.env['academic.grade.scale']._get_scale_rows():
-            self.assertIn(band['letter'], body)
+            self.assertIn(band['range'], body)
 
     def test_a_real_zero_is_printed_as_zero_not_as_a_dash(self):
         """0.0 is falsy, so the score column printed "-" while the letter column
@@ -60,7 +83,9 @@ class TestCampusReports(CampusCommon):
         _krs, khs = self._locked()
         khs.line_ids[0].write({'numeric_grade': 0.0, 'is_graded': True})
         body = self._render('campus_core.action_report_khs', khs)
-        self.assertIn('0.0', body)
+        doc = lxml_html.fromstring(body)
+        tbody_cells = [cell.text_content().strip() for cell in doc.xpath('//tbody//td')]
+        self.assertIn('0.0', tbody_cells)
 
     def test_each_report_downloads_under_its_own_name(self):
         """One definition drives the backend Print button and the portal

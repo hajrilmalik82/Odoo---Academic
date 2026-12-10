@@ -1,5 +1,9 @@
+from psycopg2 import IntegrityError
+
+from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests.common import tagged
+from odoo.tools import mute_logger
 
 from .common import CampusCommon
 
@@ -133,3 +137,35 @@ class TestGpa(CampusCommon):
         line.write({'numeric_grade': 0.0})
         self.assertTrue(line.is_graded)
         self.assertEqual(line.letter_grade, 'E')
+
+    def test_out_of_bounds_grade_and_locked_khs_are_rejected(self):
+        _krs, khs = self._locked_krs_with_khs()
+        line = khs.line_ids[0]
+        for bad_score in (-1.0, 100.5):
+            with mute_logger('odoo.sql_db'), self.assertRaises(IntegrityError), self.env.cr.savepoint():
+                line.write({'numeric_grade': bad_score})
+                line.flush_recordset()
+
+        khs.action_lock_khs()
+        staff_user = self.env['res.users'].create({
+            'name': 'ZZTEST Staf Locked KHS',
+            'login': 'zz.staf.locked.khs.test',
+            'group_ids': [Command.set([
+                self.env.ref('base.group_user').id,
+                self.env.ref('campus_core.group_campus_academic_staff').id,
+            ])],
+        })
+        if 'campus.jurisdiction' in self.env:
+            staff_emp = self.env['hr.employee'].create({
+                'name': 'ZZTEST Staf Locked KHS Emp',
+                'academic_role': 'academic',
+                'user_id': staff_user.id,
+            })
+            self.env['campus.jurisdiction'].create({
+                'employee_id': staff_emp.id,
+                'scope': 'academic',
+                'all_faculties': True,
+                'all_programs': True,
+            })
+        with self.assertRaises(ValidationError):
+            line.with_user(staff_user).write({'numeric_grade': 90.0})

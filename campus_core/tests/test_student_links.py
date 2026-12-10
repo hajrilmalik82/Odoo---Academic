@@ -69,7 +69,7 @@ class TestStudentLinks(CampusCommon):
     def test_a_transcript_may_not_be_created_from_here(self):
         """It is generated from a locked plan in academic_krs.py. New here
         would make an empty one that no plan accounts for."""
-        self.assertFalse(self.student.action_open_khs()['context'].get('create'))
+        self.assertIs(self.student.action_open_khs()['context'].get('create'), False)
 
     # --- the wiring -------------------------------------------------------
 

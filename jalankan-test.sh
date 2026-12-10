@@ -43,38 +43,23 @@ PORT="${TEST_PORT:-8099}"
 
 DB=""
 MODULES="$SEMUA_MODUL"
-MODE="backend"
-
-ARGS=()
-for arg in "$@"; do
-    case "$arg" in
-        --backend) MODE="backend" ;;
-        --ui) MODE="ui" ;;
-        --all) MODE="all" ;;
-        *) ARGS+=("$arg") ;;
-    esac
-done
-set -- "${ARGS[@]+"${ARGS[@]}"}"
 
 cara_pakai() {
     cat <<PESAN
-Pakai: ./jalankan-test.sh -d <database> [-u <modul,modul>] [--backend | --ui | --all]
+Pakai: ./jalankan-test.sh -d <database> [-u <modul,modul>] [-p <port>]
 
-  -d         database yang dipakai (wajib)
-  -u         modul yang di-upgrade dan diuji
-             bawaan: semua enam modul
-             pilihan: campus_core campus_website campus_employees campus_pmb campus_portal campus_thesis
-  --backend  jalankan test backend & route saja (bawaan)
-  --ui       jalankan test UI browser (Odoo Tour) saja
-  --all      jalankan test backend + UI browser sekaligus
-  -p         port HTTP untuk test (bawaan $PORT)
-  -h         tampilkan bantuan ini
+  -d  database yang dipakai (wajib)
+  -u  modul yang di-upgrade dan diuji
+      bawaan: semua enam modul
+      pilihan: campus_core campus_website campus_employees campus_pmb campus_portal campus_thesis
+      opsional: campus_portfolio_demo
+  -p  port HTTP untuk test (bawaan $PORT)
+  -h  tampilkan bantuan ini
 
 Contoh:
   ./jalankan-test.sh -d academic-19
-  ./jalankan-test.sh -d academic-19 --ui
-  ./jalankan-test.sh -d academic-19 -u campus_employees --ui
-  ./jalankan-test.sh -d academic-19 --all
+  ./jalankan-test.sh -d academic-19 -u campus_core
+  ./jalankan-test.sh -d academic-19 -u campus_core,campus_portal
 PESAN
 }
 
@@ -123,7 +108,6 @@ done
 
 echo "database : $DB"
 echo "modul    : $MODULES"
-echo "mode     : $MODE"
 
 if [ "$MODULES" != "$SEMUA_MODUL" ]; then
     echo "catatan  : hanya modul di atas yang diuji - jalankan tanpa -u sebelum commit"
@@ -229,16 +213,5 @@ jalankan_fase() {
 }
 
 OVERALL_EXIT=0
-case "$MODE" in
-    backend)
-        jalankan_fase "BACKEND (BE)" "standard,-campus_ui" || OVERALL_EXIT=$?
-        ;;
-    ui)
-        jalankan_fase "UI (BROWSER TOUR)" "campus_ui" || OVERALL_EXIT=$?
-        ;;
-    all)
-        jalankan_fase "BACKEND (BE)" "standard,-campus_ui" || OVERALL_EXIT=$?
-        jalankan_fase "UI (BROWSER TOUR)" "campus_ui" || OVERALL_EXIT=$?
-        ;;
-esac
+jalankan_fase "BACKEND (BE)" "standard" || OVERALL_EXIT=$?
 exit "$OVERALL_EXIT"

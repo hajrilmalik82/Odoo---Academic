@@ -215,6 +215,21 @@ class TestPublicAdmissionApi(CampusHttpCommon):
         limited = self._submit(email='zz.rl3@contoh.test')
         self.assertEqual(limited.status_code, 429)
 
+    def test_oversized_json_payload_returns_400(self):
+        oversized = json.dumps({
+            'fullName': '%s Oversized' % TAG,
+            'email': 'zz.oversized@contoh.test',
+            'studyProgramId': str(self.program.id),
+            'padding': 'X' * 20000,
+        }).encode('utf-8')
+        resp = self.url_open(
+            '/api/admission/submit',
+            data=oversized,
+            headers={'Content-Type': 'application/json'},
+        )
+        self.assertEqual(resp.status_code, 400)
+        self.assertFalse(self._admission('zz.oversized@contoh.test'))
+
 
 @tagged('post_install', '-at_install')
 class TestPmbMenu(CampusHttpCommon):

@@ -238,14 +238,22 @@ class TestThesisPortal(ThesisFixtureMixin, CampusHttpCommon):
         )
         self.assertEqual(thesis.progress_line_ids[:1].attachment_filename, 'bab1.pdf')
 
-        # Advance to yudisium_docs, verify doc, then re-upload -> received must reset to False
+        # Advance to yudisium_docs, verify doc, test Yudisium return reason visibility,
+        # then re-upload -> received must reset to False
         thesis.with_user(self.supervisor_user).action_approve_proposal()
         thesis.with_user(self.supervisor_user).action_approve_thesis()
         doc = thesis.yudisium_document_ids[:1]
         thesis.yudisium_document_ids.write({'received': True})
         self.assertTrue(thesis.documents_complete)
 
-        csrf = self._csrf_token(self.url_open('/my/thesis/%s' % thesis.id).text)
+        thesis.action_submit_yudisium()
+        thesis.with_user(self.supervisor_user).action_yudisium_return_to_docs(
+            reason='Signature page missing on manuscript',
+        )
+        returned_html = self.url_open('/my/thesis/%s' % thesis.id).text
+        self.assertIn('Signature page missing on manuscript', returned_html)
+
+        csrf = self._csrf_token(returned_html)
         self.url_open(
             '/my/thesis/%s/upload_document/%s' % (thesis.id, doc.id),
             data={'csrf_token': csrf},

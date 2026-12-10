@@ -67,7 +67,14 @@ class TestCampusSecurity(CampusCommon):
         krs.action_submit()
         krs.action_approve()
         krs.action_lock()
-        admin = self.env.ref('base.user_admin')
+        admin = self.env['res.users'].create({
+            'name': '%s Pure Campus Admin' % TAG,
+            'login': 'zz.pure.campus.admin.test',
+            'group_ids': [Command.set([
+                self.internal_group.id,
+                self.env.ref('campus_core.group_campus_administrator').id,
+            ])],
+        })
         total = self.env['academic.khs.line'].sudo().search_count([])
         visible = self.env['academic.khs.line'].with_user(admin).search_count([])
         self.assertEqual(visible, total)
@@ -135,7 +142,7 @@ class TestCampusSecurity(CampusCommon):
         self.assertNotIn('edit="False"', arch)
 
         line = khs.line_ids[:1]
-        khs.with_user(self.lecturer_user).write({'line_ids': [(1, line.id, {'numeric_grade': 85.0})]})
+        khs.with_user(self.lecturer_user).write({'line_ids': [Command.update(line.id, {'numeric_grade': 85.0})]})
         self.assertEqual(line.numeric_grade, 85.0)
         self.assertTrue(line.is_graded)
         self.assertGreater(khs.term_gpa, 0.0)
@@ -143,7 +150,7 @@ class TestCampusSecurity(CampusCommon):
         with self.assertRaises(AccessError):
             khs.with_user(self.lecturer_user).write({'name': 'HACK'})
         with self.assertRaises(AccessError):
-            khs.with_user(self.lecturer_user).write({'line_ids': [(2, line.id)]})
+            khs.with_user(self.lecturer_user).write({'line_ids': [Command.delete(line.id)]})
 
     def test_lecturer_can_read_course_packages_and_cannot_spoof_khs_credits(self):
         package = self.env['academic.course.package'].create({
@@ -318,3 +325,23 @@ class TestCampusSecurity(CampusCommon):
         ], limit=1)
         with self.assertRaises(AccessError):
             khs.line_ids[:1].with_user(staff_user).write({'khs_id': other_khs.id})
+
+    def test_staff_and_lecturer_master_data_boundaries(self):
+        """Staff TU is read-only on curriculum/policy master data; lecturers cannot alter master data."""
+        staff_user = self.env['res.users'].create({
+            'name': '%s Staf Master ACL' % TAG,
+            'login': 'zz.staf.master.acl.test',
+            'group_ids': [Command.set([
+                self.internal_group.id,
+                self.env.ref('campus_core.group_campus_academic_staff').id,
+            ])],
+        })
+        for model_name in ('academic.subject', 'academic.credit.limit', 'academic.grade.scale'):
+            Model = self.env[model_name].with_user(staff_user)
+            self.assertTrue(Model.has_access('read'), "%s should be readable by staff" % model_name)
+            self.assertFalse(Model.has_access('write'), "%s must be read-only for staff" % model_name)
+            self.assertFalse(Model.has_access('create'), "%s must not be creatable by staff" % model_name)
+        for model_name in ('academic.faculty', 'academic.program', 'academic.subject'):
+            Model = self.env[model_name].with_user(self.lecturer_user)
+            self.assertFalse(Model.has_access('write'), "%s must not be writable by lecturer" % model_name)
+            self.assertFalse(Model.has_access('create'), "%s must not be creatable by lecturer" % model_name)
