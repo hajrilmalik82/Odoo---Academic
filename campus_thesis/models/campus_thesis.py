@@ -368,8 +368,9 @@ class CampusThesis(models.Model):
     @api.constrains('supervisor_id', 'co_supervisor_id', 'program_id')
     def _check_supervisors_valid(self):
         for record in self:
+            is_historical = record.state in ('graduated', 'cancelled')
             if record.supervisor_id:
-                if not record.supervisor_id.active:
+                if not is_historical and not record.supervisor_id.active:
                     raise ValidationError(self.env._(
                         "Primary Supervisor %(name)s is archived and cannot be assigned.",
                         name=record.supervisor_id.name,
@@ -386,7 +387,7 @@ class CampusThesis(models.Model):
                         program=record.program_id.display_name,
                     ))
             if record.co_supervisor_id:
-                if not record.co_supervisor_id.active:
+                if not is_historical and not record.co_supervisor_id.active:
                     raise ValidationError(self.env._(
                         "Co-Supervisor %(name)s is archived and cannot be assigned.",
                         name=record.co_supervisor_id.name,

@@ -16,7 +16,7 @@
             <div class="tab-pane fade" id="content-employee" role="tabpanel" aria-labelledby="tab-employee">
                 <section class="mb-5">
                     <div class="d-flex align-items-center mb-4">
-                        <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm">
+                        <div class="campus-doc-icon flex-shrink-0 bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm">
                             <i class="fa fa-users"/>
                         </div>
                         <h2 class="fw-bold mb-0 text-info">HR &amp; Staff Module (Employees &amp; Work Scope)</h2>

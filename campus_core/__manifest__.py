@@ -1,5 +1,5 @@
 {
-    'name': 'Campus academic',
+    'name': 'Campus Academic',
     'version': '19.0.1.0.0',
     'summary': 'Core Module for University ERP (SIAKAD)',
     'description': 'Master Facilities, Institutions, KRS Management, and Smart Scheduling.',
@@ -47,7 +47,7 @@
         'demo/campus_demo_study_plans.xml',
     ],
     # Indonesian is asked for explicitly now that the source strings are
-    # English; see _set_campus_language in __init__.py. The WEBSITE's language
+    # English; see _load_campus_translation in __init__.py. The WEBSITE's language
     # is set by campus_website, which is the module that owns the site.
     'post_init_hook': 'post_init_hook',
     'installable': True,

@@ -118,6 +118,13 @@ class CampusThesisProgress(models.Model):
                     ))
         return super().write(vals)
 
+    def unlink(self):
+        if not self.env.su and self.filtered(lambda line: line.thesis_id.state == 'graduated'):
+            raise ValidationError(self.env._(
+                "Guidance progress logs on a graduated thesis cannot be deleted."
+            ))
+        return super().unlink()
+
     def _set_review_state(self, new_state):
         """Record supervisor review decision, reviewer, and timestamp."""
         self._check_supervisor_review_permission()

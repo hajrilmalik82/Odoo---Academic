@@ -1,14 +1,15 @@
 from odoo import api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import float_compare
 
 
 class AcademicKhs(models.Model):
     _name = 'academic.khs'
     _description = 'Academic Transcript (KHS)'
-    _order = 'create_date desc'
+    _order = 'create_date desc, id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char(string='KHS Number', required=True, copy=False, readonly=True, default=lambda self: 'New')
+    name = fields.Char(string='KHS Number', required=True, copy=False, readonly=True, default='New')
     student_id = fields.Many2one('res.partner', string='Student', required=True, domain=[('is_student', '=', True)], ondelete='restrict', index=True)
     academic_year_id = fields.Many2one('academic.year', string='Academic Year', required=True, ondelete='restrict', index=True)
     state = fields.Selection([
@@ -193,7 +194,7 @@ class AcademicKhs(models.Model):
         """Sum credits of passed lines using float-safe threshold comparison."""
         return sum(
             line.credits for line in transcript_lines
-            if line.grade_points >= pass_point - 1e-6
+            if float_compare(line.grade_points, pass_point, precision_digits=2) >= 0
         )
 
     @api.constrains('student_id')
@@ -472,7 +473,7 @@ class AcademicKhsLine(models.Model):
             was_graded, old_score, old_letter = previous_grades.get(line.id, (False, 0.0, ''))
             if not was_graded:
                 continue
-            if line.is_graded != was_graded or line.numeric_grade != old_score:
+            if line.is_graded != was_graded or float_compare(line.numeric_grade, old_score, precision_digits=2) != 0:
                 new_desc = (
                     self.env._("%(score).2f (%(letter)s)") % {
                         'score': line.numeric_grade,

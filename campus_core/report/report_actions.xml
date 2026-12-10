@@ -7,6 +7,7 @@
         <field name="model">academic.krs</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">campus_core.report_krs_document</field>
+        <field name="report_file">campus_core.report_krs_document</field>
 
         <!-- One definition. The model method is what the portal download uses
              through _show_report, so calling it here keeps the backend Print
@@ -22,6 +23,7 @@
         <field name="model">academic.khs</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">campus_core.report_khs_document</field>
+        <field name="report_file">campus_core.report_khs_document</field>
 
         <field name="print_report_name">object._get_report_base_filename()</field>
         <field name="binding_model_id" ref="model_academic_khs"/>
@@ -34,6 +36,7 @@
         <field name="model">academic.khs</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">campus_core.report_transcript_document</field>
+        <field name="report_file">campus_core.report_transcript_document</field>
 
         <field name="print_report_name">object.with_context(campus_transcript_filename=True)._get_report_base_filename()</field>
         <field name="binding_model_id" ref="model_academic_khs"/>

@@ -9,7 +9,7 @@ class CampusThesisRejectWizard(models.TransientModel):
     _description = 'Thesis Rejection / Return Wizard'
 
     thesis_id = fields.Many2one(
-        'campus.thesis', string='Thesis', required=True, readonly=True,
+        'campus.thesis', string='Thesis', required=True, readonly=True, ondelete='cascade',
     )
     mode = fields.Selection([
         ('supervisor_reject', 'Reject Supervision / Proposal'),

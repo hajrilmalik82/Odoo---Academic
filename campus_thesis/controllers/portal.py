@@ -230,9 +230,6 @@ class CampusThesisPortal(CustomerPortal):
             if thesis.state == 'proposal_approved'
             else False
         )
-        proposal_logs = thesis.progress_line_ids.filtered(lambda l: l.stage == 'proposal')
-        thesis_logs = thesis.progress_line_ids.filtered(lambda l: l.stage == 'thesis')
-
         has_campus_portal = 'campus_portal' in request.env.registry._init_modules
         values = self._prepare_portal_layout_values()
         values.update({
@@ -241,8 +238,6 @@ class CampusThesisPortal(CustomerPortal):
             'primary_lecturers': primary_lecturers,
             'co_lecturers': co_lecturers,
             'thesis_course_enrolled': thesis_course_enrolled,
-            'proposal_logs': proposal_logs,
-            'thesis_logs': thesis_logs,
             'page_name': 'thesis_detail',
             'error': flash['error'],
             'success': flash['success'],
@@ -417,7 +412,7 @@ class CampusThesisPortal(CustomerPortal):
             _("Yudisium submitted for sequential approval (Supervisor -> Advisor -> Dean)."),
         )
 
-    @http.route(['/my/thesis/<int:thesis_id>/report'], type='http', auth='user', website=True)
+    @http.route(['/my/thesis/<int:thesis_id>/report'], type='http', auth='user', website=True, readonly=True)
     def portal_my_thesis_report(self, thesis_id, report_type='pdf', download=False, **kw):
         thesis = self._get_own_thesis(thesis_id)
         if not thesis:

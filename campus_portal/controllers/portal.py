@@ -11,7 +11,7 @@ from odoo.addons.campus_core.portal_utils import (
     redirect_with_error as _redirect_with_error,
     report_errors_to as _shared_report_errors_to,
 )
-from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 
@@ -113,7 +113,7 @@ class CampusPortal(CustomerPortal):
 
         KrsObj = request.env['academic.krs'].sudo()
         total = KrsObj.search_count(domain)
-        pager = request.website.pager(
+        pager = portal_pager(
             url='/my/krs',
             total=total,
             page=page,
@@ -213,7 +213,8 @@ class CampusPortal(CustomerPortal):
         )
         try:
             max_credits = krs._get_max_credits_allowed()
-        except ValidationError:
+        except ValidationError as err:
+            _logger.warning("Could not compute max_credits for KRS %s: %s", krs.id, err)
             max_credits = 0
         values = self._prepare_portal_layout_values()
         values.update({
@@ -344,7 +345,7 @@ class CampusPortal(CustomerPortal):
 
         KhsObj = request.env['academic.khs'].sudo()
         total = KhsObj.search_count(domain)
-        pager = request.website.pager(
+        pager = portal_pager(
             url='/my/khs',
             total=total,
             page=page,

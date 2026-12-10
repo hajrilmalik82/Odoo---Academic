@@ -30,8 +30,8 @@
                     </notebook>
                 </sheet>
                 <footer>
-                    <button string="Assign Schedule" name="action_assign_schedule" type="object" class="oe_highlight" icon="fa-check"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel" icon="fa-times"/>
+                    <button string="Assign Schedule" name="action_assign_schedule" type="object" class="btn-primary" data-hotkey="q" icon="fa-check"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="z" icon="fa-times"/>
                 </footer>
             </form>
         </field>
@@ -42,5 +42,6 @@
         <field name="res_model">assign.schedule.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
+        <field name="group_ids" eval="[Command.set([ref('campus_core.group_campus_academic_staff'), ref('campus_core.group_campus_administrator')])]"/>
     </record>
 </odoo>

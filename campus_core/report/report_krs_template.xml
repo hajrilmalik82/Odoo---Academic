@@ -33,14 +33,7 @@
                             <tr>
                                 <td style="padding: 3px 0;">Status</td>
                                 <td>:</td>
-                                <td>
-                                    <t t-if="o.state == 'draft'">Draft</t>
-                                    <t t-if="o.state == 'submitted'">Waiting for Approval</t>
-                                    <t t-if="o.state == 'approved'">Approved</t>
-                                    <t t-if="o.state == 'revision'">Needs Revision</t>
-                                    <t t-if="o.state == 'rejected'">Rejected</t>
-                                    <t t-if="o.state == 'locked'">Locked</t>
-                                </td>
+                                <td><span t-field="o.state"/></td>
                                 <td style="padding: 3px 0;">KRS No.</td>
                                 <td>:</td>
                                 <td><t t-out="o.name"/></td>

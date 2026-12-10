@@ -47,7 +47,7 @@ class CampusThesisDocument(models.Model):
 
     _name = 'campus.thesis.document'
     _description = 'Thesis Yudisium Document Checklist'
-    _order = 'thesis_id, document_type'
+    _order = 'thesis_id, sequence, id'
 
     @api.model
     def _document_type_selection(self):
@@ -63,23 +63,24 @@ class CampusThesisDocument(models.Model):
 
     @api.model
     def _default_document_specs(self):
-        """Return [(document_type, required)] from Yudisium document configuration."""
+        """Return [(document_type, required, sequence)] from Yudisium document configuration."""
         requirements = self.env['campus.thesis.requirement'].sudo().search([])
         if not requirements:
             return [
-                (doc_type, True)
-                for doc_type in (
+                (doc_type, True, (idx + 1) * 10)
+                for idx, doc_type in enumerate((
                     'final_manuscript',
                     'library_clearance',
                     'tuition_clearance',
                     'temporary_transcript',
-                )
+                ))
             ]
-        return [(req.document_type, req.required) for req in requirements]
+        return [(req.document_type, req.required, req.sequence) for req in requirements]
 
     thesis_id = fields.Many2one(
         'campus.thesis', string='Thesis', required=True, ondelete='cascade', index=True,
     )
+    sequence = fields.Integer(default=10)
     document_type = fields.Selection(
         selection=lambda self: self._document_type_selection(),
         string='Document Type',

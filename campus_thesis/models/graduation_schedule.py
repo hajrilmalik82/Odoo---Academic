@@ -16,6 +16,7 @@ class CampusGraduationSchedule(models.Model):
     name = fields.Char(string='Batch Name', required=True, tracking=True)
     academic_year_id = fields.Many2one(
         'academic.year', string='Academic Year', tracking=True,
+        ondelete='restrict', index='btree_not_null',
     )
     graduation_date = fields.Date(
         string='Graduation Date', required=True, index=True, tracking=True,
@@ -39,6 +40,15 @@ class CampusGraduationSchedule(models.Model):
     )
     participant_count = fields.Integer(
         string='Participants', compute='_compute_participant_count', store=True, copy=False,
+    )
+
+    _check_quota_non_negative = models.Constraint(
+        'CHECK (quota >= 0)',
+        "Graduation quota cannot be negative.",
+    )
+    _check_deadline_before_graduation = models.Constraint(
+        'CHECK (registration_deadline IS NULL OR registration_deadline <= graduation_date)',
+        "Registration deadline cannot be later than the graduation ceremony date.",
     )
 
     @api.depends('thesis_ids.state')

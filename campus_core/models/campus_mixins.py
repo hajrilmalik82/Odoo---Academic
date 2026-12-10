@@ -1,4 +1,28 @@
 from odoo import api, models
+from odoo.tools import SQL
+
+
+def _lock_and_touch_rows(env, model_name, raw_ids):
+    """Lock rows in deterministic PK order and touch ``write_date`` under REPEATABLE READ.
+
+    Acquiring ``FOR NO KEY UPDATE`` in ascending primary-key order avoids
+    deadlocks, while touching ``write_date`` forces PostgreSQL's REPEATABLE
+    READ isolation to raise a 40001 serialization conflict on concurrent races
+    so Odoo retries the transaction on a fresh snapshot.
+    """
+    ordered_ids = tuple(sorted(set(raw_ids)))
+    if not ordered_ids:
+        return
+    target_model = env[model_name]
+    target_model.flush_model(['write_date'])
+    env.cr.execute(SQL(
+        "SELECT id FROM %s WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
+        SQL.identifier(target_model._table), ordered_ids,
+    ))
+    env.cr.execute(SQL(
+        "UPDATE %s SET write_date = write_date WHERE id IN %s",
+        SQL.identifier(target_model._table), ordered_ids,
+    ))
 
 
 class CampusSearchPanelGroupDomainMixin(models.AbstractModel):

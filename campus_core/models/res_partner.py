@@ -96,7 +96,7 @@ class ResPartner(models.Model):
     # stored value would silently keep the old threshold after the registrar
     # changed it. Recomputed on read instead, which is cheap at transcript scale.
     earned_credits = fields.Integer(
-        string='Credits Earned (SKS Lulus)', compute='_compute_earned_credits',
+        string='Credits Earned (SKS)', compute='_compute_earned_credits',
         help="Credits from subjects passed at or above the configured passing grade "
              "point. Lower than the graded total when a subject was failed and not "
              "yet repeated.",

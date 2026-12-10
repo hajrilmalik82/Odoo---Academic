@@ -8,7 +8,7 @@
     """,
     'category': 'Education',
     'author': 'Hajril Malik',
-    'depends': ['portal', 'campus_core', 'website'],
+    'depends': ['portal', 'campus_core'],
     'data': [
         'views/portal_templates.xml',
     ],

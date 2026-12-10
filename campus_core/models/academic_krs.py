@@ -15,10 +15,10 @@ _KRS_LOCK_TOKEN = object()
 class AcademicKrs(models.Model):
     _name = 'academic.krs'
     _description = 'Academic KRS'
-    _order = 'create_date desc'
+    _order = 'create_date desc, id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char(string='KRS Number', required=True, copy=False, readonly=True, default=lambda self: 'New')
+    name = fields.Char(string='KRS Number', required=True, copy=False, readonly=True, default='New')
     student_id = fields.Many2one('res.partner', string='Student', required=True, domain=[('is_student', '=', True)], ondelete='restrict', index=True)
     academic_year_id = fields.Many2one('academic.year', string='Academic Year', required=True, ondelete='restrict', index=True)
     advisor_id = fields.Many2one('hr.employee', related='student_id.academic_advisor_id', string='Academic Advisor', readonly=True)

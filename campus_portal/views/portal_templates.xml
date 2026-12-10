@@ -250,7 +250,7 @@
                                     <td>
                                         <t t-if="line.schedule_id">
                                             <t t-out="line.schedule_id.display_name"/>
-                                            <span class="ms-1 px-1 bg-light border rounded text-dark"><t t-out="line.schedule_id.room_id.name"/></span>
+                                            <span t-if="line.schedule_id.room_id" class="ms-1 px-1 bg-light border rounded text-dark"><t t-out="line.schedule_id.room_id.name"/></span>
                                         </t>
                                         <t t-else=""><span class="text-muted small">Choose a class below</span></t>
                                     </td>
@@ -312,7 +312,7 @@
                                                     <div class="small">
                                                         <i class="fa fa-clock-o text-muted me-1"/>
                                                         <t t-out="sch.display_name"/>
-                                                        <span class="ms-1 px-1 bg-light border rounded text-dark"><i class="fa fa-map-marker text-danger"/> <t t-out="sch.room_id.name"/></span>
+                                                        <span t-if="sch.room_id" class="ms-1 px-1 bg-light border rounded text-dark"><i class="fa fa-map-marker text-danger" aria-hidden="true"/> <t t-out="sch.room_id.name"/></span>
                                                     </div>
                                                 </td>
                                                 <td>

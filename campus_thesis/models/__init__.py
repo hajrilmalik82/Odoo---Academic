@@ -1,3 +1,4 @@
+from . import academic_faculty
 from . import academic_subject
 from . import academic_krs
 from . import graduation_schedule

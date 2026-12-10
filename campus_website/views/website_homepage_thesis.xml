@@ -13,7 +13,7 @@
             <div class="tab-pane fade" id="content-thesis" role="tabpanel" aria-labelledby="tab-thesis">
                 <section class="mb-5">
                     <div class="d-flex align-items-center mb-4">
-                        <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
+                        <div class="campus-doc-icon flex-shrink-0 bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
                             >
                             <i class="fa fa-graduation-cap"/>
                         </div>

@@ -3,7 +3,7 @@
     <template id="portfolio_layout_footer" inherit_id="website.layout"
               name="Campus Portfolio Showcase Footer" priority="90">
         <xpath expr="//div[@id='footer']" position="replace">
-            <div id="footer" t-if="not no_footer" class="bg-dark text-white pt-5 pb-4 border-top border-4 border-primary">
+            <div id="footer" t-if="not no_footer" class="o_colored_level o_cc bg-dark text-white pt-5 pb-4 border-top border-4 border-primary">
                 <div class="container text-center text-md-start">
                     <div class="row text-center text-md-start">
                         <div class="col-md-5 col-lg-5 col-xl-5 mx-auto mt-3">

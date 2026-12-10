@@ -32,14 +32,14 @@
         <field name="name">academic.krs.tree</field>
         <field name="model">academic.krs</field>
         <field name="arch" type="xml">
-            <list string="Study Plan (KRS)" decoration-info="state == 'submitted'" decoration-success="state in ('approved', 'locked')" decoration-warning="state == 'revision'" decoration-danger="state == 'rejected'">
+            <list string="Study Plan (KRS)" decoration-muted="state == 'draft'" decoration-info="state == 'submitted'" decoration-success="state in ('approved', 'locked')" decoration-warning="state == 'revision'" decoration-danger="state == 'rejected'">
                 <field name="name"/>
                 <field name="student_id"/>
                 <field name="program_id"/>
                 <field name="academic_year_id"/>
                 <field name="advisor_id"/>
                 <field name="total_credits"/>
-                <field name="state" widget="badge" decoration-info="state == 'submitted'" decoration-success="state in ('approved', 'locked')" decoration-warning="state == 'revision'" decoration-danger="state == 'rejected'"/>
+                <field name="state" widget="badge" decoration-muted="state == 'draft'" decoration-info="state == 'submitted'" decoration-success="state in ('approved', 'locked')" decoration-warning="state == 'revision'" decoration-danger="state == 'rejected'"/>
             </list>
         </field>
     </record>

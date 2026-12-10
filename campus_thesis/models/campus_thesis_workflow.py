@@ -46,8 +46,9 @@ class CampusThesisWorkflow(models.Model):
                 Command.create({
                     'document_type': doc_type,
                     'required': required,
+                    'sequence': sequence,
                 })
-                for doc_type, required in specs
+                for doc_type, required, sequence in specs
                 if doc_type not in existing_types
             ]
             if lines:

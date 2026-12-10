@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from .hr_department import _MIRROR_SYNC_TOKEN
@@ -34,12 +34,11 @@ def _drop_linked_departments(departments):
     occupied_ids = {dept.id for (dept,) in occupied_groups if dept}
     occupied = departments.with_context(active_test=False).filtered(lambda d: d.id in occupied_ids)
     if occupied:
-        raise UserError(_(
+        raise UserError(departments.env._(
             "Cannot delete %(names)s: employees are still assigned to the "
-            "linked HR department. Move them to another department first."
-        ) % {
-            'names': ', '.join(occupied.mapped('name')),
-        })
+            "linked HR department. Move them to another department first.",
+            names=', '.join(occupied.mapped('name')),
+        ))
     departments.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).unlink()
 
 

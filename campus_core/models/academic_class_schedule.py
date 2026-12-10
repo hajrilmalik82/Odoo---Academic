@@ -1,6 +1,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools import SQL
+
+from .campus_mixins import _lock_and_touch_rows
 
 
 class AcademicClassSchedule(models.Model):
@@ -164,18 +165,7 @@ class AcademicClassSchedule(models.Model):
         # statement, and the table name comes from _table instead of a literal
         # so renaming the model cannot silently disable the lock.
         self.flush_recordset()
-        ordered_ids = tuple(sorted(self.ids))
-        # Acquire row locks in deterministic primary-key order first so
-        # concurrent multi-section submissions cannot deadlock, then touch the
-        # rows to force REPEATABLE READ serialization conflict on races.
-        self.env.cr.execute(SQL(
-            "SELECT id FROM %s WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
-            SQL.identifier(self._table), ordered_ids,
-        ))
-        self.env.cr.execute(SQL(
-            "UPDATE %s SET write_date = write_date WHERE id IN %s",
-            SQL.identifier(self._table), ordered_ids,
-        ))
+        _lock_and_touch_rows(self.env, self._name, self.ids)
 
     def _overlaps_with(self, other):
         """Return True when two weekly schedules fall on the same day with overlapping times."""
@@ -252,19 +242,7 @@ class AcademicClassSchedule(models.Model):
             ('campus.room', relevant.room_id.ids),
             ('hr.employee', relevant.lecturer_id.ids),
         ):
-            ordered_ids = tuple(sorted(set(raw_ids)))
-            if not ordered_ids:
-                continue
-            target_model = self.env[model_name]
-            target_model.flush_model(['write_date'])
-            self.env.cr.execute(SQL(
-                "SELECT id FROM %s WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
-                SQL.identifier(target_model._table), ordered_ids,
-            ))
-            self.env.cr.execute(SQL(
-                "UPDATE %s SET write_date = write_date WHERE id IN %s",
-                SQL.identifier(target_model._table), ordered_ids,
-            ))
+            _lock_and_touch_rows(self.env, model_name, raw_ids)
         candidates = self.sudo().search([
             ('day_of_week', 'in', list(set(relevant.mapped('day_of_week')))),
             ('class_id.academic_year_id', 'in', years.ids),

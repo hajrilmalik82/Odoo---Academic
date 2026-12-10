@@ -30,12 +30,7 @@
                                 <td><t t-out="o.student_id.batch_year or '-'"/></td>
                                 <td style="padding: 3px 0;">Status</td>
                                 <td>:</td>
-                                <td>
-                                    <t t-if="o.student_id.student_status == 'active'">Active</t>
-                                    <t t-if="o.student_id.student_status == 'leave'">On Leave</t>
-                                    <t t-if="o.student_id.student_status == 'graduated'">Graduated</t>
-                                    <t t-if="o.student_id.student_status == 'dropout'">Drop Out</t>
-                                </td>
+                                <td><span t-field="o.student_id.student_status"/></td>
                             </tr>
                         </t>
 
@@ -106,7 +101,7 @@
                                      would go stale against. -->
                                 <t t-set="earned" t-value="o._compute_earned_credits_from_lines(transcript_lines, pass_point)"/>
                                 <tr style="background-color: #eaf2f8; font-weight: bold;">
-                                    <td colspan="4" style="text-align: right; padding: 8px;">CREDITS EARNED (SKS LULUS)</td>
+                                    <td colspan="4" style="text-align: right; padding: 8px;">CREDITS EARNED</td>
                                     <td style="text-align: center; padding: 8px;"><t t-out="earned"/></td>
                                     <td colspan="3" style="padding: 8px;"/>
                                 </tr>

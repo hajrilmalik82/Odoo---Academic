@@ -4,7 +4,6 @@ import logging
 from psycopg2 import IntegrityError, OperationalError
 from werkzeug.exceptions import HTTPException
 
-from odoo import _
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
 from odoo.tools import str2bool
@@ -49,6 +48,13 @@ def pop_flash_messages(include_success=True):
 def get_own_record(model_name, record_id, student_field='student_id'):
     """Return ``model_name`` record ``record_id`` if owned by the logged-in student, else empty."""
     Model = request.env[model_name].sudo()
+    if (
+        request.env.user._is_public()
+        or not isinstance(record_id, int)
+        or isinstance(record_id, bool)
+        or record_id <= 0
+    ):
+        return Model.browse()
     partner = request.env.user.partner_id
     record = Model.browse(record_id).exists()
     if not record or record[student_field] != partner:
@@ -64,7 +70,7 @@ def ensure_active_student(partner, message=None):
     merged runtime MRO.
     """
     if not partner.is_student or partner.student_status != 'active':
-        raise UserError(message or _("Only active students can perform this action."))
+        raise UserError(message or partner.env._("Only active students can perform this action."))
 
 
 def normalize_report_params(report_type, download):
@@ -100,9 +106,9 @@ def report_errors_to(url_for, logger=None, integrity_message=None):
                     route.__name__,
                     request.env.user.login,
                 )
-                return redirect_with_error(url_for(*args, **kwargs), _("A system error occurred."))
+                return redirect_with_error(url_for(*args, **kwargs), request.env._("A system error occurred."))
             except (ValidationError, UserError) as error:
-                message = error.args[0] if error.args else _("The action could not be completed.")
+                message = error.args[0] if error.args else request.env._("The action could not be completed.")
                 return redirect_with_error(url_for(*args, **kwargs), message)
             except AccessError:
                 log.warning(
@@ -112,7 +118,7 @@ def report_errors_to(url_for, logger=None, integrity_message=None):
                 )
                 return redirect_with_error(
                     url_for(*args, **kwargs),
-                    _("You do not have permission to perform this action."),
+                    request.env._("You do not have permission to perform this action."),
                 )
             except IntegrityError:
                 log.warning(
@@ -121,7 +127,7 @@ def report_errors_to(url_for, logger=None, integrity_message=None):
                     request.env.user.login,
                     exc_info=True,
                 )
-                msg = integrity_message or _(
+                msg = integrity_message or request.env._(
                     "That class or action conflicts with an existing registration rule."
                 )
                 return redirect_with_error(url_for(*args, **kwargs), msg)
@@ -129,7 +135,7 @@ def report_errors_to(url_for, logger=None, integrity_message=None):
                 log.exception(
                     "%s failed for user %s", route.__name__, request.env.user.login,
                 )
-                return redirect_with_error(url_for(*args, **kwargs), _("A system error occurred."))
+                return redirect_with_error(url_for(*args, **kwargs), request.env._("A system error occurred."))
 
         return wrapper
 

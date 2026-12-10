@@ -79,11 +79,12 @@ class HrEmployee(models.Model):
         ('lektor_kepala', 'Lektor Kepala'),
         ('guru_besar', 'Guru Besar')
     ], string="Academic Rank", copy=False)
-    faculty_id = fields.Many2one('academic.faculty', string="Faculty", index=True, copy=False)
+    faculty_id = fields.Many2one('academic.faculty', string="Faculty", ondelete='set null', index=True, copy=False)
     program_id = fields.Many2one(
-        'academic.program', 
-        string="Program", 
+        'academic.program',
+        string="Program",
         domain="[('faculty_id', '=', faculty_id)]",
+        ondelete='set null',
         index=True,
         copy=False,
     )
@@ -321,10 +322,10 @@ class HrEmployee(models.Model):
             if self.filtered('academic_role') or self.sudo().jurisdiction_ids:
                 self._check_may_grant_academic_groups()
 
-        to_check = self._filtered_moving(vals)
+        moving = self._filtered_moving(vals)
+        moving._assert_nothing_still_attached(action='move')
         if 'active' in vals and not vals['active']:
-            to_check |= self.filtered('active')
-        to_check._assert_nothing_still_attached()
+            (self.filtered('active') - moving)._assert_nothing_still_attached(action='archive')
 
         sync_needed = {'academic_role', 'user_id', 'active'}.intersection(vals)
         cache_needed = sync_needed or ('company_id' in vals)
@@ -386,7 +387,7 @@ class HrEmployee(models.Model):
     def unlink(self):
         if self.filtered('academic_role') or self.sudo().jurisdiction_ids:
             self._check_may_grant_academic_groups()
-        self.with_context(_campus_unlink_check=True)._assert_nothing_still_attached()
+        self.with_context(_campus_unlink_check=True)._assert_nothing_still_attached(action='delete')
         had_academic_or_juris = bool(self.filtered('academic_role') or self.sudo().jurisdiction_ids)
         affected_users = self.filtered('academic_role').mapped('user_id')
         res = super().unlink()
@@ -510,8 +511,8 @@ class HrEmployee(models.Model):
         self.ensure_one()
         return self._what_still_points_by_employee().get(self.id, [])
 
-    def _assert_nothing_still_attached(self):
-        """Refuse a move while anything still points at the person.
+    def _assert_nothing_still_attached(self, action='move'):
+        """Refuse a move/archive/delete while anything still points at the person.
 
         Everything is collected before anything is raised: being told about one
         class, fixing it, and then being told about a second is a worse
@@ -524,12 +525,29 @@ class HrEmployee(models.Model):
             attached = by_emp.get(employee.id, [])
             if not attached:
                 continue
+            items_text = "\n".join("  - %s" % item for item in attached)
+            if action == 'archive':
+                raise ValidationError(self.env._(
+                    "%(person)s cannot be archived yet."
+                    " These still point at them:\n\n%(items)s\n\n"
+                    "Reassign or clear them first, then make this change.",
+                    person=employee.name,
+                    items=items_text,
+                ))
+            if action == 'delete':
+                raise ValidationError(self.env._(
+                    "%(person)s cannot be deleted yet."
+                    " These still point at them:\n\n%(items)s\n\n"
+                    "Reassign or clear them first, then make this change.",
+                    person=employee.name,
+                    items=items_text,
+                ))
             raise ValidationError(self.env._(
                 "%(person)s cannot be moved to another faculty or programme yet."
                 " These still point at them:\n\n%(items)s\n\n"
                 "Reassign or clear them first, then make this change.",
                 person=employee.name,
-                items="\n".join("  - %s" % item for item in attached),
+                items=items_text,
             ))
 
     def _jurisdiction_domain(self, scope, program_path):

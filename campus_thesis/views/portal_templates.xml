@@ -426,7 +426,7 @@
                 </div>
 
                 <!-- Guidance History Table (visible once past supervisor approval) -->
-                <div t-if="proposal_logs or thesis_logs" class="mb-4">
+                <div t-if="thesis.progress_line_ids" class="mb-4">
                     <h5 class="mb-3">Guidance &amp; Progress History</h5>
                     <div class="table-responsive">
                         <table class="table table-bordered table-sm align-middle">

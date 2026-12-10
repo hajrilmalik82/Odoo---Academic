@@ -16,7 +16,7 @@
             <div class="tab-pane fade" id="content-pmb" role="tabpanel" aria-labelledby="tab-pmb">
                 <section class="mb-5">
                     <div class="d-flex align-items-center mb-4">
-                        <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm">
+                        <div class="campus-doc-icon flex-shrink-0 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm">
                             <i class="fa fa-graduation-cap"/>
                         </div>
                         <h2 class="fw-bold mb-0 text-danger">PMB Module (New Student Admissions)</h2>

@@ -1,9 +1,10 @@
 import logging
 from odoo import api, fields, models, Command
 from odoo.exceptions import ValidationError
-from odoo.tools import SQL
 from datetime import datetime, time, timedelta
 import pytz
+
+from .campus_mixins import _lock_and_touch_rows
 
 _logger = logging.getLogger(__name__)
 
@@ -226,19 +227,7 @@ class AcademicClassSession(models.Model):
             ('campus.room', relevant.room_id.ids),
             ('hr.employee', relevant.lecturer_id.ids),
         ):
-            ordered_ids = tuple(sorted(set(raw_ids)))
-            if not ordered_ids:
-                continue
-            target_model = self.env[model_name]
-            target_model.flush_model(['write_date'])
-            self.env.cr.execute(SQL(
-                "SELECT id FROM %s WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
-                SQL.identifier(target_model._table), ordered_ids,
-            ))
-            self.env.cr.execute(SQL(
-                "UPDATE %s SET write_date = write_date WHERE id IN %s",
-                SQL.identifier(target_model._table), ordered_ids,
-            ))
+            _lock_and_touch_rows(self.env, model_name, raw_ids)
         # One window covering the batch. Narrower than "every session", and it
         # cannot miss a clash: anything overlapping a record in self must start
         # before the latest end and end after the earliest start.
