@@ -43,16 +43,41 @@ def _drop_linked_departments(departments):
     departments.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).unlink()
 
 
-def _unique_copy_code(base, existing_codes):
-    """Return a case-insensitively unique copy code and register it in existing_codes."""
-    prefix = (base or 'XX').strip().upper()
-    candidate = f'{prefix}-COPY'
+def _unique_copy_name(base, existing_names, env):
+    """Return a case-insensitively unique copy name and register it."""
+    candidate = env._("%s (Copy)") % base
     seq = 2
-    while candidate.upper() in existing_codes:
-        candidate = f'{prefix}-COPY{seq}'
+    while candidate.lower() in existing_names:
+        candidate = env._("%(name)s (Copy %(seq)s)", name=base, seq=seq)
         seq += 1
-    existing_codes.add(candidate.upper())
+    existing_names.add(candidate.lower())
     return candidate
+
+
+def _unique_copy_code(base, existing_codes, max_len=4):
+    """Return a case-insensitively unique copy code within max_len chars."""
+    cleaned = ''.join(ch for ch in (base or '').strip().upper() if ch.isalnum()) or 'XX'
+    for seq in range(2, 10000):
+        suffix = str(seq)
+        if len(suffix) < max_len:
+            candidate = f'{cleaned[:max_len - len(suffix)]}{suffix}'
+        else:
+            candidate = suffix[-max_len:]
+        if candidate not in existing_codes:
+            existing_codes.add(candidate)
+            return candidate
+    alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    for n in range(len(alphabet) ** max_len):
+        chars = []
+        val = n
+        for _ in range(max_len):
+            chars.append(alphabet[val % len(alphabet)])
+            val //= len(alphabet)
+        candidate = ''.join(reversed(chars))
+        if candidate not in existing_codes:
+            existing_codes.add(candidate)
+            return candidate
+    raise ValidationError("Unable to generate a unique short code.")
 
 
 def _derive_code(name):
@@ -167,16 +192,17 @@ class AcademicFaculty(models.Model):
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
         default = default or {}
+        existing_names = set()
         existing_codes = set()
-        if 'code' not in default:
-            existing_codes = {
-                (code or '').upper()
-                for code in self.sudo().search([]).mapped('code')
-                if code
-            }
+        if 'name' not in default or 'code' not in default:
+            all_records = self.sudo().search([])
+            if 'name' not in default:
+                existing_names = {n.lower() for n in all_records.mapped('name') if n}
+            if 'code' not in default:
+                existing_codes = {c.upper() for c in all_records.mapped('code') if c}
         for record, vals in zip(self, vals_list):
             if 'name' not in default:
-                vals['name'] = self.env._("%s (Copy)") % record.name
+                vals['name'] = _unique_copy_name(record.name, existing_names, self.env)
             if 'code' not in default:
                 vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), existing_codes)
             if 'department_id' not in default:
@@ -351,24 +377,19 @@ class AcademicProgram(models.Model):
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
         default = default or {}
-        existing_by_faculty = {}
-        if 'code' not in default:
-            faculty_ids = {
-                vals.get('faculty_id') or record.faculty_id.id
-                for record, vals in zip(self, vals_list)
-                if vals.get('faculty_id') or record.faculty_id.id
-            }
-            if faculty_ids:
-                for prog in self.sudo().search([('faculty_id', 'in', list(faculty_ids))]):
-                    if prog.code:
-                        existing_by_faculty.setdefault(prog.faculty_id.id, set()).add(prog.code.upper())
+        existing_names = set()
+        existing_codes = set()
+        if 'name' not in default or 'code' not in default:
+            all_records = self.sudo().search([])
+            if 'name' not in default:
+                existing_names = {n.lower() for n in all_records.mapped('name') if n}
+            if 'code' not in default:
+                existing_codes = {c.upper() for c in all_records.mapped('code') if c}
         for record, vals in zip(self, vals_list):
             if 'name' not in default:
-                vals['name'] = self.env._("%s (Copy)") % record.name
+                vals['name'] = _unique_copy_name(record.name, existing_names, self.env)
             if 'code' not in default:
-                fac_id = vals.get('faculty_id') or record.faculty_id.id
-                codes = existing_by_faculty.setdefault(fac_id, set())
-                vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), codes)
+                vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), existing_codes)
             if 'department_id' not in default:
                 vals['department_id'] = False
         return vals_list

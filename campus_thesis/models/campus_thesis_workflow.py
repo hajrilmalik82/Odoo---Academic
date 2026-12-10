@@ -302,7 +302,10 @@ class CampusThesisWorkflow(models.Model):
                 raise UserError(self.env._(
                     "All required Yudisium documents must be verified before submitting for Yudisium approval."
                 ))
-            record._workflow_write({'state': 'yudisium_supervisor'})
+            record._workflow_write({
+                'state': 'yudisium_supervisor',
+                'rejection_reason': False,
+            })
             record._schedule_thesis_activity(
                 'campus_thesis.mail_activity_type_yudisium_approval',
                 record.supervisor_id,
@@ -310,11 +313,16 @@ class CampusThesisWorkflow(models.Model):
             )
 
     def _resolve_actual_yudisium_signer(self, expected_employee):
-        """Return ``(signer_employee, is_admin_override)`` for audit accuracy."""
+        """Return ``(signer_employee, is_admin_override)`` for audit accuracy.
+
+        When a Campus Administrator overrides a Yudisium step without holding
+        an ``hr.employee`` record of their own, returns an empty employee
+        recordset rather than falsely attributing the signature to the
+        assigned lecturer.
+        """
         if expected_employee and self.env.user in expected_employee.mapped('user_id'):
             return expected_employee[:1], False
-        caller_emp = self.env.user.employee_id
-        return (caller_emp or expected_employee[:1]), True
+        return self.env.user.employee_id[:1], True
 
     def _advance_yudisium_step(
         self, approved_field, by_field, date_field, get_expected_signer,
@@ -494,3 +502,45 @@ class CampusThesisWorkflow(models.Model):
             'campus_thesis.mail_activity_type_yudisium_approval',
         ])
         self._workflow_write({'state': 'cancelled'})
+
+    # --- Shared Activity & Supervisor Sync Helpers ------------------------
+
+    def _schedule_thesis_activity(self, xmlid, employees, summary):
+        self.ensure_one()
+        activity_type = self.env.ref(xmlid, raise_if_not_found=False)
+        if not activity_type:
+            return
+        for user in employees.mapped('user_id'):
+            self.activity_schedule(xmlid, user_id=user.id, summary=summary)
+
+    def _close_thesis_activities(self, xmlids):
+        if xmlids:
+            self.activity_feedback(list(xmlids))
+
+    def _sync_supervisor_approval_after_change(self):
+        """Re-evaluate activities and auto-transition if supervisors change in supervisor_approval."""
+        for record in self.filtered(lambda r: r.state == 'supervisor_approval'):
+            record._close_thesis_activities(['campus_thesis.mail_activity_type_thesis_supervisor'])
+            all_approved = record.supervisor_approved and (
+                not record.co_supervisor_id or record.co_supervisor_approved
+            )
+            if all_approved:
+                record._workflow_write({'state': 'proposal'})
+                record.message_post(
+                    body=self.env._("All required supervisors have approved. Thesis moved to Proposal Stage."),
+                )
+            else:
+                pending = self.env['hr.employee']
+                if not record.supervisor_approved and record.supervisor_id:
+                    pending |= record.supervisor_id
+                if record.co_supervisor_id and not record.co_supervisor_approved:
+                    pending |= record.co_supervisor_id
+                if pending:
+                    record._schedule_thesis_activity(
+                        'campus_thesis.mail_activity_type_thesis_supervisor',
+                        pending,
+                        self.env._(
+                            "Review thesis supervision request from %(student)s",
+                            student=record.student_id.name,
+                        ),
+                    )

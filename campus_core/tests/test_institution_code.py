@@ -181,6 +181,21 @@ class TestMirroredDepartments(CampusCommon):
         self.assertEqual(len(copied_progs), 2)
         self.assertEqual(len(set(copied_progs.mapped('code'))), 2)
 
+        # Repeated copy of the same faculty/program must keep codes within size=4
+        # and avoid colliding across faculties.
+        fac_copy_2 = fac2.copy()
+        fac_copy_3 = fac2.copy()
+        self.assertLessEqual(len(fac_copy_2.code), 4)
+        self.assertLessEqual(len(fac_copy_3.code), 4)
+        self.assertEqual(len({fac2.code, copied_facs[1].code, fac_copy_2.code, fac_copy_3.code}), 4)
+
+        other_fac = self.env['academic.faculty'].create({'name': '%s Fakultas Lintas Copy' % TAG, 'code': 'ZFL'})
+        prog_copy_2 = prog2.copy({'faculty_id': other_fac.id})
+        prog_copy_3 = prog2.copy({'faculty_id': other_fac.id})
+        self.assertLessEqual(len(prog_copy_2.code), 4)
+        self.assertLessEqual(len(prog_copy_3.code), 4)
+        self.assertEqual(len({prog2.code, copied_progs[1].code, prog_copy_2.code, prog_copy_3.code}), 4)
+
         b1 = self.env['campus.building'].create({'name': '%s Gedung 1' % TAG, 'code': 'ZB1', 'location': 'A'})
         b2 = self.env['campus.building'].create({'name': '%s Gedung 2' % TAG, 'code': 'ZB2', 'location': 'B'})
         copied_buildings = (b1 | b2).copy()

@@ -66,6 +66,10 @@
                         <strong>Rejected:</strong>
                         <field name="rejection_reason" readonly="1" nolabel="1" class="ms-1"/>
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'yudisium_docs' or not rejection_reason">
+                        <strong>Yudisium Returned for Revision:</strong>
+                        <field name="rejection_reason" readonly="1" nolabel="1" class="ms-1"/>
+                    </div>
                     <div class="alert alert-success" role="alert" invisible="state != 'graduated' or not graduation_id">
                         <strong>Yudisium Approved:</strong> Assigned to Graduation Schedule
                         <field name="graduation_id" readonly="1" nolabel="1" class="ms-1 fw-bold"/>.

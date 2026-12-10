@@ -394,6 +394,17 @@ class AcademicKhsLine(models.Model):
                 if vals['credits'] not in self._allowed_line_credits(target_khs, target_subject):
                     raise AccessError(self.env._("Only Campus Administrators can manually override KHS line credits."))
         self._check_khs_mutable(self.mapped('khs_id'))
+        if 'khs_id' in vals:
+            target_khs = (
+                self.env['academic.khs'].browse(vals['khs_id'])
+                if vals['khs_id']
+                else self.env['academic.khs']
+            )
+            if not target_khs:
+                raise ValidationError(self.env._("A KHS grade line must belong to a KHS record."))
+            self._check_khs_mutable(target_khs)
+            if not is_admin and any(line.khs_id.student_id != target_khs.student_id for line in self):
+                raise AccessError(self.env._("KHS lines cannot be moved to another student's KHS."))
         if not is_registrar:
             disallowed = set(vals) - self._LECTURER_WRITABLE_FIELDS
             if disallowed:

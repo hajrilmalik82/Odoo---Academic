@@ -26,7 +26,7 @@
                                 <td><t t-out="thesis_sudo.academic_year_id.display_name or '-'"/></td>
                                 <td style="padding: 3px 0;">Advisor (PA)</td>
                                 <td>:</td>
-                                <td><t t-out="(thesis_sudo.yudisium_advisor_by_id or thesis_sudo.advisor_id).name or '-'"/></td>
+                                <td><t t-out="thesis_sudo.advisor_id.name or '-'"/></td>
                             </tr>
                             <tr>
                                 <td style="padding: 3px 0;">Status</td>
@@ -50,7 +50,7 @@
                                 </tr>
                                 <tr>
                                     <th style="background-color: #f4f6f8;">Primary Supervisor</th>
-                                    <td><t t-out="(thesis_sudo.yudisium_supervisor_by_id or thesis_sudo.supervisor_id).name or '-'"/></td>
+                                    <td><t t-out="thesis_sudo.supervisor_id.name or '-'"/></td>
                                 </tr>
                                 <tr t-if="thesis_sudo.co_supervisor_id">
                                     <th style="background-color: #f4f6f8;">Co-Supervisor</th>
@@ -94,7 +94,11 @@
                             <tbody>
                                 <tr>
                                     <td style="padding: 12px;">
-                                        <div><strong t-out="(thesis_sudo.yudisium_supervisor_by_id or thesis_sudo.supervisor_id).name or '-'"/></div>
+                                        <div>
+                                            <strong t-if="thesis_sudo.yudisium_supervisor_approved and not thesis_sudo.yudisium_supervisor_by_id">Campus Administrator (Override)</strong>
+                                            <strong t-else="" t-out="(thesis_sudo.yudisium_supervisor_by_id or thesis_sudo.supervisor_id).name or '-'"/>
+                                            <div t-if="thesis_sudo.yudisium_supervisor_approved and thesis_sudo.yudisium_supervisor_by_id and thesis_sudo.yudisium_supervisor_by_id != thesis_sudo.supervisor_id" class="small text-muted">(Administrative Override)</div>
+                                        </div>
                                         <div style="margin-top: 8px;">
                                             <t t-if="thesis_sudo.yudisium_supervisor_approved">
                                                 <span style="color: #198754; font-weight: bold;">APPROVED</span><br/>
@@ -106,7 +110,11 @@
                                         </div>
                                     </td>
                                     <td style="padding: 12px;">
-                                        <div><strong t-out="(thesis_sudo.yudisium_advisor_by_id or thesis_sudo.advisor_id).name or '-'"/></div>
+                                        <div>
+                                            <strong t-if="thesis_sudo.yudisium_advisor_approved and not thesis_sudo.yudisium_advisor_by_id">Campus Administrator (Override)</strong>
+                                            <strong t-else="" t-out="(thesis_sudo.yudisium_advisor_by_id or thesis_sudo.advisor_id).name or '-'"/>
+                                            <div t-if="thesis_sudo.yudisium_advisor_approved and thesis_sudo.yudisium_advisor_by_id and thesis_sudo.yudisium_advisor_by_id != thesis_sudo.advisor_id" class="small text-muted">(Administrative Override)</div>
+                                        </div>
                                         <div style="margin-top: 8px;">
                                             <t t-if="thesis_sudo.yudisium_advisor_approved">
                                                 <span style="color: #198754; font-weight: bold;">APPROVED</span><br/>
@@ -118,7 +126,11 @@
                                         </div>
                                     </td>
                                     <td style="padding: 12px;">
-                                        <div><strong t-out="(thesis_sudo.yudisium_dean_by_id or thesis_sudo.dean_id).name or '-'"/></div>
+                                        <div>
+                                            <strong t-if="thesis_sudo.yudisium_dean_approved and not thesis_sudo.yudisium_dean_by_id">Campus Administrator (Override)</strong>
+                                            <strong t-else="" t-out="(thesis_sudo.yudisium_dean_by_id or thesis_sudo.dean_id).name or '-'"/>
+                                            <div t-if="thesis_sudo.yudisium_dean_approved and thesis_sudo.yudisium_dean_by_id and thesis_sudo.yudisium_dean_by_id != thesis_sudo.dean_id" class="small text-muted">(Administrative Override)</div>
+                                        </div>
                                         <div style="margin-top: 8px;">
                                             <t t-if="thesis_sudo.yudisium_dean_approved">
                                                 <span style="color: #198754; font-weight: bold;">APPROVED</span><br/>

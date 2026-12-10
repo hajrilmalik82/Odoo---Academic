@@ -51,6 +51,13 @@ class TestPublicAdmissionApi(CampusHttpCommon):
         self.assertIn('regular', data['feeMatrix'])
 
     def test_options_preflight_on_options_endpoint_succeeds(self):
+        # Fail-closed by default when campus_pmb.cors_origin is not configured.
+        default_resp = self.url_open('/api/admission/options', method='OPTIONS')
+        self.assertIn(default_resp.status_code, (200, 204))
+        self.assertIsNone(default_resp.headers.get('Access-Control-Allow-Origin'))
+        self.assertIn('OPTIONS', default_resp.headers.get('Access-Control-Allow-Methods', ''))
+
+        self.env['ir.config_parameter'].sudo().set_param('campus_pmb.cors_origin', '*')
         response = self.url_open('/api/admission/options', method='OPTIONS')
         self.assertIn(response.status_code, (200, 204))
         self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), '*')
@@ -59,9 +66,16 @@ class TestPublicAdmissionApi(CampusHttpCommon):
     # --- POST /api/admission/submit -----------------------------------------
 
     def test_options_preflight_on_submit_endpoint_succeeds(self):
-        response = self.url_open('/api/admission/submit', method='OPTIONS')
+        self.env['ir.config_parameter'].sudo().set_param(
+            'campus_pmb.cors_origin', 'https://pmb.kampus.ac.id',
+        )
+        response = self.url_open(
+            '/api/admission/submit',
+            method='OPTIONS',
+            headers={'Origin': 'https://pmb.kampus.ac.id'},
+        )
         self.assertIn(response.status_code, (200, 204))
-        self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), '*')
+        self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), 'https://pmb.kampus.ac.id')
         self.assertIn('OPTIONS', response.headers.get('Access-Control-Allow-Methods', ''))
 
     def test_a_valid_application_is_created_and_lands_in_draft(self):

@@ -279,6 +279,7 @@ class CampusPortal(CustomerPortal):
             ) % subject.name)
         unscheduled_line = existing_subject_lines[:1]
 
+        schedule._lock_for_enrolment()
         capacity = schedule.room_capacity
         taken = schedule._enrolled_count(exclude_krs=krs)
         if capacity <= 0 or taken >= capacity:

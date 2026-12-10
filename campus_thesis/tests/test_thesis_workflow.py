@@ -664,3 +664,35 @@ class TestThesisWorkflow(ThesisFixtureMixin, CampusCommon):
         t_other.with_user(self.supervisor_user).action_approve_thesis()
         with self.assertRaises(ValidationError):
             thesis.yudisium_document_ids[0].write({'thesis_id': t_other.id})
+
+    def test_admin_yudisium_override_without_employee_does_not_attribute_lecturer(self):
+        """An admin without hr.employee overriding Yudisium must not stamp the lecturer."""
+        self._record_metopen_grade(self.student, score=88.0)
+        self._enroll_thesis_krs(self.student, approve=True)
+        thesis = self._make_thesis()
+        thesis.action_submit_supervisor()
+        thesis.with_user(self.supervisor_user).action_supervisor_approve()
+        thesis.with_user(self.supervisor_user).action_approve_proposal()
+        thesis.with_user(self.supervisor_user).action_approve_thesis()
+        for doc in thesis.yudisium_document_ids.filtered('required'):
+            doc.write({'received': True})
+        thesis.action_submit_yudisium()
+
+        # Return to docs sets rejection_reason; re-submitting clears it
+        thesis.with_user(self.supervisor_user).action_yudisium_return_to_docs(reason='Upload signed cover')
+        self.assertEqual(thesis.state, 'yudisium_docs')
+        self.assertEqual(thesis.rejection_reason, 'Upload signed cover')
+        thesis.action_submit_yudisium()
+        self.assertFalse(thesis.rejection_reason)
+
+        admin_no_emp = self.env['res.users'].create({
+            'name': '%s Admin Override NoEmp' % TAG,
+            'login': 'zz.admin.override.noemp',
+            'group_ids': [Command.set([
+                self.internal_group.id,
+                self.env.ref('campus_core.group_campus_administrator').id,
+            ])],
+        })
+        thesis.with_user(admin_no_emp).action_yudisium_approve_supervisor()
+        self.assertTrue(thesis.yudisium_supervisor_approved)
+        self.assertFalse(thesis.yudisium_supervisor_by_id)

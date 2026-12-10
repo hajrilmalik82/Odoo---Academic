@@ -28,9 +28,11 @@ class CampusPMBWebsite(http.Controller):
         configured = (
             request.env['ir.config_parameter']
             .sudo()
-            .get_param('campus_pmb.cors_origin', '*')
-            or '*'
+            .get_param('campus_pmb.cors_origin', '')
+            or ''
         ).strip()
+        if not configured:
+            return ''
         if configured == '*':
             return '*'
         allowed = {item.strip() for item in configured.split(',') if item.strip()}

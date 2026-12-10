@@ -2,7 +2,7 @@ from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import tagged
 
-from .common import CampusCommon
+from .common import TAG, CampusCommon
 
 
 @tagged('post_install', '-at_install')
@@ -287,3 +287,31 @@ class TestCampusSecurity(CampusCommon):
             khs.line_ids[:1].with_user(staff_user).write({'letter_grade': 'A'})
         with self.assertRaises(AccessError):
             self.student.with_user(staff_user).write({'cgpa': 4.0})
+
+        # Moving a KHS line into a locked KHS or another student's KHS must be blocked
+        other_year = self.env['academic.year'].create({
+            'name': '%s Tahun KHS Lock' % TAG,
+            'term_type': 'even',
+            'start_date': '2027-02-01',
+            'end_date': '2027-07-31',
+        })
+        locked_khs = self.env['academic.khs'].create({
+            'student_id': self.student.id,
+            'academic_year_id': other_year.id,
+        })
+        locked_khs.action_lock()
+        with self.assertRaises(ValidationError):
+            khs.line_ids[:1].with_user(staff_user).write({'khs_id': locked_khs.id})
+
+        other_student = self.env['res.partner'].create({
+            'name': '%s Mahasiswa KHS Lain' % TAG,
+            'is_student': True,
+            'program_id': self.program.id,
+            'academic_advisor_id': self.advisor.id,
+        })
+        other_khs = self.env['academic.khs'].create({
+            'student_id': other_student.id,
+            'academic_year_id': other_year.id,
+        })
+        with self.assertRaises(AccessError):
+            khs.line_ids[:1].with_user(staff_user).write({'khs_id': other_khs.id})
