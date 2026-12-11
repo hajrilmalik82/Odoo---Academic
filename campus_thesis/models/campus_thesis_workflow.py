@@ -220,11 +220,19 @@ class CampusThesisWorkflow(models.Model):
                         student=record.student_id.display_name,
                     ))
         if cancelled_records:
-            stale_docs = cancelled_records.mapped('yudisium_document_ids').filtered('received')
+            stale_docs = cancelled_records.mapped('yudisium_document_ids').filtered(
+                lambda doc: doc.received or doc.submitted_by_student or doc.attachment
+            )
             if stale_docs:
                 stale_docs.sudo().with_context(_thesis_state_token=_STATE_TRANSITION_TOKEN).write({
                     'received': False,
+                    'submitted_by_student': False,
+                    'attachment': False,
+                    'attachment_filename': False,
                 })
+            stale_logs = cancelled_records.mapped('progress_line_ids')
+            if stale_logs:
+                stale_logs.sudo().unlink()
         self._workflow_write({
             'supervisor_approved': False,
             'co_supervisor_approved': False,

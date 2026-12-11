@@ -88,8 +88,8 @@ msgstr "Ajukan KRS"
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout
-msgid "© 2026 Copyright: <span class=\"o_footer_copyright_name\"><strong>Campus Academic by Hajril Malik</strong></span>. All Rights Reserved."
-msgstr "© 2026 Hak Cipta: <span class=\"o_footer_copyright_name\"><strong>Campus Academic by Hajril Malik</strong></span>. Seluruh Hak Dilindungi."
+msgid "All Rights Reserved."
+msgstr "Seluruh Hak Dilindungi."
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs

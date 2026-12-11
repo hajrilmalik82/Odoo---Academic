@@ -67,6 +67,7 @@ class AcademicClassSchedule(models.Model):
 
     @api.constrains('room_id')
     def _check_room_capacity_not_below_enrolled(self):
+        self._lock_for_enrolment()
         counts = self._enrolled_counts()
         for record in self:
             enrolled = counts.get(record.id, 0)

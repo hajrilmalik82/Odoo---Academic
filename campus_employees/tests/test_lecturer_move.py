@@ -215,3 +215,18 @@ class TestLecturerMove(CampusCommon):
             'program_id': self.elsewhere_program.id,
         })
         self.assertEqual(self.mover.program_id, self.elsewhere_program)
+
+    def test_explicit_false_faculty_with_program_is_rejected(self):
+        inferred = self.env['hr.employee'].create({
+            'name': '%s Dosen Infer Fakultas' % TAG,
+            'academic_role': 'lecturer',
+            'program_id': self.program.id,
+        })
+        self.assertEqual(inferred.faculty_id, self.faculty)
+        with self.assertRaises(ValidationError):
+            self.env['hr.employee'].create({
+                'name': '%s Dosen Fakultas Kosong' % TAG,
+                'academic_role': 'lecturer',
+                'program_id': self.program.id,
+                'faculty_id': False,
+            })

@@ -696,3 +696,65 @@ class TestThesisWorkflow(ThesisFixtureMixin, CampusCommon):
         thesis.with_user(admin_no_emp).action_yudisium_approve_supervisor()
         self.assertTrue(thesis.yudisium_supervisor_approved)
         self.assertFalse(thesis.yudisium_supervisor_by_id)
+
+    def test_reopening_cancelled_thesis_clears_progress_and_uploads_and_blocks_reparenting(self):
+        """Reopening a cancelled thesis clears stale progress/uploads; progress logs cannot be reparented."""
+        self._record_metopen_grade(self.student, score=88.0)
+        self._enroll_thesis_krs(self.student, approve=True)
+        thesis = self._make_thesis()
+        thesis.action_submit_supervisor()
+        thesis.with_user(self.supervisor_user).action_supervisor_approve()
+
+        log = self.env['campus.thesis.progress'].create({
+            'thesis_id': thesis.id,
+            'stage': 'proposal',
+            'milestone': 'Bab I-III',
+            'description': 'Draft lengkap proposal',
+            'progress_percent': 80.0,
+        })
+        log.with_user(self.supervisor_user).action_approve()
+        self.assertEqual(thesis.proposal_progress, 80.0)
+
+        # Reparenting a progress log onto another thesis must be blocked
+        s_other = self.env['res.partner'].create({
+            'name': '%s Mhs Progress Target' % TAG,
+            'is_student': True, 'student_status': 'active',
+            'program_id': self.program.id, 'academic_advisor_id': self.advisor.id,
+        })
+        self._record_metopen_grade(s_other, score=85.0)
+        t_other = self._make_thesis(student_id=s_other.id)
+        with self.assertRaises(ValidationError):
+            log.write({'thesis_id': t_other.id})
+
+        # Advance to yudisium_docs, attach/verify a doc, then cancel and reopen
+        thesis.with_user(self.supervisor_user).action_approve_proposal()
+        thesis.with_user(self.supervisor_user).action_approve_thesis()
+        doc = thesis.yudisium_document_ids[:1]
+        doc.write({
+            'submitted_by_student': True,
+            'received': True,
+            'attachment': 'JVBERi0xLjQK',
+            'attachment_filename': 'naskah.pdf',
+        })
+        thesis.action_cancel()
+
+        # Non-su deletion of progress logs on a cancelled thesis is blocked
+        admin_user = self.env['res.users'].create({
+            'name': '%s Admin Progress Guard' % TAG,
+            'login': 'zz.admin.progress.guard',
+            'group_ids': [Command.set([
+                self.env.ref('base.group_user').id,
+                self.env.ref('campus_core.group_campus_administrator').id,
+            ])],
+        })
+        with self.assertRaises(ValidationError):
+            log.with_user(admin_user).unlink()
+
+        thesis.action_reset_to_draft()
+        self.assertEqual(thesis.state, 'draft')
+        self.assertFalse(thesis.progress_line_ids)
+        self.assertEqual(thesis.proposal_progress, 0.0)
+        self.assertFalse(doc.received)
+        self.assertFalse(doc.submitted_by_student)
+        self.assertFalse(doc.attachment)
+        self.assertFalse(doc.attachment_filename)

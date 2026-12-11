@@ -1,25 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Production Copyright Bar:
-         Preserves t-if="not no_copyright", div.col-sm, and span.o_footer_copyright_name
-         so Website > Configuration ("Hide Copyright"), portal.footer_language_selector,
-         and website.footer_copyright_company_name all continue to work seamlessly,
-         using a valid HTML5 <div> container and the institution's res_company.name. -->
-    <template id="campus_website_layout" inherit_id="website.layout" name="Campus Website Layout">
-        <xpath expr="//div[hasclass('o_footer_copyright')]" position="replace">
-            <div t-if="not no_copyright" class="o_footer_copyright o_colored_level o_cc bg-dark text-white border-top border-secondary">
-                <div class="container py-3">
-                    <div class="row align-items-center">
-                        <div class="col-sm text-center">
-                            <div class="mb-0 text-light">
-                                © <t t-out="datetime.date.today().year"/>
-                                <span class="o_footer_copyright_name"><strong t-out="res_company.name"/></span>.
-                                All Rights Reserved.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+         Applies after website.footer_copyright_company_name (priority 15) without replacing
+         div.o_footer_copyright, so data-name="Copyright", portal.footer_language_selector,
+         and optional Website Builder footer layouts remain intact. -->
+    <template id="campus_website_layout" inherit_id="website.layout" name="Campus Website Layout" priority="20">
+        <xpath expr="//div[hasclass('o_footer_copyright')]" position="attributes">
+            <attribute name="class" add="bg-dark text-white border-top border-secondary" separator=" "/>
         </xpath>
+        <xpath expr="//div[hasclass('o_footer_copyright')]//span[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name me-2 text-light">
+                © <t t-out="datetime.date.today().year"/>
+                <strong t-out="res_company.name"/>.
+                All Rights Reserved.
+            </span>
+        </xpath>
+        <xpath expr="//t[@t-call='web.brand_promotion']" position="replace"/>
     </template>
 </odoo>

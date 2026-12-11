@@ -294,6 +294,20 @@ class TestCampusSecurity(CampusCommon):
             khs.line_ids[:1].with_user(staff_user).write({'letter_grade': 'A'})
         with self.assertRaises(AccessError):
             self.student.with_user(staff_user).write({'cgpa': 4.0})
+        with self.assertRaises(AccessError):
+            self.env['res.partner'].with_user(staff_user).create({
+                'name': '%s Mahasiswa CGPA Palsu' % TAG,
+                'is_student': True,
+                'program_id': self.program.id,
+                'cgpa': 4.0,
+            })
+        with self.assertRaises(AccessError):
+            self.env['res.partner'].with_user(staff_user).create({
+                'name': '%s Mahasiswa SKS Palsu' % TAG,
+                'is_student': True,
+                'program_id': self.program.id,
+                'graded_credits': 144,
+            })
 
         # Moving a KHS line into a locked KHS or another student's KHS must be blocked
         krs_retake = self._make_krs(year=self.year_retake, schedules=self.schedule_retake)

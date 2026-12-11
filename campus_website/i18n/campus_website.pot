@@ -40,11 +40,6 @@ msgid "<i class=\"fa fa-cogs me-2\"/> Campus Core (Academic &amp; KRS/KHS)"
 msgstr ""
 
 #. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout_footer
-msgid "<i class=\"fa fa-envelope me-3 text-warning\"/> hajrilmalik82@gmail.com"
-msgstr ""
-
-#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System "
@@ -56,16 +51,6 @@ msgstr ""
 msgid ""
 "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System "
 "Rules &amp; Validations:</strong>"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_demo_login
-msgid "<i class=\"fa fa-info-circle me-1\"/> Demo Login (Pass: 123)"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_demo_login
-msgid "<i class=\"fa fa-info-circle me-2\"/> Portfolio Reviewer?"
 msgstr ""
 
 #. module: campus_website
@@ -86,11 +71,6 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout_footer
-msgid "<i class=\"fa fa-linkedin me-3 text-info\"/> LinkedIn Profile"
-msgstr ""
-
-#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "<i class=\"fa fa-lock text-dark me-2\"/> <strong>Access Rule:</strong> Each "
@@ -105,23 +85,8 @@ msgid "<i class=\"fa fa-shield text-danger me-2\"/>Credit &amp; Quota Limits"
 msgstr ""
 
 #. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout_footer
-msgid "<i class=\"fa fa-user me-3 text-primary\"/> <strong>Hajril Malik</strong>"
-msgstr ""
-
-#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "<i class=\"fa fa-user-md text-info me-2\"/>Matched Advisors"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_demo_login
-msgid "<i class=\"fa fa-user-secret me-1\"/> Login as Campus Admin"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_demo_login
-msgid "<i class=\"fa fa-user-secret me-2\"/> admincampus@gmail.com"
 msgstr ""
 
 #. module: campus_website
@@ -131,18 +96,6 @@ msgid ""
 "Works:</strong> You do not need to type class capacity manually—the class "
 "seat quota automatically follows the capacity of the Classroom chosen on the"
 " schedule."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout_footer
-msgid "<i class=\"fa fa-whatsapp me-3 text-success\"/> 081178783903"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_demo_login
-msgid ""
-"<small class=\"text-light opacity-75\">Password: "
-"<strong>123</strong></small>"
 msgstr ""
 
 #. module: campus_website
@@ -338,16 +291,6 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_demo_login
-msgid "Campus Academic"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout_footer
-msgid "Campus Academic SIAKAD"
-msgstr ""
-
-#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Campus Core Module (Academic, KRS &amp; KHS)"
 msgstr ""
@@ -362,11 +305,6 @@ msgstr ""
 msgid ""
 "Create and activate the current <strong>Academic Year</strong> (e.g. "
 "2026/2027 Odd) under <strong>Configuration → Academic Years</strong>."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout_footer
-msgid "Developed By"
 msgstr ""
 
 #. module: campus_website
@@ -385,13 +323,6 @@ msgstr ""
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Input Grades (KHS)"
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout_footer
-msgid ""
-"Integrated Academic Information System built using modern Odoo technology.\n"
-"                                Supports full management of New Student Admissions, Academic Portal, and Employee Management."
 msgstr ""
 
 #. module: campus_website
@@ -476,11 +407,6 @@ msgid ""
 "Register <strong>Faculties</strong> and <strong>Study Programs</strong>, "
 "plus <strong>Grade Scales</strong> and <strong>Credit Limits (SKS)</strong> "
 "per GPA range."
-msgstr ""
-
-#. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_demo_login
-msgid "SIAKAD Portfolio"
 msgstr ""
 
 #. module: campus_website
@@ -627,9 +553,7 @@ msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout
-msgid ""
-"© 2026 Copyright: <span class=\"o_footer_copyright_name\"><strong>Campus "
-"Academic by Hajril Malik</strong></span>. All Rights Reserved."
+msgid "All Rights Reserved."
 msgstr ""
 
 #. module: campus_website

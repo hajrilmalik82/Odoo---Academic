@@ -104,6 +104,14 @@ class ResPartner(models.Model):
 
     _COMPUTED_ACADEMIC_FIELDS = frozenset(('cgpa', 'graded_credits'))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and any(self._COMPUTED_ACADEMIC_FIELDS.intersection(vals) for vals in vals_list):
+            raise AccessError(self.env._(
+                "Student CGPA and graded credits are computed automatically and cannot be set directly."
+            ))
+        return super().create(vals_list)
+
     def write(self, vals):
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not self.env.su and self._COMPUTED_ACADEMIC_FIELDS.intersection(vals):

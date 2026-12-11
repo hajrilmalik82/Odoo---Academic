@@ -24,8 +24,21 @@ Thumbs.db
 scratch/
 *.bak
 *.tmp
+*.log
+*.mo
+*.pot~
+*.dump
+*.sql
+filestore/
 
-# Virtual Environments (Just in case)
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Virtual Environments & Environment Secrets
 venv/
+.venv/
 env/
-.env/
+.env
+.env.*

@@ -280,18 +280,22 @@ class HrEmployee(models.Model):
 
     @api.model
     def _infer_faculty_in_vals_list(self, vals_list):
-        """Fill missing/falsy `faculty_id` from `program_id` when `program_id` is written."""
+        """Fill omitted `faculty_id` from `program_id` when `program_id` is written.
+
+        An explicit `faculty_id: False` is preserved so `_check_program_belongs_to_faculty`
+        catches attempts to clear the faculty while keeping a study program.
+        """
         program_ids = {
             vals['program_id']
             for vals in vals_list
-            if vals.get('program_id') and not vals.get('faculty_id')
+            if vals.get('program_id') and 'faculty_id' not in vals
         }
         if not program_ids:
             return vals_list
         programs = self.env['academic.program'].browse(list(program_ids)).grouped('id')
         result = []
         for vals in vals_list:
-            if vals.get('program_id') and not vals.get('faculty_id'):
+            if vals.get('program_id') and 'faculty_id' not in vals:
                 prog = programs.get(vals['program_id'])
                 if prog and prog.faculty_id:
                     vals = dict(vals, faculty_id=prog.faculty_id.id)

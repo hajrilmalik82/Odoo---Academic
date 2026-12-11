@@ -84,8 +84,21 @@ class CampusThesisProgress(models.Model):
 
     _SUPERVISOR_WRITABLE_FIELDS = {'supervisor_note'}
     _REVIEW_WORKFLOW_FIELDS = {'state', 'reviewed_by_id', 'reviewed_date'}
+    _LOCKED_THESIS_STATES = {
+        'yudisium_supervisor',
+        'yudisium_advisor',
+        'yudisium_dean',
+        'graduated',
+        'cancelled',
+    }
 
     def write(self, vals):
+        if 'thesis_id' in vals:
+            moved = self.filtered(lambda line: line.thesis_id.id != vals['thesis_id'])
+            if moved:
+                raise ValidationError(self.env._(
+                    "Guidance progress logs cannot be moved to another thesis record."
+                ))
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         is_review = self.env.context.get('_progress_review_token') is _PROGRESS_REVIEW_TOKEN
         if not is_admin:
@@ -119,9 +132,11 @@ class CampusThesisProgress(models.Model):
         return super().write(vals)
 
     def unlink(self):
-        if not self.env.su and self.filtered(lambda line: line.thesis_id.state == 'graduated'):
+        if not self.env.su and self.filtered(
+            lambda line: line.thesis_id.state in self._LOCKED_THESIS_STATES
+        ):
             raise ValidationError(self.env._(
-                "Guidance progress logs on a graduated thesis cannot be deleted."
+                "Guidance progress logs cannot be deleted once sequential Yudisium approval has begun or the thesis is finalized."
             ))
         return super().unlink()
 

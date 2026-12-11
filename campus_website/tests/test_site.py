@@ -63,3 +63,11 @@ class TestCampusSite(HttpCase):
         for website in self.env['website'].search([]):
             with self.subTest(website=website.name):
                 self.assertTrue(website.configurator_done)
+
+    def test_the_footer_preserves_language_selector_and_indonesian_route_renders(self):
+        resp_en = self.url_open('/')
+        self.assertEqual(resp_en.status_code, 200)
+        self.assertIn('data-name="Copyright"', resp_en.text)
+        self.assertIn('js_language_selector', resp_en.text)
+        resp_id = self.url_open('/id/')
+        self.assertEqual(resp_id.status_code, 200)

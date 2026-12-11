@@ -134,7 +134,10 @@ class CampusThesisDocument(models.Model):
                         "Yudisium documents cannot be added once sequential Yudisium approval has begun or the thesis is finalized."
                     ))
             if not is_admin:
-                mandatory = dict(self._default_document_specs())
+                mandatory = {
+                    doc_type: required
+                    for doc_type, required, _seq in self._default_document_specs()
+                }
                 for vals in vals_list:
                     if 'required' in vals and not vals['required'] and mandatory.get(vals.get('document_type')):
                         raise AccessError(self.env._(

@@ -248,3 +248,19 @@ class TestThesisSecurity(ThesisFixtureMixin, CampusCommon):
             req_doc.with_user(staff_user).write({'required': False})
         with self.assertRaises(AccessError):
             req_doc.with_user(staff_user).unlink()
+
+        # Staff can add an optional document line (must not crash on 3-tuple specs),
+        # but cannot create a mandatory document type marked required=False.
+        opt_doc = self.env['campus.thesis.document'].with_user(staff_user).create({
+            'thesis_id': self.thesis_ft.id,
+            'document_type': 'other',
+            'required': False,
+        })
+        self.assertEqual(opt_doc.document_type, 'other')
+        req_doc.sudo().unlink()
+        with self.assertRaises(AccessError):
+            self.env['campus.thesis.document'].with_user(staff_user).create({
+                'thesis_id': self.thesis_ft.id,
+                'document_type': 'final_manuscript',
+                'required': False,
+            })
