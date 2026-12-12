@@ -113,6 +113,14 @@ class CampusAdmissionDocument(models.Model):
                 ))
         if 'required' in vals and not is_admin and not is_token:
             raise AccessError(self.env._("Only Campus Administrators can change whether an admission document is required."))
+        if 'document_type' in vals and not is_admin and not is_token:
+            changed_required = self.filtered(
+                lambda line: line.required and line.document_type != vals['document_type']
+            )
+            if changed_required:
+                raise AccessError(self.env._(
+                    "Only Campus Administrators can change the document type of a required admission document."
+                ))
         return super().write(vals)
 
     def unlink(self):

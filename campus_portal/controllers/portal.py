@@ -6,6 +6,7 @@ from odoo import http, _
 from odoo.addons.campus_core.portal_utils import (
     ensure_active_student,
     get_own_record,
+    is_valid_pg_int4_id,
     normalize_report_params,
     pop_flash_error,
     redirect_with_error as _redirect_with_error,
@@ -14,6 +15,7 @@ from odoo.addons.campus_core.portal_utils import (
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
+from odoo.tools import SQL
 
 _logger = logging.getLogger(__name__)
 
@@ -261,7 +263,7 @@ class CampusPortal(CustomerPortal):
         except (TypeError, ValueError):
             schedule_id = 0
         Schedule = request.env['academic.class.schedule'].sudo()
-        schedule = Schedule.browse(schedule_id).exists()
+        schedule = Schedule.browse(schedule_id).exists() if is_valid_pg_int4_id(schedule_id) else Schedule.browse()
         if not schedule:
             raise UserError(_("Please choose a valid schedule."))
         if not Schedule.search_count(
@@ -271,6 +273,16 @@ class CampusPortal(CustomerPortal):
                 "That class is not offered for your study programme in this "
                 "academic year."
             ))
+
+        # Lock the student's KRS row before locking the schedule so concurrent
+        # add_line requests from the same student are serialized before reading
+        # krs.line_ids for duplicate-subject and time-overlap checks.
+        request.env.cr.execute(
+            SQL("SELECT id FROM %s WHERE id = %s FOR UPDATE", SQL.identifier(krs._table), krs.id)
+        )
+        krs.invalidate_recordset(['state', 'line_ids'])
+        if krs.state not in self._editable_states():
+            raise UserError(_("You can only add subjects while the KRS is in Draft or Needs Revision."))
 
         subject = schedule.class_id.subject_id
         existing_subject_lines = krs.line_ids.filtered(lambda line: line.subject_id == subject)
@@ -317,7 +329,8 @@ class CampusPortal(CustomerPortal):
         if krs.state not in self._editable_states():
             raise UserError(_("You can only remove subjects while the KRS is in Draft or Needs Revision."))
         self._ensure_krs_period_open(krs)
-        line = request.env['academic.krs.line'].sudo().browse(line_id).exists()
+        KrsLine = request.env['academic.krs.line'].sudo()
+        line = KrsLine.browse(line_id).exists() if is_valid_pg_int4_id(line_id) else KrsLine.browse()
         if not line or line.krs_id != krs:
             raise UserError(_("That subject is not part of this KRS."))
         line.unlink()

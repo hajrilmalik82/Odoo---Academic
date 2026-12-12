@@ -1,5 +1,5 @@
 from odoo import Command
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import tagged
 
 from odoo.addons.campus_core.tests.common import TAG, CampusCommon
@@ -583,3 +583,27 @@ class TestAdmission(CampusCommon):
         # Switching regular -> transfer increases registration fee and must reset paid flag
         adm_a.write({'admission_path': 'transfer'})
         self.assertFalse(adm_a.registration_fee_paid)
+
+    def test_pmb_staff_cannot_change_document_type_on_required_line(self):
+        base_group = self.env.ref('base.group_user')
+        pmb_group = self.env.ref('campus_pmb.group_campus_pmb_staff')
+        pmb_user = self.env['res.users'].create({
+            'name': '%s Staf PMB Doc Guard' % TAG,
+            'login': 'zz.pmb.doc.guard@contoh.test',
+            'group_ids': [Command.set([base_group.id, pmb_group.id])],
+        })
+        pmb_emp = self.env['hr.employee'].create({
+            'name': '%s Staf PMB Doc Guard Emp' % TAG,
+            'academic_role': 'pmb',
+            'user_id': pmb_user.id,
+        })
+        self.env['campus.jurisdiction'].create({
+            'employee_id': pmb_emp.id,
+            'scope': 'pmb',
+            'all_faculties': True,
+            'all_programs': True,
+        })
+        adm = self._applicant(email='zz.doc.type.guard@contoh.test')
+        req_line = adm.document_line_ids.filtered('required')[:1]
+        with self.assertRaises(AccessError):
+            req_line.with_user(pmb_user).write({'document_type': 'other'})

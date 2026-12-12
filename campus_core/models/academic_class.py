@@ -33,9 +33,18 @@ class AcademicClass(models.Model):
     def _compute_class_name(self):
         for record in self:
             if record.subject_id and record.academic_year_id:
-                record.name = f"{record.subject_id.name} - {record.academic_year_id.display_name}"
+                canonical_year = record.academic_year_id.with_context(lang='en_US').display_name
+                record.name = f"{record.subject_id.name} - {canonical_year}"
             else:
-                record.name = self.env._("New Class")
+                record.name = "New Class"
+
+    @api.depends('subject_id.name', 'academic_year_id.name', 'academic_year_id.term_type')
+    def _compute_display_name(self):
+        for record in self:
+            if record.subject_id and record.academic_year_id:
+                record.display_name = f"{record.subject_id.name} - {record.academic_year_id.display_name}"
+            else:
+                record.display_name = self.env._("New Class")
 
     @api.constrains('subject_id', 'academic_year_id')
     def _check_academic_year_consistency(self):
@@ -57,7 +66,7 @@ class AcademicClass(models.Model):
             self.student_line_ids._check_schedule_academic_year()
             self.student_line_ids._check_schedule_subject()
 
-    @api.depends('schedule_ids.room_capacity', 'student_line_ids', 'student_line_ids.state')
+    @api.depends('schedule_ids.room_capacity', 'student_line_ids', 'student_line_ids.state', 'student_line_ids.schedule_id')
     def _compute_class_capacity_display(self):
         """Seats across every section of this class.
 

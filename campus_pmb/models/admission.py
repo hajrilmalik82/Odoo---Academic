@@ -147,9 +147,9 @@ class CampusAdmission(models.Model):
     )
     currency_id = fields.Many2one(
         'res.currency', compute='_compute_currency_id',
-        default=lambda self: self.env.company.currency_id,
     )
 
+    @api.depends_context('company')
     def _compute_currency_id(self):
         default_currency = self.env.company.currency_id
         for record in self:

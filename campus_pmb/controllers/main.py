@@ -188,12 +188,11 @@ class CampusPMBWebsite(http.Controller):
                     payload, 'admissionTrackId', 'admission_path', default='regular',
                 ),
             }
-            with request.env.cr.savepoint():
-                admission = (
-                    request.env['campus.admission']
-                    .sudo()
-                    ._create_admission_from_portal(normalized)
-                )
+            admission = (
+                request.env['campus.admission']
+                .sudo()
+                ._create_admission_from_portal(normalized)
+            )
             return request.make_json_response(
                 {
                     'status': 'success',
@@ -228,18 +227,7 @@ class CampusPMBWebsite(http.Controller):
                 headers=cors_headers,
                 status=400,
             )
-        except IntegrityError as err:
-            if getattr(err, 'pgcode', None) == '23505':
-                user_msg = _(
-                    "An application with this email address already exists for this "
-                    "academic year. Please contact the admissions office if you need "
-                    "to change it."
-                )
-                return request.make_json_response(
-                    {'status': 'error', 'message': user_msg},
-                    headers=cors_headers,
-                    status=400,
-                )
+        except IntegrityError:
             _logger.exception("Admission API submit hit unexpected IntegrityError")
             return request.make_json_response(
                 {

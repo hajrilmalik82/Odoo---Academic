@@ -281,6 +281,26 @@ class HrEmployeeChatterSecurity(models.Model):
         rows = super().web_read(specification)
         return self._mask_colleague_chatter_rows(rows)
 
+    def export_data(self, fields_to_export):
+        result = super().export_data(fields_to_export)
+        if not self or _can_read_all_employee_chatter(self.env):
+            return result
+        private_cols = [
+            idx
+            for idx, field_path in enumerate(fields_to_export)
+            if field_path.split('/', 1)[0] in self._PRIVATE_CHATTER_DEFAULTS
+        ]
+        if not private_cols:
+            return result
+        own_ids = set(_own_employee_ids(self.env))
+        datas = result.get('datas') or []
+        for rec_id, row in zip(self.ids, datas):
+            if rec_id not in own_ids:
+                for idx in private_cols:
+                    if idx < len(row):
+                        row[idx] = ''
+        return result
+
 
 class MailMessage(models.Model):
     """Prevent non-HR campus users from reading HR chatter on colleagues' employee records."""

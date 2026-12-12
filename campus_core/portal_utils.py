@@ -45,15 +45,22 @@ def pop_flash_messages(include_success=True):
     }
 
 
+_PG_INT4_MAX = 2147483647
+
+
+def is_valid_pg_int4_id(record_id):
+    """Return True iff ``record_id`` is a positive 32-bit PostgreSQL integer ID."""
+    return (
+        isinstance(record_id, int)
+        and not isinstance(record_id, bool)
+        and 0 < record_id <= _PG_INT4_MAX
+    )
+
+
 def get_own_record(model_name, record_id, student_field='student_id'):
     """Return ``model_name`` record ``record_id`` if owned by the logged-in student, else empty."""
     Model = request.env[model_name].sudo()
-    if (
-        request.env.user._is_public()
-        or not isinstance(record_id, int)
-        or isinstance(record_id, bool)
-        or record_id <= 0
-    ):
+    if request.env.user._is_public() or not is_valid_pg_int4_id(record_id):
         return Model.browse()
     partner = request.env.user.partner_id
     record = Model.browse(record_id).exists()

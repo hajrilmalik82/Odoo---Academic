@@ -126,6 +126,19 @@ class TestTranslatedLabels(CampusCommon):
         schedule = self.schedule.with_context(lang='id_ID')
         self.assertIn(self._label(schedule, 'day_of_week'), schedule.display_name)
 
+    def test_class_name_stays_canonical_while_display_name_follows_viewer_language(self):
+        """Stored academic.class.name stays in canonical en_US even when created in id_ID."""
+        cls_id = self.env['academic.class'].with_context(lang='id_ID').create({
+            'subject_id': self.subject_b.id,
+            'academic_year_id': self.year.id,
+            'start_date': self.year.start_date,
+        })
+        en_term = self._label(self.year.with_context(lang='en_US'), 'term_type')
+        id_term = self._label(self.year.with_context(lang='id_ID'), 'term_type')
+        self.assertIn(en_term, cls_id.name)
+        self.assertIn(id_term, cls_id.with_context(lang='id_ID').display_name)
+        self.assertIn(en_term, cls_id.with_context(lang='en_US').display_name)
+
     def test_the_label_differs_from_the_source_when_a_translation_exists(self):
         """The guard against the mechanism quietly doing nothing: if the two
         languages produce the same label, either nothing is translated or

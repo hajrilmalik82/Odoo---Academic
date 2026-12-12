@@ -13,6 +13,7 @@ from .admission import _STATE_TRANSITION_TOKEN, _escape_like, _logger
 
 _PG_INT4_MAX = 2147483647
 _NIM_LOCK_CLASSID = 0x43504D42  # 'CPMB' namespace for pg_advisory_xact_lock
+_EMAIL_LOCK_CLASSID = 0x43504D45  # 'CPME' namespace for concurrent user-login lock
 
 
 class CampusAdmissionRegistration(models.Model):
@@ -33,7 +34,7 @@ class CampusAdmissionRegistration(models.Model):
                 raise UserError(self.env._(
                     "This admission record is currently being processed by another user. Please try again."
                 ))
-            self.invalidate_recordset(['state', 'user_id', 'partner_id'])
+            self.invalidate_recordset()
         self._require_state({'accepted'})
         self._check_registration_fee_paid(
             self.env._("Registration fee must be paid before registering a student.")
@@ -43,6 +44,19 @@ class CampusAdmissionRegistration(models.Model):
         )
         if unpaid_rereg:
             raise UserError(self.env._("Re-registration fee must be paid before registering a student."))
+        # Serialize concurrent registrations sharing the same applicant email so
+        # two officers cannot both pass _find_account_targets() and race on res_users(login).
+        emails_to_lock = sorted({
+            record.email.strip().lower()
+            for record in self
+            if record.email and record.email.strip()
+        })
+        for email_key in emails_to_lock:
+            lock_id = zlib.crc32(email_key.encode('utf-8')) & 0x7FFFFFFF
+            self.env.cr.execute(
+                "SELECT pg_advisory_xact_lock(%s, %s)",
+                (_EMAIL_LOCK_CLASSID, lock_id),
+            )
         # Pre-validate every record before generating any NIM sequences so a
         # batch failure on record #N never burns NIM numbers for #1..#N-1.
         prevalidated = self._prevalidate_account_creation()
@@ -73,11 +87,11 @@ class CampusAdmissionRegistration(models.Model):
             with self.env.cr.savepoint():
                 user.sudo().with_context(create_user=True)._action_reset_password(signup_type='signup')
         except (MailDeliveryException, UserError) as exc:
+            if raise_on_mail_error:
+                raise
             # Ensure the prepared signup_token stays available even when local
             # or staging environments have no outgoing SMTP server configured.
             partner.signup_prepare(signup_type='signup')
-            if raise_on_mail_error:
-                raise
             _logger.warning(
                 "Portal signup invitation email could not be delivered to %s (%s); signup token remains active.",
                 user.login, exc,
@@ -387,7 +401,8 @@ class CampusAdmissionRegistration(models.Model):
                 record.flush_recordset()
                 return record
         except IntegrityError as err:
-            if getattr(err, 'pgcode', None) == '23505':
+            constraint = getattr(getattr(err, 'diag', None), 'constraint_name', '') or ''
+            if getattr(err, 'pgcode', None) == '23505' and 'email_year' in constraint:
                 raise ValidationError(duplicate_msg)
             raise
 

@@ -687,6 +687,11 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         web_data = self.advisor.with_user(self.staff_user).web_read({'message_ids': {}, 'activity_summary': {}})
         self.assertEqual(web_data[0]['message_ids'], [])
         self.assertFalse(web_data[0]['activity_summary'])
+        exported = self.advisor.with_user(self.staff_user).export_data([
+            'name', 'message_attachment_count', 'activity_summary',
+        ])
+        self.assertEqual(exported['datas'][0][1], '')
+        self.assertEqual(exported['datas'][0][2], '')
         direct_msgs = self.env['mail.message'].with_user(self.staff_user).search([
             ('model', '=', 'hr.employee'),
             ('res_id', '=', self.advisor.id),

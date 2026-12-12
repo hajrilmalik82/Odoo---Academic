@@ -372,3 +372,20 @@ class TestPortalRoutes(CampusHttpCommon):
         self.assertIn(resp.status_code, (302, 303))
         err_html = self._get(resp.headers.get('Location', '')).text
         self.assertIn('Only active students can modify a KRS.', err_html)
+
+    def test_int4_overflow_ids_fail_gracefully_without_system_error(self):
+        self.sign_in_as_student()
+        huge_id = '99999999999999999999'
+        resp_get = self.url_open('/my/krs/%s' % huge_id, allow_redirects=False)
+        self.assertIn(resp_get.status_code, (302, 303))
+
+        token = self._csrf_token(self._get('/my/krs/%s' % self.krs.id).text)
+        resp_post = self.url_open(
+            '/my/krs/%s/add_line' % self.krs.id,
+            data={'csrf_token': token, 'schedule_id': huge_id},
+            allow_redirects=False,
+        )
+        self.assertIn(resp_post.status_code, (302, 303))
+        err_html = self._get(resp_post.headers.get('Location', '')).text
+        self.assertIn('Please choose a valid schedule.', err_html)
+        self.assertNotIn('A system error occurred.', err_html)
