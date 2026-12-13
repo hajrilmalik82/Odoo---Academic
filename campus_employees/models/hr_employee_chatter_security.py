@@ -25,8 +25,8 @@ def _own_employee_ids(env):
     return env.user.employee_ids.sudo().with_context(active_test=False).ids
 
 
-def _apply_employee_chatter_search_guard(env, domain, model_field, extra_allow=None):
-    if not _needs_colleague_chatter_guard(env):
+def _apply_employee_chatter_search_guard(env, domain, model_field, extra_allow=None, bypass_access=False):
+    if bypass_access or not _needs_colleague_chatter_guard(env):
         return domain
     own_ids = _own_employee_ids(env)
     guard = Domain(model_field, '!=', 'hr.employee') | Domain('res_id', 'in', own_ids)
@@ -96,7 +96,7 @@ class HrEmployeeChatterSecurity(models.Model):
         if rows and not _can_read_all_employee_chatter(self.env):
             own_ids = set(_own_employee_ids(self.env))
             paired = (
-                zip(self.ids, rows)
+                zip(self.ids, rows, strict=True)
                 if len(rows) == len(self)
                 else ((row.get('id'), row) for row in rows)
             )
@@ -117,24 +117,39 @@ class HrEmployeeChatterSecurity(models.Model):
         return self._mask_colleague_chatter_rows(rows)
 
     def export_data(self, fields_to_export):
-        result = super().export_data(fields_to_export)
         if not self or _can_read_all_employee_chatter(self.env):
-            return result
-        private_cols = [
+            return super().export_data(fields_to_export)
+        private_cols = {
             idx
             for idx, field_path in enumerate(fields_to_export)
-            if field_path.split('/', 1)[0] in self._PRIVATE_CHATTER_DEFAULTS
-        ]
+            if field_path.split('/', 1)[0].split('.', 1)[0] in self._PRIVATE_CHATTER_DEFAULTS
+        }
         if not private_cols:
-            return result
+            return super().export_data(fields_to_export)
+
         own_ids = set(_own_employee_ids(self.env))
-        datas = result.get('datas') or []
-        for rec_id, row in zip(self.ids, datas):
-            if rec_id not in own_ids:
-                for idx in private_cols:
-                    if idx < len(row):
-                        row[idx] = ''
-        return result
+        if all(rec_id in own_ids for rec_id in self.ids):
+            return super().export_data(fields_to_export)
+
+        safe_fields = [f for idx, f in enumerate(fields_to_export) if idx not in private_cols]
+        total_cols = len(fields_to_export)
+        combined_datas = []
+        for record in self:
+            if record.id in own_ids:
+                combined_datas.extend(super(HrEmployeeChatterSecurity, record).export_data(fields_to_export).get('datas') or [])
+            elif not safe_fields:
+                # Validate export permission even when every requested column is private.
+                super(HrEmployeeChatterSecurity, record).export_data(['id'])
+                combined_datas.append([''] * total_cols)
+            else:
+                safe_rows = super(HrEmployeeChatterSecurity, record).export_data(safe_fields).get('datas') or []
+                for safe_row in safe_rows:
+                    safe_iter = iter(safe_row)
+                    combined_datas.append([
+                        '' if idx in private_cols else next(safe_iter, '')
+                        for idx in range(total_cols)
+                    ])
+        return {'datas': combined_datas}
 
 
 class MailMessage(models.Model):
@@ -144,7 +159,9 @@ class MailMessage(models.Model):
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
-        domain = _apply_employee_chatter_search_guard(self.env, domain, 'model')
+        domain = _apply_employee_chatter_search_guard(
+            self.env, domain, 'model', bypass_access=kwargs.get('bypass_access', False),
+        )
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
     def _check_access(self, operation):
@@ -159,7 +176,9 @@ class MailActivity(models.Model):
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
-        domain = _apply_employee_chatter_search_guard(self.env, domain, 'res_model')
+        domain = _apply_employee_chatter_search_guard(
+            self.env, domain, 'res_model', bypass_access=kwargs.get('bypass_access', False),
+        )
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
     def _check_access(self, operation):
@@ -174,7 +193,9 @@ class MailFollowers(models.Model):
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
-        domain = _apply_employee_chatter_search_guard(self.env, domain, 'res_model')
+        domain = _apply_employee_chatter_search_guard(
+            self.env, domain, 'res_model', bypass_access=kwargs.get('bypass_access', False),
+        )
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
     def _check_access(self, operation):
@@ -199,6 +220,7 @@ class IrAttachment(models.Model):
             domain,
             'res_model',
             extra_allow=Domain('res_field', 'in', self._PUBLIC_EMPLOYEE_IMAGE_FIELDS),
+            bypass_access=kwargs.get('bypass_access', False),
         )
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 

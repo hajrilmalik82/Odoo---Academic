@@ -90,7 +90,7 @@ class CampusThesisPortal(CustomerPortal):
             supervisor_id = int(post.get('supervisor_id') or 0)
             co_supervisor_id = int(post.get('co_supervisor_id') or 0) or False
         except (TypeError, ValueError):
-            raise ValidationError(request.env._("Please select a valid thesis supervisor."))
+            raise ValidationError(request.env._("Please select a valid thesis supervisor.")) from None
         if not supervisor_id or not is_valid_pg_int4_id(supervisor_id):
             raise ValidationError(request.env._("Primary thesis supervisor is required."))
         if co_supervisor_id and not is_valid_pg_int4_id(co_supervisor_id):
@@ -239,10 +239,7 @@ class CampusThesisPortal(CustomerPortal):
             if thesis.state == 'proposal_approved'
             else False
         )
-        has_campus_portal = bool(request.env['ir.module.module'].sudo().search_count([
-            ('name', '=', 'campus_portal'),
-            ('state', '=', 'installed'),
-        ]))
+        has_campus_portal = 'campus_portal' in request.env['ir.module.module']._installed()
         values = self._prepare_portal_layout_values()
         values.update({
             'thesis': thesis,
@@ -327,7 +324,10 @@ class CampusThesisPortal(CustomerPortal):
         ensure_active_student(request.env.user.partner_id, request.env._("Only active students can modify thesis records."))
         if thesis.state not in ('proposal', 'thesis'):
             raise UserError(request.env._("Progress logs can only be added during Proposal or Thesis stages."))
-        if len(thesis.progress_line_ids) >= _MAX_PROGRESS_LOGS:
+        progress_count = request.env['campus.thesis.progress'].sudo().search_count([
+            ('thesis_id', '=', thesis.id),
+        ])
+        if progress_count >= _MAX_PROGRESS_LOGS:
             raise UserError(request.env._(
                 "Maximum number of progress logs (%s) reached for this thesis.",
                 _MAX_PROGRESS_LOGS,
@@ -343,7 +343,7 @@ class CampusThesisPortal(CustomerPortal):
         try:
             progress_percent = float(post.get('progress_percent') or 0.0)
         except (TypeError, ValueError):
-            raise ValidationError(request.env._("Progress percentage must be a valid number."))
+            raise ValidationError(request.env._("Progress percentage must be a valid number.")) from None
         if not math.isfinite(progress_percent) or progress_percent < 0.0 or progress_percent > 100.0:
             raise ValidationError(request.env._("Progress percentage must be between 0 and 100."))
 

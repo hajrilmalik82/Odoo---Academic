@@ -66,8 +66,9 @@ class AcademicSubject(models.Model):
         for record in self:
             if not record.program_id:
                 continue
+            prog = record.program_id
             cross_program = record.prerequisite_ids.filtered(
-                lambda pre: pre.program_id and pre.program_id != record.program_id
+                lambda pre, p=prog: pre.program_id and pre.program_id != p
             )
             if cross_program:
                 raise ValidationError(self.env._(
@@ -103,7 +104,7 @@ class AcademicSubject(models.Model):
         if 'code' not in default:
             program_ids = {
                 vals.get('program_id') or record.program_id.id
-                for record, vals in zip(self, vals_list)
+                for record, vals in zip(self, vals_list, strict=True)
                 if vals.get('program_id') or record.program_id.id
             }
             if program_ids:
@@ -112,7 +113,7 @@ class AcademicSubject(models.Model):
                     (subj.program_id.id, (subj.code or '').upper())
                     for subj in existing_subjects
                 }
-        for record, vals in zip(self, vals_list):
+        for record, vals in zip(self, vals_list, strict=True):
             if 'name' not in default:
                 vals['name'] = self.env._("%s (Copy)") % record.name
             if 'code' not in default:

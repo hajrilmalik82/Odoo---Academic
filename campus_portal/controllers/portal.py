@@ -132,13 +132,9 @@ class CampusPortal(CustomerPortal):
         except IntegrityError as err:
             if getattr(err, 'pgcode', None) != '23505':
                 raise
-            existing_krs = Krs.search([
-                ('student_id', '=', partner.id),
-                ('academic_year_id', '=', active_year.id),
-            ], limit=1)
-            if existing_krs:
-                return request.redirect('/my/krs/%s' % existing_krs.id)
-            raise
+            # Under PostgreSQL REPEATABLE READ, a concurrently committed KRS is
+            # invisible to this transaction's snapshot; redirect cleanly to /my/krs.
+            return request.redirect('/my/krs')
         return request.redirect('/my/krs/%s' % new_krs.id)
 
     @http.route(['/my/krs/<int:krs_id>'], type='http', auth="user", website=True, readonly=True)

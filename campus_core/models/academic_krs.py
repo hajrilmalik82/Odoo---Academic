@@ -2,8 +2,9 @@ import logging
 
 from odoo import api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import SQL
 from odoo.tools import float_compare
+
+from .campus_mixins import _lock_and_touch_rows
 
 _logger = logging.getLogger(__name__)
 
@@ -197,11 +198,10 @@ class AcademicKrs(models.Model):
                 "That class is not offered for your study programme in this academic year."
             ))
 
-        # Lock KRS before schedule so concurrent add_line requests from the same
-        # student are serialized before reading line_ids for duplicate/overlap checks.
-        self.env.cr.execute(
-            SQL("SELECT id FROM %s WHERE id = %s FOR UPDATE", SQL.identifier(self._table), self.id)
-        )
+        # Lock & touch KRS before schedule so concurrent add_line requests from
+        # the same student force a 40001 serialization conflict under REPEATABLE READ.
+        self.flush_recordset()
+        _lock_and_touch_rows(self.env, self._name, self.ids)
         self.invalidate_recordset(['state', 'line_ids'])
         if self.state not in self._EDITABLE_STATES:
             raise UserError(self.env._("You can only add subjects while the KRS is in Draft or Needs Revision."))
@@ -232,7 +232,7 @@ class AcademicKrs(models.Model):
                 ) % {'first': schedule.display_name, 'second': existing_sched.display_name})
 
         if unscheduled_line:
-            unscheduled_line.write({'schedule_id': schedule.id})
+            unscheduled_line.sudo().write({'schedule_id': schedule.id})
         else:
             self.env['academic.krs.line'].sudo().create({
                 'krs_id': self.id,
@@ -642,7 +642,7 @@ class AcademicKrs(models.Model):
 
         if to_create:
             created_khs = self.env['academic.khs'].create(to_create)
-            for record, khs in zip(records_creating, created_khs):
+            for record, khs in zip(records_creating, created_khs, strict=True):
                 khs._schedule_grade_entry(record.line_ids.schedule_id.lecturer_id)
                 _logger.info(
                     "Successfully generated KHS for student %s, academic year %s",

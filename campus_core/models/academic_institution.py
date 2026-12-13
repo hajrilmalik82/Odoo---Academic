@@ -53,7 +53,7 @@ def _unique_copy_name(base, existing_names, env):
     return candidate
 
 
-def _unique_copy_code(base, existing_codes, max_len=4):
+def _unique_copy_code(base, existing_codes, env, max_len=4):
     """Return a case-insensitively unique copy code within max_len chars."""
     cleaned = ''.join(ch for ch in (base or '').strip().upper() if ch.isalnum()) or 'XX'
     for seq in range(2, 10000):
@@ -76,7 +76,7 @@ def _unique_copy_code(base, existing_codes, max_len=4):
         if candidate not in existing_codes:
             existing_codes.add(candidate)
             return candidate
-    raise ValidationError("Unable to generate a unique short code.")
+    raise ValidationError(env._("Unable to generate a unique short code."))
 
 
 def _derive_code(name):
@@ -140,7 +140,7 @@ class AcademicFaculty(models.Model):
                 'name': vals['name'],
                 'manager_id': vals.get('dean_id', False),
             } for vals in needing])
-            for vals, department in zip(needing, departments):
+            for vals, department in zip(needing, departments, strict=True):
                 vals['department_id'] = department.id
         return super().create(cleaned)
 
@@ -201,11 +201,11 @@ class AcademicFaculty(models.Model):
                 existing_names = {n.lower() for n in all_records.mapped('name') if n}
             if 'code' not in default:
                 existing_codes = {c.upper() for c in all_records.mapped('code') if c}
-        for record, vals in zip(self, vals_list):
+        for record, vals in zip(self, vals_list, strict=True):
             if 'name' not in default:
                 vals['name'] = _unique_copy_name(record.name, existing_names, self.env)
             if 'code' not in default:
-                vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), existing_codes)
+                vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), existing_codes, self.env)
             if 'department_id' not in default:
                 vals['department_id'] = False
         return vals_list
@@ -277,7 +277,7 @@ class AcademicProgram(models.Model):
                 ),
                 'manager_id': vals.get('head_id', False),
             } for vals in needing])
-            for vals, department in zip(needing, departments):
+            for vals, department in zip(needing, departments, strict=True):
                 vals['department_id'] = department.id
         programs = super().create(cleaned)
         for program in programs:
@@ -396,11 +396,11 @@ class AcademicProgram(models.Model):
                 existing_names = {n.lower() for n in all_records.mapped('name') if n}
             if 'code' not in default:
                 existing_codes = {c.upper() for c in all_records.mapped('code') if c}
-        for record, vals in zip(self, vals_list):
+        for record, vals in zip(self, vals_list, strict=True):
             if 'name' not in default:
                 vals['name'] = _unique_copy_name(record.name, existing_names, self.env)
             if 'code' not in default:
-                vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), existing_codes)
+                vals['code'] = _unique_copy_code(record.code or _derive_code(record.name), existing_codes, self.env)
             if 'department_id' not in default:
                 vals['department_id'] = False
         return vals_list

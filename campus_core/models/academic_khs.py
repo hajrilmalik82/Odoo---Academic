@@ -386,7 +386,7 @@ class AcademicKhsLine(models.Model):
                     for vals in credit_vals
                 ]
                 allowed_map = self._allowed_line_credits_map(pairs)
-                for vals, (khs, subject) in zip(credit_vals, pairs):
+                for vals, (khs, subject) in zip(credit_vals, pairs, strict=True):
                     key = (khs.id if khs else False, subject.id if subject else False)
                     if vals['credits'] not in allowed_map.get(key, set()):
                         raise AccessError(self.env._("Only Campus Administrators can manually override KHS line credits."))
@@ -502,8 +502,7 @@ class AcademicKhsLine(models.Model):
         if not grade_type:
             return
         activities_to_close = self.env['mail.activity'].sudo()
-        for khs in self.mapped('khs_id'):
-            khs_sudo = khs.sudo()
+        for khs_sudo in self.mapped('khs_id').sudo():
             lines_by_user = {}
             for line in khs_sudo.line_ids:
                 for user in line.schedule_ids.mapped('lecturer_id.user_id'):

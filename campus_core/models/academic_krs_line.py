@@ -43,6 +43,8 @@ class AcademicKrsLine(models.Model):
         for record in self:
             if record.schedule_id:
                 record.subject_id = record.schedule_id.class_id.subject_id
+            elif not record._origin and not record.subject_id:
+                record.subject_id = False
 
     @api.depends('subject_id')
     def _compute_credits(self):

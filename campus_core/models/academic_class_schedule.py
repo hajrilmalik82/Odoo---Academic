@@ -197,7 +197,7 @@ class AcademicClassSchedule(models.Model):
         reads 00:00 rather than disappearing on a falsy check.
         """
         minutes = round((value or 0.0) * 60)
-        return '{:02d}:{:02d}'.format(minutes // 60, minutes % 60)
+        return f'{minutes // 60:02d}:{minutes % 60:02d}'
 
     @api.depends('class_code', 'day_of_week', 'start_time', 'end_time')
     @api.depends_context('lang')
@@ -245,10 +245,19 @@ class AcademicClassSchedule(models.Model):
             ('hr.employee', relevant.lecturer_id.ids),
         ):
             _lock_and_touch_rows(self.env, model_name, raw_ids)
-        candidates = self.sudo().search([
+        room_ids = relevant.room_id.ids
+        lecturer_ids = relevant.lecturer_id.ids
+        candidate_domain = [
             ('day_of_week', 'in', list(set(relevant.mapped('day_of_week')))),
             ('class_id.academic_year_id', 'in', years.ids),
-        ])
+        ]
+        if room_ids and lecturer_ids:
+            candidate_domain += ['|', ('room_id', 'in', room_ids), ('lecturer_id', 'in', lecturer_ids)]
+        elif room_ids:
+            candidate_domain.append(('room_id', 'in', room_ids))
+        elif lecturer_ids:
+            candidate_domain.append(('lecturer_id', 'in', lecturer_ids))
+        candidates = self.sudo().search(candidate_domain)
         by_slot = {}
         for schedule in candidates:
             key = (schedule.class_id.academic_year_id.id, schedule.day_of_week)

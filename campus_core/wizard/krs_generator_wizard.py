@@ -9,7 +9,7 @@ class KrsGeneratorWizard(models.TransientModel):
     package_id = fields.Many2one('academic.course.package', string='Course Package', required=True, readonly=True)
     academic_year_id = fields.Many2one(related='package_id.academic_year_id', string='Academic Year')
     program_id = fields.Many2one(related='package_id.program_id', string='Study Program')
-    
+
     student_ids = fields.Many2many(
         'res.partner', string='Students',
         domain="[('is_student', '=', True), ('student_status', '=', 'active'), ('program_id', '=', program_id)]",
@@ -69,21 +69,21 @@ class KrsGeneratorWizard(models.TransientModel):
                 'program': self.package_id.program_id.display_name,
                 'students': ', '.join(mismatched.mapped('name')),
             })
-            
+
         krs_obj = self.env['academic.krs']
-        
+
         # Batch check to avoid duplicates (O(1) set lookup)
         existing_krs = krs_obj.search([
             ('academic_year_id', '=', self.package_id.academic_year_id.id),
             ('student_id', 'in', self.student_ids.ids)
         ])
         existing_student_ids = set(existing_krs.mapped('student_id').ids)
-        
+
         students_to_process = self.student_ids.filtered(lambda s: s.id not in existing_student_ids)
         if not students_to_process:
             raise ValidationError(self.env._("All selected students already have a KRS for this academic year."))
-            
-        
+
+
         # Batch create (eliminates N+1 create queries)
         krs_vals_list = []
         for student in students_to_process:
@@ -99,10 +99,10 @@ class KrsGeneratorWizard(models.TransientModel):
                     for line in self.package_id.line_ids
                 ],
             })
-            
+
         new_krs_records = krs_obj.create(krs_vals_list)
         created_count = len(new_krs_records)
-            
+
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',

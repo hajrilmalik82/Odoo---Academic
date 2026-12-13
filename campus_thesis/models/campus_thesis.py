@@ -4,7 +4,7 @@ from odoo.addons.campus_employees.models.academic_records_security import (
 )
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .thesis_constants import _ACT_SUPERVISOR, _STATE_TRANSITION_TOKEN
+from .thesis_constants import _STATE_TRANSITION_TOKEN
 
 
 class CampusThesis(models.Model):

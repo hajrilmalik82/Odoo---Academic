@@ -28,7 +28,7 @@ class CampusAdmissionFee(models.Model):
         help="Which applicants this fee applies to. 'All Paths' covers every path unless overridden.",
     )
     program_id = fields.Many2one(
-        'academic.program', string='Program',
+        'academic.program', string='Program', ondelete='cascade',
         help="Leave empty to apply to all study programs.",
     )
     amount = fields.Monetary(

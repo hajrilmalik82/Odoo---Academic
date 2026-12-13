@@ -142,7 +142,7 @@ class ThesisFixtureMixin:
                 ('student_id', '=', student.id),
                 ('academic_year_id', '=', year.id),
             ], limit=1)
-        line = khs.line_ids.filtered(lambda l: l.subject_id == self.metopen_subject)[:1]
+        line = khs.line_ids.filtered(lambda line: line.subject_id == self.metopen_subject)[:1]
         line.write({'numeric_grade': score, 'is_graded': True})
         return khs
 

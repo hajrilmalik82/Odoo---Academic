@@ -74,6 +74,8 @@ class CampusAdmissionDocument(models.Model):
         is_token = self.env.context.get('_pmb_state_token') is _STATE_TRANSITION_TOKEN
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         adm_ids = {vals['admission_id'] for vals in vals_list if vals.get('admission_id')}
+        if adm_ids and not self.env.su and not is_token:
+            self.env['campus.admission'].browse(list(adm_ids)).check_access('write')
         admissions = (
             self.env['campus.admission'].sudo().browse(list(adm_ids)).grouped('id')
             if adm_ids else {}

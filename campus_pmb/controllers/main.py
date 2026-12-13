@@ -16,8 +16,9 @@ _logger = logging.getLogger(__name__)
 _MAX_API_BODY_BYTES = 16 * 1024  # 16 KB cap against unauthenticated RAM DoS
 _RATE_WINDOW_SECONDS = 60.0
 _DEFAULT_SUBMIT_LIMIT_PER_MIN = 30
+_MAX_RATE_BUCKETS = 4096
 _RATE_LOCK = threading.Lock()
-_SUBMIT_TIMESTAMPS = collections.defaultdict(collections.deque)
+_SUBMIT_TIMESTAMPS = collections.OrderedDict()
 
 
 class CampusPMBWebsite(http.Controller):
@@ -81,16 +82,19 @@ class CampusPMBWebsite(http.Controller):
         now = time.monotonic()
         cutoff = now - _RATE_WINDOW_SECONDS
         with _RATE_LOCK:
-            bucket = _SUBMIT_TIMESTAMPS[bucket_key]
+            bucket = _SUBMIT_TIMESTAMPS.get(bucket_key)
+            if bucket is None:
+                bucket = collections.deque()
+                _SUBMIT_TIMESTAMPS[bucket_key] = bucket
+            else:
+                _SUBMIT_TIMESTAMPS.move_to_end(bucket_key)
             while bucket and bucket[0] < cutoff:
                 bucket.popleft()
             if len(bucket) >= limit:
                 return False
             bucket.append(now)
-            if len(_SUBMIT_TIMESTAMPS) > 4096:
-                stale_keys = [k for k, dq in _SUBMIT_TIMESTAMPS.items() if not dq or dq[-1] < cutoff]
-                for k in stale_keys:
-                    _SUBMIT_TIMESTAMPS.pop(k, None)
+            while len(_SUBMIT_TIMESTAMPS) > _MAX_RATE_BUCKETS:
+                _SUBMIT_TIMESTAMPS.popitem(last=False)
         return True
 
     @staticmethod
@@ -129,8 +133,8 @@ class CampusPMBWebsite(http.Controller):
         )
 
     def _extract_payload(self):
-        content_type = (request.httprequest.content_type or '').lower()
-        if 'application/json' not in content_type:
+        mimetype = (request.httprequest.mimetype or '').lower()
+        if mimetype != 'application/json':
             raise ValidationError(request.env._("Content-Type must be application/json."))
         content_length = request.httprequest.content_length
         if content_length and content_length > _MAX_API_BODY_BYTES:
@@ -139,7 +143,7 @@ class CampusPMBWebsite(http.Controller):
         try:
             raw_bytes = request.httprequest.get_data(cache=False)
         except RequestEntityTooLarge:
-            raise ValidationError(request.env._("Request payload is too large."))
+            raise ValidationError(request.env._("Request payload is too large.")) from None
         if len(raw_bytes) > _MAX_API_BODY_BYTES:
             raise ValidationError(request.env._("Request payload is too large."))
         if not raw_bytes:
@@ -148,7 +152,7 @@ class CampusPMBWebsite(http.Controller):
         try:
             parsed = json.loads(raw)
         except ValueError:
-            raise ValidationError(request.env._("Invalid JSON request payload."))
+            raise ValidationError(request.env._("Invalid JSON request payload.")) from None
         if not isinstance(parsed, dict):
             raise ValidationError(request.env._("Invalid JSON request payload."))
         return parsed

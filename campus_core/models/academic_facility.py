@@ -22,7 +22,7 @@ class CampusBuilding(models.Model):
         if 'name' in default:
             return vals_list
         taken = {row['name'] for row in self.sudo().search_read([], ['name'])}
-        for record, vals in zip(self, vals_list):
+        for record, vals in zip(self, vals_list, strict=True):
             candidate = self.env._("%s (Copy)") % record.name
             counter = 2
             while candidate in taken:
@@ -83,11 +83,11 @@ class CampusRoom(models.Model):
         default = default or {}
         if 'name' in default:
             return vals_list
-        building_ids = {vals.get('building_id') or rec.building_id.id for rec, vals in zip(self, vals_list)}
+        building_ids = {vals.get('building_id') or rec.building_id.id for rec, vals in zip(self, vals_list, strict=True)}
         existing_by_building = {}
         for row in self.sudo().search_read([('building_id', 'in', list(building_ids))], ['building_id', 'name']):
             existing_by_building.setdefault(row['building_id'][0], set()).add(row['name'])
-        for record, vals in zip(self, vals_list):
+        for record, vals in zip(self, vals_list, strict=True):
             b_id = vals.get('building_id') or record.building_id.id
             taken = existing_by_building.setdefault(b_id, set())
             candidate = self.env._("%s (Copy)") % record.name

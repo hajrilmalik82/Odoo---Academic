@@ -303,7 +303,7 @@ class TestAdmission(CampusCommon):
             'required': False,
         })
         admission = self._applicant(email='zz.opsional@contoh.test', admission_path='scholarship')
-        other_line = admission.document_line_ids.filtered(lambda l: l.document_type == 'other')
+        other_line = admission.document_line_ids.filtered(lambda line: line.document_type == 'other')
         self.assertTrue(other_line)
         self.assertFalse(other_line.required)
 
@@ -607,3 +607,44 @@ class TestAdmission(CampusCommon):
         req_line = adm.document_line_ids.filtered('required')[:1]
         with self.assertRaises(AccessError):
             req_line.with_user(pmb_user).write({'document_type': 'other'})
+
+    def test_pmb_jurisdiction_guard_raises_access_error_and_invite_rejects_internal_user(self):
+        base_group = self.env.ref('base.group_user')
+        pmb_group = self.env.ref('campus_pmb.group_pmb')
+        other_faculty = self.env['academic.faculty'].create({
+            'name': '%s Fakultas PMB Luar' % TAG, 'code': 'ZPL',
+        })
+        other_program = self.env['academic.program'].create({
+            'name': '%s Prodi PMB Luar' % TAG, 'code': 'ZPP',
+            'faculty_id': other_faculty.id,
+        })
+        scoped_user = self.env['res.users'].create({
+            'name': '%s Staf PMB Scoped' % TAG,
+            'login': 'zz.pmb.scoped.guard@contoh.test',
+            'group_ids': [Command.set([base_group.id, pmb_group.id])],
+        })
+        scoped_emp = self.env['hr.employee'].create({
+            'name': '%s Staf PMB Scoped Emp' % TAG,
+            'academic_role': 'pmb',
+            'user_id': scoped_user.id,
+        })
+        self.env['campus.jurisdiction'].create({
+            'employee_id': scoped_emp.id,
+            'scope': 'pmb',
+            'faculty_ids': [Command.set([self.faculty.id])],
+            'all_programs': True,
+        })
+        with self.assertRaises(AccessError):
+            self.env['campus.admission'].with_user(scoped_user).create({
+                'name': '%s Pendaftar Luar' % TAG,
+                'email': 'zz.luar.juris@contoh.test',
+                'faculty_id': other_faculty.id,
+                'program_id': other_program.id,
+                'academic_year_id': self.year.id,
+            })
+
+        # H-2: action_send_portal_invite must refuse non-portal (internal) accounts
+        adm = self._register(self._applicant(email='zz.internal.invite@contoh.test'))
+        adm.user_id.sudo().write({'group_ids': [Command.set([base_group.id])]})
+        with self.assertRaises(UserError):
+            adm.action_send_portal_invite()

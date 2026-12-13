@@ -230,9 +230,11 @@ class CampusThesisWorkflow(models.Model):
                     'attachment': False,
                     'attachment_filename': False,
                 })
-            stale_logs = cancelled_records.mapped('progress_line_ids')
-            if stale_logs:
-                stale_logs.sudo().unlink()
+        # Clear previous guidance progress logs on reset from both cancelled and
+        # supervisor_rejected (a supervisor may reject during the proposal stage).
+        stale_logs = self.mapped('progress_line_ids')
+        if stale_logs:
+            stale_logs.sudo().unlink()
         self._workflow_write({
             'supervisor_approved': False,
             'co_supervisor_approved': False,
@@ -303,8 +305,8 @@ class CampusThesisWorkflow(models.Model):
             self.env._("Primary Thesis Supervisor"),
         )
         today = fields.Date.context_today(self)
+        self._ensure_default_documents()
         for record in self:
-            record._ensure_default_documents()
             record._workflow_write({
                 'thesis_approved_date': today,
                 'state': 'yudisium_docs',

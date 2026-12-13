@@ -28,7 +28,7 @@ def _check_pmb_program_jurisdiction(env, program):
     )
     rows = employees.jurisdiction_ids.filtered(lambda j: j.scope == 'pmb')
     if not any(row._covers_program(program) for row in rows):
-        raise AccessError(_(
+        raise AccessError(env._(
             "You are not authorized to manage admission records outside your assigned PMB jurisdiction."
         ))
 

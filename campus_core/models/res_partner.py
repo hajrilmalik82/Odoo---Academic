@@ -15,7 +15,7 @@ class ResPartner(models.Model):
 
     is_student = fields.Boolean(string="Is a Student", default=False, index=True, copy=False)
     nim = fields.Char(string="Student ID (NIM)", copy=False)
-    
+
     academic_advisor_id = fields.Many2one(
         'hr.employee',
         string="Academic Advisor",

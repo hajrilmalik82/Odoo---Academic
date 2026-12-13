@@ -18,8 +18,9 @@ class AcademicCoursePackage(models.Model):
     @api.constrains('program_id', 'academic_year_id')
     def _check_lines_program(self):
         for package in self:
+            prog = package.program_id
             mismatched = package.line_ids.filtered(
-                lambda line: line.subject_id.program_id and line.subject_id.program_id != package.program_id
+                lambda line, p=prog: line.subject_id.program_id and line.subject_id.program_id != p
             )
             if mismatched:
                 raise ValidationError(self.env._(
@@ -29,9 +30,10 @@ class AcademicCoursePackage(models.Model):
                     'program': package.program_id.display_name,
                 })
             if package.academic_year_id:
+                term_type = package.academic_year_id.term_type
                 term_mismatch = package.line_ids.filtered(
-                    lambda line: line.subject_id.term_type
-                    and line.subject_id.term_type not in ('both', package.academic_year_id.term_type)
+                    lambda line, t=term_type: line.subject_id.term_type
+                    and line.subject_id.term_type not in ('both', t)
                 )
                 if term_mismatch:
                     raise ValidationError(self.env._(

@@ -33,7 +33,7 @@ class CampusAdmissionRegistration(models.Model):
             except LockNotAvailable:
                 raise UserError(self.env._(
                     "This admission record is currently being processed by another user. Please try again."
-                ))
+                )) from None
             self.invalidate_recordset()
         self._require_state({'accepted'})
         self._check_registration_fee_paid(
@@ -74,6 +74,13 @@ class CampusAdmissionRegistration(models.Model):
         missing = self.filtered(lambda r: not r.user_id)
         if missing:
             raise UserError(self.env._("No portal user is linked to this admission record."))
+        non_portal = self.filtered(
+            lambda r: not r.user_id.sudo().active or not r.user_id.sudo()._is_portal()
+        )
+        if non_portal:
+            raise UserError(self.env._(
+                "Portal invitations can only be sent to active student portal accounts."
+            ))
         for record in self:
             record._deliver_portal_signup_invite(record.user_id, raise_on_mail_error=True)
 
@@ -329,7 +336,7 @@ class CampusAdmissionRegistration(models.Model):
             faculty_id = self._parse_optional_int_id(post_data.get('faculty_id'))
             program_id = self._parse_optional_int_id(post_data.get('program_id'))
         except (ValueError, TypeError):
-            raise ValidationError(self.env._("Invalid faculty or program selection."))
+            raise ValidationError(self.env._("Invalid faculty or program selection.")) from None
 
         if not program_id or program_id <= 0:
             raise ValidationError(self.env._("Invalid study programme selection."))
@@ -403,7 +410,7 @@ class CampusAdmissionRegistration(models.Model):
         except IntegrityError as err:
             constraint = getattr(getattr(err, 'diag', None), 'constraint_name', '') or ''
             if getattr(err, 'pgcode', None) == '23505' and 'email_year' in constraint:
-                raise ValidationError(duplicate_msg)
+                raise ValidationError(duplicate_msg) from None
             raise
 
     @api.model

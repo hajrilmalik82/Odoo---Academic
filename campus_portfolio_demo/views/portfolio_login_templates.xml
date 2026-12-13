@@ -2,11 +2,10 @@
 <odoo>
     <template id="campus_demo_login" inherit_id="web.login" name="Campus Portfolio Demo Login">
         <xpath expr="//form[@role='form']" position="before">
-            <t t-set="icp" t-value="request.env['ir.config_parameter'].sudo()"/>
-            <t t-set="show_demo_login" t-value="(icp.get_param('campus_portfolio_demo.show_demo_login') or '').strip().lower() in ('1', 'true', 'yes')"/>
-            <t t-set="demo_email" t-value="(icp.get_param('campus_portfolio_demo.demo_login_email') or '').strip()"/>
-            <t t-set="demo_password" t-value="icp.get_param('campus_portfolio_demo.demo_login_password') or ''"/>
-            <t t-if="show_demo_login and demo_email and demo_password">
+            <t t-set="demo_ctx" t-value="request.env['ir.http']._get_portfolio_demo_login_context()"/>
+            <t t-set="demo_email" t-value="demo_ctx['email']"/>
+            <t t-set="demo_password" t-value="demo_ctx['password']"/>
+            <t t-if="demo_ctx['show']">
                 <div class="portfolio-demo-box">
                     <div class="text-center mb-4">
                         <i class="fa fa-university fa-4x text-light mb-3" aria-hidden="true"/>

@@ -81,8 +81,9 @@ class CampusJurisdiction(models.Model):
         for record in self:
             if record.all_faculties or not record.faculty_ids:
                 continue
+            faculty_ids = record.faculty_ids
             stray = record.program_ids.filtered(
-                lambda program: program.faculty_id not in record.faculty_ids
+                lambda program, fids=faculty_ids: program.faculty_id not in fids
             )
             if stray:
                 raise ValidationError(self.env._(
@@ -137,7 +138,7 @@ class CampusJurisdiction(models.Model):
                 records[idx].id for idx in auto_indices if not records[idx].program_ids
             ])
             if to_enable:
-                super(CampusJurisdiction, to_enable).write({'all_programs': True})
+                to_enable.write({'all_programs': True})
         self.env.registry.clear_cache('default')
         return records
 
