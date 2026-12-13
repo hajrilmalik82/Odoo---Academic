@@ -102,7 +102,17 @@ class ResPartner(models.Model):
              "yet repeated.",
     )
 
-    _COMPUTED_ACADEMIC_FIELDS = frozenset(('cgpa', 'graded_credits'))
+    _COMPUTED_ACADEMIC_FIELDS = frozenset(('cgpa', 'graded_credits', 'faculty_id'))
+    _STUDENT_ACADEMIC_FIELDS = frozenset((
+        'is_student', 'nim', 'program_id', 'academic_advisor_id', 'student_status', 'batch_year',
+    ))
+
+    def _is_campus_student_manager(self):
+        return (
+            self.env.su
+            or self.env.user.has_group('campus_core.group_campus_academic_staff')
+            or self.env.user.has_group('campus_core.group_campus_administrator')
+        )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -110,12 +120,28 @@ class ResPartner(models.Model):
             raise AccessError(self.env._(
                 "Student CGPA and graded credits are computed automatically and cannot be set directly."
             ))
+        if not self._is_campus_student_manager():
+            for vals in vals_list:
+                for field_name in self._STUDENT_ACADEMIC_FIELDS:
+                    if field_name not in vals:
+                        continue
+                    val = vals[field_name]
+                    if field_name == 'student_status' and val in (False, 'active'):
+                        continue
+                    if val:
+                        raise AccessError(self.env._(
+                            "Only Academic Staff or Campus Administrators can manage student academic fields."
+                        ))
         return super().create(vals_list)
 
     def write(self, vals):
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         if not self.env.su and self._COMPUTED_ACADEMIC_FIELDS.intersection(vals):
             raise AccessError(self.env._("Student CGPA and graded credits are computed automatically and cannot be modified directly."))
+        if not self._is_campus_student_manager() and self._STUDENT_ACADEMIC_FIELDS.intersection(vals):
+            raise AccessError(self.env._(
+                "Only Academic Staff or Campus Administrators can modify student academic fields."
+            ))
         if not is_admin and 'student_status' in vals and vals['student_status'] != 'graduated':
             if self.filtered(lambda p: p.is_student and p.student_status == 'graduated'):
                 raise AccessError(self.env._(

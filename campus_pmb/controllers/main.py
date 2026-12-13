@@ -221,6 +221,7 @@ class CampusPMBWebsite(http.Controller):
                 status=201,
             )
         except (ValidationError, UserError, UnicodeDecodeError) as error:
+            request.env.cr.rollback()
             user_msg = (
                 request.env._("Invalid UTF-8 request encoding.")
                 if isinstance(error, UnicodeDecodeError)
@@ -232,6 +233,7 @@ class CampusPMBWebsite(http.Controller):
                 status=400,
             )
         except IntegrityError:
+            request.env.cr.rollback()
             _logger.exception("Admission API submit hit unexpected IntegrityError")
             return request.make_json_response(
                 {
@@ -242,6 +244,7 @@ class CampusPMBWebsite(http.Controller):
                 status=500,
             )
         except Exception:
+            request.env.cr.rollback()
             _logger.exception("Admission API submit failed")
             return request.make_json_response(
                 {

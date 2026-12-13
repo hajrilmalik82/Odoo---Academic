@@ -1,4 +1,24 @@
-from odoo import fields, models
+from odoo import api, fields, models
+
+
+class HrEmployeePublic(models.Model):
+    _inherit = 'hr.employee.public'
+
+    @api.model
+    def _action_open_campus_directory(self, role):
+        if role == 'pmb':
+            is_manager = (
+                self.env.su
+                or self.env.user.has_group('hr.group_hr_user')
+                or self.env.user.has_group('campus_core.group_campus_administrator')
+            )
+            xmlid = (
+                'campus_pmb.action_hr_employee_pmb_staff'
+                if is_manager
+                else 'campus_pmb.action_hr_employee_public_pmb_staff'
+            )
+            return self.env['ir.actions.actions']._for_xml_id(xmlid)
+        return super()._action_open_campus_directory(role)
 
 
 class HrEmployee(models.Model):

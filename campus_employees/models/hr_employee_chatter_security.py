@@ -134,15 +134,26 @@ class HrEmployeeChatterSecurity(models.Model):
         safe_fields = [f for idx, f in enumerate(fields_to_export) if idx not in private_cols]
         total_cols = len(fields_to_export)
         combined_datas = []
+        # Group contiguous runs of own vs colleague records to avoid O(N) export_data() calls
+        # while preserving exact record ordering and x2many multi-row expansion.
+        runs = []
         for record in self:
-            if record.id in own_ids:
-                combined_datas.extend(super(HrEmployeeChatterSecurity, record).export_data(fields_to_export).get('datas') or [])
-            elif not safe_fields:
-                # Validate export permission even when every requested column is private.
-                super(HrEmployeeChatterSecurity, record).export_data(['id'])
-                combined_datas.append([''] * total_cols)
+            is_own = record.id in own_ids
+            if runs and runs[-1][0] == is_own:
+                runs[-1][1].append(record.id)
             else:
-                safe_rows = super(HrEmployeeChatterSecurity, record).export_data(safe_fields).get('datas') or []
+                runs.append((is_own, [record.id]))
+        for is_own, rec_ids in runs:
+            chunk = self.browse(rec_ids)
+            if is_own:
+                combined_datas.extend(
+                    super(HrEmployeeChatterSecurity, chunk).export_data(fields_to_export).get('datas') or []
+                )
+            elif not safe_fields:
+                super(HrEmployeeChatterSecurity, chunk).export_data(['id'])
+                combined_datas.extend([[''] * total_cols for _ in rec_ids])
+            else:
+                safe_rows = super(HrEmployeeChatterSecurity, chunk).export_data(safe_fields).get('datas') or []
                 for safe_row in safe_rows:
                     safe_iter = iter(safe_row)
                     combined_datas.append([

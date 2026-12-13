@@ -154,8 +154,15 @@ class CampusGraduationSchedule(models.Model):
                 continue
             if lock:
                 schedule._lock_for_quota()
-                schedule.invalidate_recordset(['participant_count', 'state'])
-                if schedule.state != 'open':
+                schedule.invalidate_recordset([
+                    'participant_count', 'state', 'quota', 'graduation_date', 'registration_deadline',
+                ])
+                if (
+                    schedule.state != 'open'
+                    or not schedule.graduation_date
+                    or schedule.graduation_date < today
+                    or (schedule.registration_deadline and schedule.registration_deadline < today)
+                ):
                     continue
             if schedule.quota > 0 and schedule.participant_count >= schedule.quota:
                 continue

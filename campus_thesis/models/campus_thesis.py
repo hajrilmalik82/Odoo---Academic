@@ -466,7 +466,13 @@ class CampusThesis(models.Model):
         'graduated',
     }
 
-    @api.constrains('state')
+    @api.constrains(
+        'state',
+        'documents_complete',
+        'yudisium_supervisor_approved',
+        'yudisium_advisor_approved',
+        'yudisium_dean_approved',
+    )
     def _check_state_prerequisites(self):
         """Enforce business invariants regardless of how state is written."""
         active_records = self.filtered(lambda r: r.state not in ('draft', 'cancelled'))

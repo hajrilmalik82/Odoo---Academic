@@ -55,6 +55,44 @@ class AcademicSubject(models.Model):
             if record.credits <= 0:
                 raise ValidationError(self.env._("Credits must be greater than zero."))
 
+    @api.constrains('term_type', 'program_id')
+    def _check_term_and_program_dependents(self):
+        """Keep classes, course packages, and active KRS lines consistent when a subject changes."""
+        saved = self.filtered(lambda r: isinstance(r.id, int))
+        if not saved:
+            return
+        classes = self.env['academic.class'].sudo().search([('subject_id', 'in', saved.ids)])
+        if classes:
+            classes._check_academic_year_consistency()
+        pkg_lines = self.env['academic.course.package.line'].sudo().search([('subject_id', 'in', saved.ids)])
+        if pkg_lines:
+            pkg_lines._check_subject_program()
+        krs_lines = self.env['academic.krs.line'].sudo().search([
+            ('subject_id', 'in', saved.ids),
+            ('state', 'not in', ('locked', 'rejected')),
+        ])
+        for line in krs_lines:
+            subject = line.subject_id
+            krs = line.krs_id
+            if (
+                subject.term_type
+                and krs.academic_year_id.term_type
+                and subject.term_type not in ('both', krs.academic_year_id.term_type)
+            ):
+                raise ValidationError(self.env._(
+                    "Cannot change term type of '%(subject)s': it is used in KRS '%(krs)s' (%(year)s).",
+                    subject=subject.display_name,
+                    krs=krs.name,
+                    year=krs.academic_year_id.display_name,
+                ))
+            effective_program = krs.student_id.program_id or krs.program_id
+            if subject.program_id and (not effective_program or subject.program_id != effective_program):
+                raise ValidationError(self.env._(
+                    "Cannot change program of '%(subject)s': it is used in KRS '%(krs)s'.",
+                    subject=subject.display_name,
+                    krs=krs.name,
+                ))
+
     @api.constrains('prerequisite_ids', 'program_id')
     def _check_prerequisite_cycle(self):
         """A subject must not require itself or cross study programs in either direction."""

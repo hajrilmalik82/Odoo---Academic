@@ -87,7 +87,7 @@ class ResPartner(models.Model):
                 rows = _active_academic_jurisdiction_rows(self.env)
                 Program = self.env['academic.program'].sudo()
                 prog_ids = {vals['program_id'] for vals in student_vals if vals.get('program_id')}
-                prog_map = {p.id: p for p in Program.browse(list(prog_ids))} if prog_ids else {}
+                prog_map = {p.id: p for p in Program.browse(list(prog_ids)).exists()} if prog_ids else {}
                 for vals in student_vals:
                     prog = prog_map.get(vals.get('program_id'), Program)
                     _check_program_in_academic_jurisdiction(self.env, prog, rows=rows)
@@ -98,7 +98,7 @@ class ResPartner(models.Model):
             rows = _active_academic_jurisdiction_rows(self.env)
             Program = self.env['academic.program'].sudo()
             explicit_prog = (
-                Program.browse(vals['program_id'])
+                Program.browse(vals['program_id']).exists()
                 if 'program_id' in vals and vals['program_id']
                 else Program
             )

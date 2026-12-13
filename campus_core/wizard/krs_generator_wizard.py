@@ -30,7 +30,7 @@ class KrsGeneratorWizard(models.TransientModel):
                     ('student_status', '=', 'active'),
                     ('program_id', '=', package.program_id.id),
                 ])
-                existing_krs = self.env['academic.krs'].search([
+                existing_krs = self.env['academic.krs'].sudo().search([
                     ('academic_year_id', '=', package.academic_year_id.id),
                     ('student_id', 'in', students.ids),
                 ])
@@ -73,9 +73,9 @@ class KrsGeneratorWizard(models.TransientModel):
         krs_obj = self.env['academic.krs']
 
         # Batch check to avoid duplicates (O(1) set lookup)
-        existing_krs = krs_obj.search([
+        existing_krs = krs_obj.sudo().search([
             ('academic_year_id', '=', self.package_id.academic_year_id.id),
-            ('student_id', 'in', self.student_ids.ids)
+            ('student_id', 'in', self.student_ids.ids),
         ])
         existing_student_ids = set(existing_krs.mapped('student_id').ids)
 

@@ -61,6 +61,7 @@ class CampusRoom(models.Model):
             return
         schedules = self.env['academic.class.schedule'].sudo().search([
             ('room_id', 'in', saved.ids),
+            ('class_id.academic_year_id.active', '=', True),
         ])
         if schedules:
             schedules._lock_for_enrolment()

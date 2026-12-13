@@ -12,7 +12,7 @@
             <span class="o_footer_copyright_name me-2 text-light">
                 © <t t-out="datetime.date.today().year"/>
                 <strong t-out="res_company.name"/>.
-                All Rights Reserved.
+                <span>All Rights Reserved.</span>
             </span>
         </xpath>
         <xpath expr="//t[@t-call='web.brand_promotion']" position="replace"/>

@@ -27,15 +27,20 @@ def _offer_indonesian(env):
 
 
 def _label_main_menu(env, with_indonesian):
-    """Rename the menu at '/' from Odoo's 'Home' to 'Guide' / 'Panduan'."""
+    """Rename stock '/' menus ('Home') to 'Guide' / 'Panduan', preserving custom labels."""
     menus = env['website.menu'].sudo().search([('url', '=', '/')])
     if not menus:
         return
-    menus.with_context(lang='en_US').write({'name': MAIN_MENU_LABEL})
+    stock_menus = menus.filtered(
+        lambda m: (m.with_context(lang='en_US').name or '') in ('', STOCK_MENU_LABEL, MAIN_MENU_LABEL)
+    )
+    if not stock_menus:
+        return
+    stock_menus.with_context(lang='en_US').write({'name': MAIN_MENU_LABEL})
     if with_indonesian:
-        for menu in menus:
+        for menu in stock_menus:
             menu.update_field_translations('name', {CAMPUS_LANG: MAIN_MENU_LABEL_ID})
-    _logger.info("Labelled %d main menu(s) as %s.", len(menus), MAIN_MENU_LABEL)
+    _logger.info("Labelled %d main menu(s) as %s.", len(stock_menus), MAIN_MENU_LABEL)
 
 
 def post_init_hook(env):

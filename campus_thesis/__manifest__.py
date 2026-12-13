@@ -20,7 +20,6 @@
         'campus_core',
         'campus_employees',
         'portal',
-        'website',
     ],
     'data': [
         'security/thesis_security.xml',

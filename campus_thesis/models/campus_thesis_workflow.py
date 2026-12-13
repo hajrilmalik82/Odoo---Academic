@@ -213,12 +213,14 @@ class CampusThesisWorkflow(models.Model):
                 self._validate_student_eligibility(
                     record.student_id, passed_research_ids=passed_research_ids,
                 )
-                other_ids = active_by_pair.get((record.student_id.id, record.program_id.id), set()) - {record.id}
+                pair = (record.student_id.id, record.program_id.id)
+                other_ids = active_by_pair.get(pair, set()) - {record.id}
                 if other_ids:
                     raise ValidationError(self.env._(
                         "Student %(student)s already has another active thesis record.",
                         student=record.student_id.display_name,
                     ))
+                active_by_pair.setdefault(pair, set()).add(record.id)
         if cancelled_records:
             stale_docs = cancelled_records.mapped('yudisium_document_ids').filtered(
                 lambda doc: doc.received or doc.submitted_by_student or doc.attachment
@@ -427,8 +429,8 @@ class CampusThesisWorkflow(models.Model):
         )
         now = fields.Datetime.now()
         Schedule = self.env['campus.graduation.schedule'].sudo()
+        self._close_thesis_activities(['campus_thesis.mail_activity_type_yudisium_approval'])
         for record in self:
-            record._close_thesis_activities(['campus_thesis.mail_activity_type_yudisium_approval'])
             signer, is_override = record._resolve_actual_yudisium_signer(record.dean_id)
             graduation = record.graduation_id or Schedule._get_nearest_schedule(lock=True)
             record._workflow_write({
@@ -438,7 +440,6 @@ class CampusThesisWorkflow(models.Model):
                 'graduation_id': graduation.id if graduation else False,
                 'state': 'graduated',
             })
-            record.student_id.sudo().write({'student_status': 'graduated'})
             grad_msg = (
                 self.env._("Assigned to nearest graduation schedule: %s.") % graduation.display_name
                 if graduation
@@ -451,6 +452,9 @@ class CampusThesisWorkflow(models.Model):
             record.message_post(
                 body=(self.env._("Yudisium Step 3 approved by Dean! Student status set to Graduated. %s") % grad_msg) + audit_note,
             )
+        students = self.mapped('student_id').sudo()
+        if students:
+            students.write({'student_status': 'graduated'})
 
     def action_yudisium_return_to_docs(self, reason=None):
         self._require_state({'yudisium_supervisor', 'yudisium_advisor', 'yudisium_dean'})

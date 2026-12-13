@@ -62,4 +62,3 @@ class AcademicCreditLimit(models.Model):
             if float_compare(value, band.min_cgpa, precision_digits=2) >= 0:
                 return band.max_credits
         return None
-        return None

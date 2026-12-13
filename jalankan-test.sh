@@ -194,7 +194,7 @@ jalankan_fase() {
         return 1
     fi
 
-    if echo "$RESULT" | grep -qE "0 failed, 0 error"; then
+    if echo "$RESULT" | grep -qE "0 failed, 0 error" && ! echo "$RESULT" | grep -qE "of 0 tests"; then
         echo "$RESULT" | sed "s/.*odoo.tests.result: /HIJAU [$LABEL]: /"
         rm -f "$LOG"
         echo
@@ -209,7 +209,7 @@ jalankan_fase() {
     echo
     echo "Log lengkap [$LABEL]: $LOG"
     echo
-    return "${STATUS:-1}"
+    return "$((STATUS != 0 ? STATUS : 1))"
 }
 
 OVERALL_EXIT=0

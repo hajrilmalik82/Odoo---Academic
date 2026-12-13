@@ -1,3 +1,4 @@
+from markupsafe import Markup, escape
 from odoo import api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_compare
@@ -494,7 +495,7 @@ class AcademicKhsLine(models.Model):
                 }
                 entries_by_khs.setdefault(line.khs_id, []).append(entry)
         for khs, entries in entries_by_khs.items():
-            khs.sudo().message_post(body="\n".join(entries))
+            khs.sudo().message_post(body=Markup("<br/>").join(escape(e) for e in entries))
 
     def _close_completed_grade_activities(self):
         """Close the grade-entry activity for a lecturer once all their lines on a KHS are graded."""

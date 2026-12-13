@@ -69,8 +69,8 @@ class CampusAdmissionRegistration(models.Model):
 
     def action_send_portal_invite(self):
         """Prepare a fresh signup token and dispatch the portal password-setup email."""
-        self._require_state({'registered'})
         self._check_pmb_staff(self.env._("send a portal invitation"))
+        self._require_state({'registered'})
         missing = self.filtered(lambda r: not r.user_id)
         if missing:
             raise UserError(self.env._("No portal user is linked to this admission record."))

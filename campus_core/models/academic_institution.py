@@ -176,15 +176,14 @@ class AcademicFaculty(models.Model):
             for program in self.env['academic.program'].search([('faculty_id', 'in', self.ids)]):
                 programs_by_faculty.setdefault(program.faculty_id.id, []).append(program)
         for faculty in self:
-            if not faculty.department_id:
-                continue
-            dept_vals = {}
-            if 'name' in vals:
-                dept_vals['name'] = faculty.name
-            if 'dean_id' in vals:
-                dept_vals['manager_id'] = faculty.dean_id.id
-            if dept_vals:
-                faculty.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).write(dept_vals)
+            if faculty.department_id:
+                dept_vals = {}
+                if 'name' in vals:
+                    dept_vals['name'] = faculty.name
+                if 'dean_id' in vals:
+                    dept_vals['manager_id'] = faculty.dean_id.id
+                if dept_vals:
+                    faculty.department_id.with_context(_campus_mirror_token=_MIRROR_SYNC_TOKEN).write(dept_vals)
             if 'dean_id' in vals:
                 for program in programs_by_faculty.get(faculty.id, ()):
                     program._set_head_reports_to(faculty.dean_id, outgoing_deans.get(faculty.id))

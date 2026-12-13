@@ -71,8 +71,7 @@
                         <field name="rejection_reason" readonly="1" nolabel="1" class="ms-1"/>
                     </div>
                     <div class="alert alert-success" role="alert" invisible="state != 'graduated' or not graduation_id">
-                        <strong>Yudisium Approved:</strong> Assigned to Graduation Schedule
-                        <field name="graduation_id" readonly="1" nolabel="1" class="ms-1 fw-bold"/>.
+                        <strong>Yudisium Approved:</strong> Graduation schedule assigned — see the Graduation (Wisuda) tab below.
                     </div>
 
                     <div class="oe_title">

@@ -61,11 +61,13 @@ class AcademicClass(models.Model):
                     'subject': record.subject_id.display_name,
                     'year': record.academic_year_id.display_name,
                 })
-        if self.schedule_ids:
-            self.schedule_ids._check_schedule_overlap()
-        if self.student_line_ids:
-            self.student_line_ids._check_schedule_academic_year()
-            self.student_line_ids._check_schedule_subject()
+        schedules = self.sudo().schedule_ids
+        if schedules:
+            schedules._check_schedule_overlap()
+        student_lines = self.sudo().student_line_ids
+        if student_lines:
+            student_lines._check_schedule_academic_year()
+            student_lines._check_schedule_subject()
 
     @api.depends('schedule_ids.room_capacity', 'student_line_ids', 'student_line_ids.state', 'student_line_ids.schedule_id')
     def _compute_class_capacity_display(self):

@@ -85,6 +85,8 @@ class CampusThesisProgress(models.Model):
     _SUPERVISOR_WRITABLE_FIELDS = {'supervisor_note'}
     _REVIEW_WORKFLOW_FIELDS = {'state', 'reviewed_by_id', 'reviewed_date'}
     _LOCKED_THESIS_STATES = {
+        'proposal_approved',
+        'yudisium_docs',
         'yudisium_supervisor',
         'yudisium_advisor',
         'yudisium_dean',

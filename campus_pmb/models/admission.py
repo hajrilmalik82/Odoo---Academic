@@ -235,7 +235,7 @@ class CampusAdmission(models.Model):
                 self._validate_phone_value(vals['phone'])
             if not is_admin and ('partner_id' in vals or 'user_id' in vals):
                 raise AccessError(self.env._("Student profile and portal user links are managed automatically upon registration."))
-            program = Program.browse(vals['program_id']) if vals.get('program_id') else Program.browse()
+            program = Program.browse(vals['program_id']).exists() if vals.get('program_id') else Program.browse()
             if not self.env.su:
                 _check_pmb_program_jurisdiction(self.env, program)
             if vals.get('faculty_id') and program and program.faculty_id.id != vals['faculty_id']:
@@ -404,7 +404,7 @@ class CampusAdmission(models.Model):
             ))
         if not self.env.su and 'program_id' in vals:
             target_prog = (
-                self.env['academic.program'].sudo().browse(vals['program_id'])
+                self.env['academic.program'].sudo().browse(vals['program_id']).exists()
                 if vals['program_id'] else self.env['academic.program']
             )
             _check_pmb_program_jurisdiction(self.env, target_prog)
@@ -614,8 +614,8 @@ class CampusAdmission(models.Model):
         self._check_pmb_staff(self.env._("accept an application"))
 
     def action_reject(self):
-        self._require_state({'draft', 'submitted', 'document_review', 'accepted'})
         self._check_pmb_staff(self.env._("reject an application"))
+        self._require_state({'draft', 'submitted', 'document_review', 'accepted'})
         already_linked = self.filtered(lambda r: r.partner_id or r.user_id)
         if already_linked:
             raise UserError(self.env._("Admissions that already have a linked student account cannot be rejected."))
@@ -628,8 +628,8 @@ class CampusAdmission(models.Model):
 
     def action_accept(self):
         """The single path into the 'accepted' state."""
-        self._require_state({'document_review'})
         self._check_may_accept()
+        self._require_state({'document_review'})
         incomplete = self.filtered(lambda record: not record.documents_complete)
         if incomplete:
             raise UserError(self.env._("All required documents must be received first."))

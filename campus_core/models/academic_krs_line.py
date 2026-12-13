@@ -18,7 +18,7 @@ class AcademicKrsLine(models.Model):
     class_id = fields.Many2one(related='schedule_id.class_id', store=True, index=True)
     subject_id = fields.Many2one(
         'academic.subject', string='Subject', compute='_compute_subject_id',
-        store=True, readonly=False, ondelete='restrict',
+        store=True, readonly=False, ondelete='restrict', index=True,
     )
     # Snapshot, not a live related. Depending on subject_id alone means the SKS
     # is copied when the subject is chosen and never again, so editing a

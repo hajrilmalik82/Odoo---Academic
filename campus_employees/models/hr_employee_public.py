@@ -55,4 +55,4 @@ class HrEmployeePublic(models.Model):
                 if is_manager
                 else 'campus_employees.action_hr_employee_public_academic_staff'
             )
-        return self.env.ref(xmlid).sudo().read()[0]
+        return self.env['ir.actions.actions']._for_xml_id(xmlid)

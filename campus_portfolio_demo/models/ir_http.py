@@ -1,4 +1,5 @@
 from odoo import api, models
+from odoo.tools import str2bool
 
 
 class IrHttp(models.AbstractModel):
@@ -8,17 +9,24 @@ class IrHttp(models.AbstractModel):
     def _get_portfolio_demo_login_context(self):
         """Return safe demo-login sidebar parameters (fail-closed and never for system admins)."""
         icp = self.env['ir.config_parameter'].sudo()
-        enabled = (icp.get_param('campus_portfolio_demo.show_demo_login') or '').strip().lower() in (
-            '1', 'true', 'yes',
-        )
+        raw_show = (icp.get_param('campus_portfolio_demo.show_demo_login') or '').strip()
+        try:
+            enabled = str2bool(raw_show, default=False)
+        except ValueError:
+            enabled = False
         demo_email = (icp.get_param('campus_portfolio_demo.demo_login_email') or '').strip()
         demo_password = icp.get_param('campus_portfolio_demo.demo_login_password') or ''
         if not (enabled and demo_email and demo_password):
             return {'show': False, 'email': '', 'password': ''}
 
-        # Never expose a base.group_system superuser account on the public login page.
+        # Fail closed if the configured demo user does not exist, is archived,
+        # or holds system/access-rights administration privileges.
         target_user = self.env['res.users'].sudo().search([('login', '=ilike', demo_email)], limit=1)
-        if target_user and target_user.has_group('base.group_system'):
+        if (
+            not target_user
+            or target_user.has_group('base.group_system')
+            or target_user.has_group('base.group_erp_manager')
+        ):
             return {'show': False, 'email': '', 'password': ''}
 
         return {'show': True, 'email': demo_email, 'password': demo_password}

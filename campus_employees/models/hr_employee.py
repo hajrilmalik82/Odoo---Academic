@@ -304,8 +304,12 @@ class HrEmployee(models.Model):
         else:
             res = super().write(vals)
 
-        if 'academic_role' in vals and not vals['academic_role']:
-            stale_juris = self.sudo().jurisdiction_ids
+        if 'academic_role' in vals:
+            new_role = vals['academic_role']
+            if new_role in (False, 'lecturer'):
+                stale_juris = self.sudo().jurisdiction_ids
+            else:
+                stale_juris = self.sudo().jurisdiction_ids.filtered(lambda j: j.scope != new_role)
             if stale_juris:
                 stale_juris.unlink()
 
