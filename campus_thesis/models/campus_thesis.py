@@ -4,9 +4,7 @@ from odoo.addons.campus_employees.models.academic_records_security import (
 )
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-# Unforgeable per-process sentinel: prevents JSON-RPC callers from passing a
-# truthy context flag or writing `state` directly without workflow methods.
-_STATE_TRANSITION_TOKEN = object()
+from .thesis_constants import _ACT_SUPERVISOR, _STATE_TRANSITION_TOKEN
 
 
 class CampusThesis(models.Model):
@@ -28,7 +26,7 @@ class CampusThesis(models.Model):
         required=True,
         copy=False,
         readonly=True,
-        default=lambda self: 'New',
+        default='New',
         tracking=True,
     )
     student_id = fields.Many2one(

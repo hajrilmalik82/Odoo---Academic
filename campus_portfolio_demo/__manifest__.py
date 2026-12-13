@@ -12,7 +12,7 @@
     """,
     'category': 'Education',
     'author': 'Hajril Malik',
-    'depends': ['campus_website'],
+    'depends': ['campus_core', 'campus_website'],
     'data': [
         'views/portfolio_footer_templates.xml',
         'views/portfolio_login_templates.xml',

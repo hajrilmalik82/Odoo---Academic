@@ -185,10 +185,9 @@ class TestPortalRoutes(CampusHttpCommon):
         self.assertEqual(len(self.krs.line_ids), before)
 
     def test_the_page_and_the_route_read_one_definition(self):
-        """Spelled out twice, the filter and the check would drift - which is
-        exactly how they came apart the first time."""
-        from odoo.addons.campus_portal.controllers.portal import CampusPortal
-        self.assertTrue(hasattr(CampusPortal, '_offerable_schedule_domain'))
+        """Spelled out twice, the filter and the check would drift - both now
+        live in one definition on academic.krs."""
+        self.assertTrue(hasattr(self.env['academic.krs'], '_offerable_schedule_domain'))
 
     def test_someone_elses_krs_is_not_reachable(self):
         """sudo() runs every mutation below, so the ownership check is the only

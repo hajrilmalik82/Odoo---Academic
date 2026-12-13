@@ -1,5 +1,7 @@
 from odoo import models
 
+from .thesis_constants import _ACT_YUDISIUM
+
 
 class AcademicFaculty(models.Model):
     """Keep Yudisium Step 3 activities aligned when a Faculty Dean changes."""
@@ -17,15 +19,16 @@ class AcademicFaculty(models.Model):
                 ('faculty_id', 'in', changed_deans.ids),
                 ('state', '=', 'yudisium_dean'),
             ])
-            for thesis in pending_theses:
-                thesis._close_thesis_activities(['campus_thesis.mail_activity_type_yudisium_approval'])
-                if thesis.dean_id:
-                    thesis._schedule_thesis_activity(
-                        'campus_thesis.mail_activity_type_yudisium_approval',
-                        thesis.dean_id,
-                        self.env._(
-                            "Yudisium Step 3: Dean approval for %(student)s",
-                            student=thesis.student_id.name,
-                        ),
-                    )
+            if pending_theses:
+                pending_theses._close_thesis_activities([_ACT_YUDISIUM])
+                for thesis in pending_theses:
+                    if thesis.dean_id:
+                        thesis._schedule_thesis_activity(
+                            _ACT_YUDISIUM,
+                            thesis.dean_id,
+                            self.env._(
+                                "Yudisium Step 3: Dean approval for %(student)s",
+                                student=thesis.student_id.name,
+                            ),
+                        )
         return res

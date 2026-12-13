@@ -131,7 +131,7 @@ class TestTranslatedLabels(CampusCommon):
         cls_id = self.env['academic.class'].with_context(lang='id_ID').create({
             'subject_id': self.subject_b.id,
             'academic_year_id': self.year.id,
-            'start_date': self.year.start_date,
+            'start_date': self.klass.start_date,
         })
         en_term = self._label(self.year.with_context(lang='en_US'), 'term_type')
         id_term = self._label(self.year.with_context(lang='id_ID'), 'term_type')

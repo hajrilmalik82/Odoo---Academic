@@ -362,18 +362,21 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
 
     def test_uninstall_hook_restores_campus_core_partner_rules(self):
         from odoo.addons.campus_employees import (
-            _BASE_DOMAINS_BY_RULE,
-            _JURISDICTION_DOMAINS_BY_RULE,
+            _USER_HOOK_DOMAINS_BY_RULE,
             post_init_hook,
             uninstall_hook,
         )
 
-        uninstall_hook(self.env)
-        for xmlid, expected in _BASE_DOMAINS_BY_RULE.items():
+        # Simulate a legacy DB rule and verify post_init_hook migrates it to the
+        # polymorphic res.users hook, which stays safe across uninstalls.
+        sample_xmlid = 'campus_core.rule_academic_staff_krs_standalone'
+        self.env.ref(sample_xmlid).sudo().write({'domain_force': "[(1, '=', 1)]"})
+        post_init_hook(self.env)
+        for xmlid, expected in _USER_HOOK_DOMAINS_BY_RULE.items():
             self.assertEqual(self.env.ref(xmlid).domain_force, expected)
 
-        post_init_hook(self.env)
-        for xmlid, expected in _JURISDICTION_DOMAINS_BY_RULE.items():
+        uninstall_hook(self.env)
+        for xmlid, expected in _USER_HOOK_DOMAINS_BY_RULE.items():
             self.assertEqual(self.env.ref(xmlid).domain_force, expected)
 
     def test_revoking_employee_user_or_archiving_revokes_campus_groups(self):
@@ -687,6 +690,10 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         web_data = self.advisor.with_user(self.staff_user).web_read({'message_ids': {}, 'activity_summary': {}})
         self.assertEqual(web_data[0]['message_ids'], [])
         self.assertFalse(web_data[0]['activity_summary'])
+        # Even if granted export rights, colleague chatter fields must remain masked.
+        self.staff_user.sudo().write({
+            'group_ids': [Command.link(self.env.ref('base.group_allow_export').id)],
+        })
         exported = self.advisor.with_user(self.staff_user).export_data([
             'name', 'message_attachment_count', 'activity_summary',
         ])

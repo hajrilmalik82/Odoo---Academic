@@ -81,6 +81,10 @@ export class CampusDemoLogin extends Interaction {
         }
         loginInput.value = this.el.dataset.demoLogin || "";
         passwordInput.value = this.el.dataset.demoPassword || "";
+        // Odoo 19's web.user_switch hides form.oe_login_form with d-none for
+        // returning browsers; reveal it before requestSubmit() so constraint
+        // validation can focus inputs if needed.
+        form.classList.remove("d-none");
         if (typeof form.requestSubmit === "function") {
             form.requestSubmit();
         } else {

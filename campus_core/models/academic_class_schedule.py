@@ -200,6 +200,7 @@ class AcademicClassSchedule(models.Model):
         return '{:02d}:{:02d}'.format(minutes // 60, minutes % 60)
 
     @api.depends('class_code', 'day_of_week', 'start_time', 'end_time')
+    @api.depends_context('lang')
     def _compute_display_name(self):
         # Translated labels; see academic.year._compute_display_name for why
         # the raw .selection attribute is the wrong source here.

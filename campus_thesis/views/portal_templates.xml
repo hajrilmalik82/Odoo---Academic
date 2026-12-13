@@ -490,7 +490,7 @@
                             <tbody>
                                 <t t-foreach="thesis.yudisium_document_ids" t-as="doc">
                                     <tr>
-                                        <td><t t-out="dict(doc._fields['document_type']._description_selection(doc.env)).get(doc.document_type)"/></td>
+                                        <td><span t-field="doc.document_type"/></td>
                                         <td>
                                             <span t-if="doc.required" class="badge text-bg-danger">Required</span>
                                             <span t-else="" class="badge text-bg-secondary">Optional</span>

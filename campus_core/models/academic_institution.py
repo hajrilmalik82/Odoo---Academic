@@ -126,15 +126,6 @@ class AcademicFaculty(models.Model):
     dean_id = fields.Many2one('hr.employee', string="Head of Faculty / Dean")
     department_id = fields.Many2one('hr.department', string="Linked HR Department", ondelete='restrict', copy=False)
 
-
-    def _issued_nim_count(self):
-        """How many student numbers already carry this record's code."""
-        self.ensure_one()
-        return self.env['res.partner'].sudo().with_context(active_test=False).search_count([
-            ('nim', 'not in', (False, '')),
-            ('program_id.faculty_id', '=', self.id),
-        ])
-
     @api.model_create_multi
     def create(self, vals_list):
         # Checked up front: the loop below creates an hr.department before
@@ -262,15 +253,6 @@ class AcademicProgram(models.Model):
     )
     head_id = fields.Many2one('hr.employee', string="Head of Program")
     department_id = fields.Many2one('hr.department', string="Linked HR Department", ondelete='restrict', copy=False)
-
-
-    def _issued_nim_count(self):
-        """How many student numbers already carry this record's code."""
-        self.ensure_one()
-        return self.env['res.partner'].sudo().with_context(active_test=False).search_count([
-            ('nim', 'not in', (False, '')),
-            ('program_id', '=', self.id),
-        ])
 
     @api.model_create_multi
     def create(self, vals_list):

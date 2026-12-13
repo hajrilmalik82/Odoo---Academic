@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 # Who may be put in front of a class.
@@ -30,13 +30,13 @@ def _check_lecturer_eligible(self):
     for record in self.filtered('lecturer_id'):
         lecturer = record.lecturer_id
         if not lecturer.active:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "%(person)s is archived and cannot be assigned to teach %(class_name)s.",
                 person=lecturer.name,
                 class_name=record.display_name,
             ))
         if lecturer.academic_role != 'lecturer':
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "%(person)s is not a lecturer and cannot be assigned to teach %(class_name)s.",
                 person=lecturer.name,
                 class_name=record.display_name,
@@ -48,7 +48,7 @@ def _check_lecturer_eligible(self):
             # lecturer's unit is filled in, it must match the class faculty/program.
             continue
         if lecturer.program_id != class_program and lecturer.faculty_id != class_faculty:
-            raise ValidationError(_(
+            raise ValidationError(self.env._(
                 "%(person)s does not belong to Faculty '%(faculty)s' or Program '%(program)s'.",
                 person=lecturer.name,
                 faculty=class_faculty.name or '-',

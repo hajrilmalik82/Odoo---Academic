@@ -7,7 +7,7 @@ import time
 from psycopg2 import IntegrityError
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from odoo import http, _
+from odoo import http
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 
@@ -96,9 +96,9 @@ class CampusPMBWebsite(http.Controller):
     @staticmethod
     def _track_descriptions():
         return {
-            'regular': _("Regular admission track based on academic aptitude assessment."),
-            'scholarship': _("Merit scholarship track with configured fee exemptions."),
-            'transfer': _("Transfer admission track with prior credit recognition."),
+            'regular': request.env._("Regular admission track based on academic aptitude assessment."),
+            'scholarship': request.env._("Merit scholarship track with configured fee exemptions."),
+            'transfer': request.env._("Transfer admission track with prior credit recognition."),
         }
 
     @staticmethod
@@ -131,26 +131,26 @@ class CampusPMBWebsite(http.Controller):
     def _extract_payload(self):
         content_type = (request.httprequest.content_type or '').lower()
         if 'application/json' not in content_type:
-            raise ValidationError(_("Content-Type must be application/json."))
+            raise ValidationError(request.env._("Content-Type must be application/json."))
         content_length = request.httprequest.content_length
         if content_length and content_length > _MAX_API_BODY_BYTES:
-            raise ValidationError(_("Request payload is too large."))
+            raise ValidationError(request.env._("Request payload is too large."))
         request.httprequest.max_content_length = _MAX_API_BODY_BYTES
         try:
             raw_bytes = request.httprequest.get_data(cache=False)
         except RequestEntityTooLarge:
-            raise ValidationError(_("Request payload is too large."))
+            raise ValidationError(request.env._("Request payload is too large."))
         if len(raw_bytes) > _MAX_API_BODY_BYTES:
-            raise ValidationError(_("Request payload is too large."))
+            raise ValidationError(request.env._("Request payload is too large."))
         if not raw_bytes:
-            raise ValidationError(_("Invalid JSON request payload."))
+            raise ValidationError(request.env._("Invalid JSON request payload."))
         raw = raw_bytes.decode('utf-8', errors='strict')
         try:
             parsed = json.loads(raw)
         except ValueError:
-            raise ValidationError(_("Invalid JSON request payload."))
+            raise ValidationError(request.env._("Invalid JSON request payload."))
         if not isinstance(parsed, dict):
-            raise ValidationError(_("Invalid JSON request payload."))
+            raise ValidationError(request.env._("Invalid JSON request payload."))
         return parsed
 
     @http.route(
@@ -170,7 +170,7 @@ class CampusPMBWebsite(http.Controller):
             return request.make_json_response(
                 {
                     'status': 'error',
-                    'message': _("Too many admission submissions from this address. Please wait a minute and try again."),
+                    'message': request.env._("Too many admission submissions from this address. Please wait a minute and try again."),
                 },
                 headers=cors_headers,
                 status=429,
@@ -218,9 +218,9 @@ class CampusPMBWebsite(http.Controller):
             )
         except (ValidationError, UserError, UnicodeDecodeError) as error:
             user_msg = (
-                _("Invalid UTF-8 request encoding.")
+                request.env._("Invalid UTF-8 request encoding.")
                 if isinstance(error, UnicodeDecodeError)
-                else (error.args[0] if error.args else _("Submission failed."))
+                else (error.args[0] if error.args else request.env._("Submission failed."))
             )
             return request.make_json_response(
                 {'status': 'error', 'message': user_msg},
@@ -232,7 +232,7 @@ class CampusPMBWebsite(http.Controller):
             return request.make_json_response(
                 {
                     'status': 'error',
-                    'message': _("Submission failed because of a system error. Please try again later."),
+                    'message': request.env._("Submission failed because of a system error. Please try again later."),
                 },
                 headers=cors_headers,
                 status=500,
@@ -242,7 +242,7 @@ class CampusPMBWebsite(http.Controller):
             return request.make_json_response(
                 {
                     'status': 'error',
-                    'message': _("Submission failed because of a system error. Please try again later."),
+                    'message': request.env._("Submission failed because of a system error. Please try again later."),
                 },
                 headers=cors_headers,
                 status=500,

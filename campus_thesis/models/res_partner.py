@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 
+from .thesis_constants import _ACT_YUDISIUM
+
 
 class ResPartner(models.Model):
     """Thesis linkage, curriculum eligibility queries, and advisor activity resync."""
@@ -81,14 +83,18 @@ class ResPartner(models.Model):
                 ('student_id', 'in', changed_advisors.ids),
                 ('state', '=', 'yudisium_advisor'),
             ])
-            for thesis in pending_theses:
-                thesis._close_thesis_activities(['campus_thesis.mail_activity_type_yudisium_approval'])
-                if thesis.advisor_id:
-                    thesis._schedule_thesis_activity(
-                        'campus_thesis.mail_activity_type_yudisium_approval',
-                        thesis.advisor_id,
-                        self.env._("Yudisium Step 2: Academic Advisor approval for %s") % thesis.student_id.name,
-                    )
+            if pending_theses:
+                pending_theses._close_thesis_activities([_ACT_YUDISIUM])
+                for thesis in pending_theses:
+                    if thesis.advisor_id:
+                        thesis._schedule_thesis_activity(
+                            _ACT_YUDISIUM,
+                            thesis.advisor_id,
+                            self.env._(
+                                "Yudisium Step 2: Academic Advisor approval for %(student)s",
+                                student=thesis.student_id.name,
+                            ),
+                        )
         return res
 
     def action_open_thesis(self):

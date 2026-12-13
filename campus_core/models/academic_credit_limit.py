@@ -36,6 +36,7 @@ class AcademicCreditLimit(models.Model):
     )
 
     @api.depends('min_cgpa', 'max_credits')
+    @api.depends_context('lang')
     def _compute_display_name(self):
         for record in self:
             record.display_name = self.env._("CGPA %(cgpa).2f and above: %(credits)s SKS") % {
@@ -52,11 +53,13 @@ class AcademicCreditLimit(models.Model):
                 raise ValidationError(self.env._("Maximum credits must be greater than zero."))
 
     @api.model
-    def _get_max_credits(self, cgpa):
+    def _get_max_credits(self, cgpa, bands=None):
         """Credit cap for a CGPA, or None when no band is configured."""
         value = cgpa or 0.0
-        bands = self.search([], order='min_cgpa desc, id desc')
+        if bands is None:
+            bands = self.search([], order='min_cgpa desc, id desc')
         for band in bands:
             if float_compare(value, band.min_cgpa, precision_digits=2) >= 0:
                 return band.max_credits
+        return None
         return None

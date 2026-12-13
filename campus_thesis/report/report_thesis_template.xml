@@ -33,7 +33,7 @@
                                 <td>:</td>
                                 <td>
                                     <strong>
-                                        <t t-out="dict(thesis_sudo._fields['state']._description_selection(thesis_sudo.env)).get(thesis_sudo.state, thesis_sudo.state)"/>
+                                        <span t-field="thesis_sudo.state"/>
                                     </strong>
                                 </td>
                                 <td style="padding: 3px 0;">Overall Progress</td>

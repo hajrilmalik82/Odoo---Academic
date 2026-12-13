@@ -12,4 +12,5 @@ from . import academic_krs_line
 from . import academic_khs
 from . import hr_department
 from . import res_partner
+from . import res_users
 from . import res_config_settings

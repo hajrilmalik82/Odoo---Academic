@@ -39,6 +39,7 @@ class AcademicClass(models.Model):
                 record.name = "New Class"
 
     @api.depends('subject_id.name', 'academic_year_id.name', 'academic_year_id.term_type')
+    @api.depends_context('lang')
     def _compute_display_name(self):
         for record in self:
             if record.subject_id and record.academic_year_id:

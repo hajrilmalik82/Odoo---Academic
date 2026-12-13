@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class CampusAdmissionRequirement(models.Model):
@@ -15,7 +15,7 @@ class CampusAdmissionRequirement(models.Model):
         string='Document Type', required=True,
     )
     admission_path = fields.Selection(
-        selection=lambda self: [('all', _('All Paths'))] + self.env['campus.admission']._admission_path_selection(),
+        selection=lambda self: [('all', self.env._('All Paths'))] + self.env['campus.admission']._admission_path_selection(),
         string='Admission Path', default='all', required=True,
         help="Which applicants are asked for this document. 'All Paths' covers every one.",
     )

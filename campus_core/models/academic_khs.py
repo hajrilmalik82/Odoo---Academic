@@ -468,7 +468,8 @@ class AcademicKhsLine(models.Model):
         return super().unlink()
 
     def _log_grade_revisions(self, previous_grades):
-        """Record an audit entry on the parent KHS chatter whenever a graded score changes."""
+        """Record one consolidated audit entry per parent KHS whenever graded scores change."""
+        entries_by_khs = {}
         for line in self:
             was_graded, old_score, old_letter = previous_grades.get(line.id, (False, 0.0, ''))
             if not was_graded:
@@ -482,17 +483,18 @@ class AcademicKhsLine(models.Model):
                     if line.is_graded
                     else self.env._("Ungraded")
                 )
-                line.khs_id.sudo().message_post(
-                    body=self.env._(
-                        "Grade updated for %(subject)s by %(user)s: %(old_score).2f (%(old_letter)s) -> %(new)s."
-                    ) % {
-                        'subject': line.subject_id.display_name,
-                        'user': self.env.user.name,
-                        'old_score': old_score,
-                        'old_letter': old_letter or '-',
-                        'new': new_desc,
-                    }
-                )
+                entry = self.env._(
+                    "Grade updated for %(subject)s by %(user)s: %(old_score).2f (%(old_letter)s) -> %(new)s."
+                ) % {
+                    'subject': line.subject_id.display_name,
+                    'user': self.env.user.name,
+                    'old_score': old_score,
+                    'old_letter': old_letter or '-',
+                    'new': new_desc,
+                }
+                entries_by_khs.setdefault(line.khs_id, []).append(entry)
+        for khs, entries in entries_by_khs.items():
+            khs.sudo().message_post(body="\n".join(entries))
 
     def _close_completed_grade_activities(self):
         """Close the grade-entry activity for a lecturer once all their lines on a KHS are graded."""
@@ -502,14 +504,16 @@ class AcademicKhsLine(models.Model):
         activities_to_close = self.env['mail.activity'].sudo()
         for khs in self.mapped('khs_id'):
             khs_sudo = khs.sudo()
-            lecturer_users = khs_sudo.line_ids.mapped('schedule_ids.lecturer_id.user_id')
-            for lecturer_user in lecturer_users:
-                user_lines = khs_sudo.line_ids.filtered(
-                    lambda l, u=lecturer_user: u in l.schedule_ids.mapped('lecturer_id.user_id')
+            lines_by_user = {}
+            for line in khs_sudo.line_ids:
+                for user in line.schedule_ids.mapped('lecturer_id.user_id'):
+                    lines_by_user.setdefault(user.id, []).append(line.is_graded)
+            done_user_ids = {
+                uid for uid, flags in lines_by_user.items() if flags and all(flags)
+            }
+            if done_user_ids:
+                activities_to_close |= khs_sudo.activity_ids.filtered(
+                    lambda act, uids=done_user_ids: act.activity_type_id == grade_type and act.user_id.id in uids
                 )
-                if user_lines and all(user_lines.mapped('is_graded')):
-                    activities_to_close |= khs_sudo.activity_ids.filtered(
-                        lambda act, u=lecturer_user: act.activity_type_id == grade_type and act.user_id == u
-                    )
         if activities_to_close:
             activities_to_close.action_feedback()

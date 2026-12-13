@@ -92,7 +92,7 @@
         <record id="rule_academic_staff_partner_write" model="ir.rule">
             <field name="name">Academic Staff: Only Edit Student Contacts or Own Profile</field>
             <field name="model_id" ref="base.model_res_partner"/>
-            <field name="domain_force">['|', ('is_student', '=', True), ('id', '=', user.partner_id.id)]</field>
+            <field name="domain_force">user._campus_partner_write_domain()</field>
             <field name="groups" eval="[Command.link(ref('campus_core.group_campus_academic_staff'))]"/>
             <field name="perm_read" eval="0"/>
             <field name="perm_write" eval="1"/>
@@ -121,7 +121,7 @@
         <record id="rule_academic_staff_partner_create" model="ir.rule">
             <field name="name">Academic Staff: Only Create Student Contacts</field>
             <field name="model_id" ref="base.model_res_partner"/>
-            <field name="domain_force">[('is_student', '=', True)]</field>
+            <field name="domain_force">user._campus_partner_create_domain()</field>
             <field name="groups" eval="[Command.link(ref('campus_core.group_campus_academic_staff'))]"/>
             <field name="perm_read" eval="0"/>
             <field name="perm_write" eval="0"/>
@@ -179,14 +179,14 @@
             <field name="perm_unlink" eval="0"/>
         </record>
 
-        <!-- Standalone Academic Staff rules (rewritten to jurisdiction domains
-             when campus_employees is installed, and restored on uninstall).
-             Prevents dual-role Lecturer + Academic Staff users from being
-             narrowed to Lecturer-only rules when campus_core runs standalone. -->
+        <!-- Academic Staff rules delegate to res.users._campus_academic_jurisdiction_domain(),
+             which returns university-wide access when campus_core runs standalone and is
+             overridden by campus_employees to enforce per-officer jurisdiction cleanly across
+             upgrades and XML resets. -->
         <record id="rule_academic_staff_krs_standalone" model="ir.rule">
             <field name="name">Academic Staff: KRS Access</field>
             <field name="model_id" ref="model_academic_krs"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="domain_force">user._campus_academic_jurisdiction_domain('program_id')</field>
             <field name="groups" eval="[Command.link(ref('campus_core.group_campus_academic_staff'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="1"/>
@@ -197,7 +197,7 @@
         <record id="rule_academic_staff_krs_line_standalone" model="ir.rule">
             <field name="name">Academic Staff: KRS Lines Access</field>
             <field name="model_id" ref="model_academic_krs_line"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="domain_force">user._campus_academic_jurisdiction_domain('krs_id.program_id')</field>
             <field name="groups" eval="[Command.link(ref('campus_core.group_campus_academic_staff'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="1"/>
@@ -208,7 +208,7 @@
         <record id="rule_academic_staff_khs_standalone" model="ir.rule">
             <field name="name">Academic Staff: KHS Access</field>
             <field name="model_id" ref="model_academic_khs"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="domain_force">user._campus_academic_jurisdiction_domain('student_id.program_id')</field>
             <field name="groups" eval="[Command.link(ref('campus_core.group_campus_academic_staff'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="1"/>
@@ -219,7 +219,7 @@
         <record id="rule_academic_staff_khs_line_standalone" model="ir.rule">
             <field name="name">Academic Staff: KHS Lines Access</field>
             <field name="model_id" ref="model_academic_khs_line"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="domain_force">user._campus_academic_jurisdiction_domain('khs_id.student_id.program_id')</field>
             <field name="groups" eval="[Command.link(ref('campus_core.group_campus_academic_staff'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="1"/>

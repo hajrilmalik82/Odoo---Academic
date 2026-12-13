@@ -46,7 +46,8 @@ class AcademicCoursePackage(models.Model):
         for record in self:
             record.total_credits = sum(record.line_ids.mapped('credits'))
 
-    @api.depends('name', 'academic_year_id')
+    @api.depends('name', 'academic_year_id.name', 'academic_year_id.term_type')
+    @api.depends_context('lang')
     def _compute_display_name(self):
         for record in self:
             if record.name and record.academic_year_id:

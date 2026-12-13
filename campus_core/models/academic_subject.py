@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 SEMESTER_SELECTION = [
@@ -144,6 +144,11 @@ class AcademicYear(models.Model):
     krs_start_date = fields.Date(string="KRS Start Date")
     krs_end_date = fields.Date(string="KRS End Date")
 
+    def copy(self, default=None):
+        raise UserError(self.env._(
+            "Academic years cannot be duplicated directly. Create a new academic year instead."
+        ))
+
     @api.constrains('krs_start_date', 'krs_end_date')
     def _check_krs_period(self):
         for record in self:
@@ -222,6 +227,7 @@ class AcademicYear(models.Model):
         )
 
     @api.depends('name', 'term_type')
+    @api.depends_context('lang')
     def _compute_display_name(self):
         # _description_selection, not .selection: the raw attribute is the list
         # as written in the source, so the label came out in English even for a

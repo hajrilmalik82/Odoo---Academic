@@ -4,7 +4,7 @@ import zlib
 from psycopg2 import IntegrityError
 from psycopg2.errors import LockNotAvailable
 
-from odoo import _, api, fields, models, Command
+from odoo import api, fields, models, Command
 from odoo.addons.base.models.ir_mail_server import MailDeliveryException
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import SQL
@@ -301,25 +301,25 @@ class CampusAdmissionRegistration(models.Model):
         'previous_school': 255,
     }
 
-    @staticmethod
-    def _parse_optional_int_id(value):
+    @api.model
+    def _parse_optional_int_id(self, value):
         if value in (None, False, ''):
             return False
         if isinstance(value, bool):
-            raise ValidationError(_("Invalid faculty or program selection."))
+            raise ValidationError(self.env._("Invalid faculty or program selection."))
         parsed = int(value)
         if parsed <= 0 or parsed > _PG_INT4_MAX:
-            raise ValidationError(_("Invalid faculty or program selection."))
+            raise ValidationError(self.env._("Invalid faculty or program selection."))
         return parsed
 
-    @staticmethod
-    def _clean_portal_text(value, field_label):
+    @api.model
+    def _clean_portal_text(self, value, field_label):
         if value is None or value is False:
             return ''
         if not isinstance(value, str):
-            raise ValidationError(_("Field '%s' must be a text value.") % field_label)
+            raise ValidationError(self.env._("Field '%s' must be a text value.") % field_label)
         if '\x00' in value:
-            raise ValidationError(_("Field '%s' contains invalid characters.") % field_label)
+            raise ValidationError(self.env._("Field '%s' contains invalid characters.") % field_label)
         return value.strip()
 
     @api.model

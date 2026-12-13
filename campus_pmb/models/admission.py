@@ -1,7 +1,7 @@
 import logging
 import re
 
-from odoo import _, api, fields, models, Command
+from odoo import api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_compare
 
@@ -462,23 +462,30 @@ class CampusAdmission(models.Model):
             self.flush_recordset()
             self.check_access('write')
         if track_fee_increase:
+            reset_reg = self.browse()
+            reset_rereg = self.browse()
             for rec in self:
                 prev_reg, prev_rereg = old_fees.get(rec.id, (0.0, 0.0))
-                reset_vals = {}
                 if (
                     rec.registration_fee_paid
                     and 'registration_fee_paid' not in vals
                     and float_compare(rec.registration_fee, prev_reg, precision_digits=2) > 0
                 ):
-                    reset_vals['registration_fee_paid'] = False
+                    reset_reg |= rec
                 if (
                     rec.reregistration_fee_paid
                     and 'reregistration_fee_paid' not in vals
                     and float_compare(rec.reregistration_fee, prev_rereg, precision_digits=2) > 0
                 ):
-                    reset_vals['reregistration_fee_paid'] = False
-                if reset_vals:
-                    rec.with_context(_pmb_state_token=_STATE_TRANSITION_TOKEN).write(reset_vals)
+                    reset_rereg |= rec
+            if reset_reg:
+                reset_reg.with_context(_pmb_state_token=_STATE_TRANSITION_TOKEN).write({
+                    'registration_fee_paid': False,
+                })
+            if reset_rereg:
+                reset_rereg.with_context(_pmb_state_token=_STATE_TRANSITION_TOKEN).write({
+                    'reregistration_fee_paid': False,
+                })
         if path_changing:
             path_changing._ensure_default_documents(prune_unreceived=True)
         return res

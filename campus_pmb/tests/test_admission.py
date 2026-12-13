@@ -586,7 +586,7 @@ class TestAdmission(CampusCommon):
 
     def test_pmb_staff_cannot_change_document_type_on_required_line(self):
         base_group = self.env.ref('base.group_user')
-        pmb_group = self.env.ref('campus_pmb.group_campus_pmb_staff')
+        pmb_group = self.env.ref('campus_pmb.group_pmb')
         pmb_user = self.env['res.users'].create({
             'name': '%s Staf PMB Doc Guard' % TAG,
             'login': 'zz.pmb.doc.guard@contoh.test',

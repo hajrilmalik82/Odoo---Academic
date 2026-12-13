@@ -116,7 +116,64 @@
         </field>
     </record>
 
-    <!-- Action for Academic Staff -->
+    <!-- Public Directory Form (Opsi B: non-HR campus users view hr.employee.public) -->
+    <record id="view_employee_public_form_inherit_academic" model="ir.ui.view">
+        <field name="name">hr.employee.public.form.inherit.academic</field>
+        <field name="model">hr.employee.public</field>
+        <field name="inherit_id" ref="hr.hr_employee_public_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_advisees" type="object"
+                        class="oe_stat_button" icon="fa-graduation-cap"
+                        invisible="academic_role != 'lecturer'"
+                        groups="campus_core.group_campus_lecturer,campus_core.group_campus_academic_staff">
+                    <field name="advisee_count" widget="statinfo" string="Advisees"/>
+                </button>
+                <button name="action_open_schedules" type="object"
+                        class="oe_stat_button" icon="fa-calendar"
+                        invisible="academic_role != 'lecturer'"
+                        groups="campus_core.group_campus_lecturer,campus_core.group_campus_academic_staff">
+                    <field name="schedule_count" widget="statinfo" string="Schedules"/>
+                </button>
+                <button name="action_open_sessions" type="object"
+                        class="oe_stat_button" icon="fa-clock-o"
+                        invisible="academic_role != 'lecturer'"
+                        groups="campus_core.group_campus_lecturer,campus_core.group_campus_academic_staff">
+                    <field name="session_count" widget="statinfo" string="Sessions"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Lecturer Profile"
+                      invisible="academic_role != 'lecturer'"
+                      groups="campus_core.group_campus_lecturer,campus_core.group_campus_academic_staff">
+                    <div class="mb-3">
+                        <button name="action_assign_advisees" type="object"
+                                string="Assign Students" icon="fa-user-plus"
+                                class="btn-secondary"
+                                groups="campus_core.group_campus_academic_staff,campus_core.group_campus_administrator"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="academic_role" invisible="1"/>
+                            <field name="nidn" readonly="1"/>
+                            <field name="academic_rank" readonly="1"/>
+                            <field name="faculty_id" readonly="1"/>
+                            <field name="program_id" readonly="1"/>
+                        </group>
+                        <group string="Posts Held"
+                               invisible="not dean_of_faculty_id and not head_of_program_id">
+                            <field name="dean_of_faculty_id" readonly="1"
+                                   invisible="not dean_of_faculty_id"/>
+                            <field name="head_of_program_id" readonly="1"
+                                   invisible="not head_of_program_id"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Actions for HR/Admin (hr.employee) and Non-HR Campus Directory (hr.employee.public) -->
     <record id="action_hr_employee_academic_staff" model="ir.actions.act_window">
         <field name="name">Academic Staff</field>
         <field name="res_model">hr.employee</field>
@@ -128,5 +185,21 @@
                 Create a new Academic Staff (TU)
             </p>
         </field>
+    </record>
+
+    <record id="action_hr_employee_public_lecturer" model="ir.actions.act_window">
+        <field name="name">Lecturers</field>
+        <field name="res_model">hr.employee.public</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('academic_role', '=', 'lecturer')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_hr_employee_public_academic_staff" model="ir.actions.act_window">
+        <field name="name">Academic Staff</field>
+        <field name="res_model">hr.employee.public</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('academic_role', '=', 'academic')]</field>
+        <field name="context">{'create': False}</field>
     </record>
 </odoo>

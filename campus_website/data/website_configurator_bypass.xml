@@ -22,17 +22,8 @@
             <field name="state">done</field>
         </record>
 
-        <!-- eval, not <value model=... search=.../>: convert.py:76-96 returns
-             only ids[0] when the <value> carries no name=, so the search form
-             marked just the first website done and every website added after
-             that still walked into the configurator. -->
-        <function model="website" name="write"
-                  eval="[obj().env['website'].search([]).ids, {'configurator_done': True}]"/>
-
-        <!-- The menu at '/' is renamed in post_init_hook, not here. It needs a
-             loop - update_field_translations is ensure_one() and there is
-             always more than one menu at that url - and a <function> cannot
-             provide one. See campus_website/__init__.py. -->
+        <!-- Website configurator_done and '/' menu localization run in post_init_hook.
+             See campus_website/__init__.py. -->
 
     </data>
 </odoo>

@@ -39,7 +39,10 @@ def _label_main_menu(env, with_indonesian):
 
 
 def post_init_hook(env):
-    """Install-time website language & guide menu setup."""
+    """Install-time website configurator bypass, language, and guide menu setup."""
+    websites = env['website'].sudo().search([('configurator_done', '=', False)])
+    if websites:
+        websites.write({'configurator_done': True})
     lang = _offer_indonesian(env)
     _label_main_menu(env, with_indonesian=bool(lang))
 

@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -23,7 +23,7 @@ class CampusAdmissionFee(models.Model):
         string='Fee Type', required=True, default='registration',
     )
     admission_path = fields.Selection(
-        selection=lambda self: [('all', _('All Paths'))] + self.env['campus.admission']._admission_path_selection(),
+        selection=lambda self: [('all', self.env._('All Paths'))] + self.env['campus.admission']._admission_path_selection(),
         string='Admission Path', default='all', required=True,
         help="Which applicants this fee applies to. 'All Paths' covers every path unless overridden.",
     )

@@ -1,7 +1,7 @@
-from odoo import fields, models, Command
+from odoo import fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .campus_thesis import _STATE_TRANSITION_TOKEN
+from .thesis_constants import _STATE_TRANSITION_TOKEN
 
 
 class CampusThesisWorkflow(models.Model):
@@ -40,19 +40,19 @@ class CampusThesisWorkflow(models.Model):
     def _ensure_default_documents(self):
         Document = self.env['campus.thesis.document']
         specs = Document._default_document_specs()
+        all_vals = []
         for record in self:
             existing_types = set(record.yudisium_document_ids.mapped('document_type'))
-            lines = [
-                Command.create({
-                    'document_type': doc_type,
-                    'required': required,
-                    'sequence': sequence,
-                })
-                for doc_type, required, sequence in specs
-                if doc_type not in existing_types
-            ]
-            if lines:
-                record.sudo()._workflow_write({'yudisium_document_ids': lines})
+            for doc_type, required, sequence in specs:
+                if doc_type not in existing_types:
+                    all_vals.append({
+                        'thesis_id': record.id,
+                        'document_type': doc_type,
+                        'required': required,
+                        'sequence': sequence,
+                    })
+        if all_vals:
+            Document.sudo().with_context(_thesis_state_token=_STATE_TRANSITION_TOKEN).create(all_vals)
 
     def _get_report_base_filename(self):
         self.ensure_one()

@@ -1,7 +1,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
-from .campus_thesis import _STATE_TRANSITION_TOKEN
+from .thesis_constants import _STATE_TRANSITION_TOKEN
 
 
 class CampusThesisRequirement(models.Model):

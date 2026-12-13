@@ -2,6 +2,7 @@ import logging
 
 from odoo import api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import SQL
 from odoo.tools import float_compare
 
 _logger = logging.getLogger(__name__)
@@ -129,7 +130,7 @@ class AcademicKrs(models.Model):
         for record in self:
             record.total_credits = sum(record.line_ids.mapped('credits'))
 
-    def _get_max_credits_allowed(self):
+    def _get_max_credits_allowed(self, bands=None):
         """Credit cap for this student, from the configured CGPA bands.
 
         First-term freshmen (with zero graded credits) qualify for the top
@@ -137,7 +138,7 @@ class AcademicKrs(models.Model):
         """
         self.ensure_one()
         lookup_cgpa = 4.0 if not self.student_id.graded_credits else (self.student_id.cgpa or 0.0)
-        max_credits = self.env['academic.credit.limit'].sudo()._get_max_credits(lookup_cgpa)
+        max_credits = self.env['academic.credit.limit'].sudo()._get_max_credits(lookup_cgpa, bands=bands)
         if max_credits is None:
             raise ValidationError(self.env._(
                 "No credit limit bands are configured. Set them under "
@@ -145,6 +146,98 @@ class AcademicKrs(models.Model):
                 "can submit a KRS."
             ))
         return max_credits
+
+    def _is_krs_period_open(self):
+        """Return whether this KRS's academic year currently has an open registration window."""
+        self.ensure_one()
+        year = self.academic_year_id
+        today = year._campus_today()
+        return bool(
+            year.active
+            and year.krs_start_date
+            and year.krs_end_date
+            and year.krs_start_date <= today <= year.krs_end_date
+        )
+
+    def _ensure_krs_period_open(self):
+        """Raise UserError unless this KRS's academic year currently has an open KRS window."""
+        self.ensure_one()
+        year = self.academic_year_id
+        if not year.active or not year.krs_start_date or not year.krs_end_date:
+            raise UserError(self.env._("Academic year KRS period is not configured."))
+        today = year._campus_today()
+        if not (year.krs_start_date <= today <= year.krs_end_date):
+            raise UserError(self.env._("Current date is outside the allowed KRS period."))
+
+    def _offerable_schedule_domain(self):
+        """Domain of schedules this KRS may take, matching _check_subjects_valid()."""
+        self.ensure_one()
+        domain = [('class_id.academic_year_id', '=', self.academic_year_id.id)]
+        if self.academic_year_id.term_type in ('odd', 'even'):
+            domain.append(('class_id.subject_id.term_type', 'in', ('both', self.academic_year_id.term_type)))
+        effective_program = self.student_id.program_id or self.program_id
+        if effective_program:
+            domain += [
+                '|',
+                ('class_id.subject_id.program_id', '=', False),
+                ('class_id.subject_id.program_id', '=', effective_program.id),
+            ]
+        else:
+            domain.append(('class_id.subject_id.program_id', '=', False))
+        return domain
+
+    def _add_schedule_line_for_portal(self, schedule):
+        """Transactionally validate and add/assign ``schedule`` on this KRS from the student portal."""
+        self.ensure_one()
+        if not schedule or not schedule.exists():
+            raise UserError(self.env._("Please choose a valid schedule."))
+        Schedule = self.env['academic.class.schedule'].sudo()
+        if not Schedule.search_count(self._offerable_schedule_domain() + [('id', '=', schedule.id)]):
+            raise UserError(self.env._(
+                "That class is not offered for your study programme in this academic year."
+            ))
+
+        # Lock KRS before schedule so concurrent add_line requests from the same
+        # student are serialized before reading line_ids for duplicate/overlap checks.
+        self.env.cr.execute(
+            SQL("SELECT id FROM %s WHERE id = %s FOR UPDATE", SQL.identifier(self._table), self.id)
+        )
+        self.invalidate_recordset(['state', 'line_ids'])
+        if self.state not in self._EDITABLE_STATES:
+            raise UserError(self.env._("You can only add subjects while the KRS is in Draft or Needs Revision."))
+
+        subject = schedule.class_id.subject_id
+        existing_subject_lines = self.line_ids.filtered(lambda line: line.subject_id == subject)
+        if existing_subject_lines.filtered('schedule_id'):
+            raise UserError(self.env._(
+                "Subject '%s' is already in your KRS. Remove the existing section first if you want to switch classes."
+            ) % subject.name)
+        unscheduled_line = existing_subject_lines[:1]
+
+        schedule._lock_for_enrolment()
+        capacity = schedule.room_capacity
+        taken = schedule._enrolled_count(exclude_krs=self)
+        if capacity <= 0 or taken >= capacity:
+            raise UserError(self.env._(
+                "Class '%(name)s' is full (%(taken)s / %(capacity)s seats taken)."
+            ) % {'name': schedule.display_name, 'taken': taken, 'capacity': capacity})
+
+        for line in self.line_ids:
+            if line == unscheduled_line or not line.schedule_id:
+                continue
+            existing_sched = line.schedule_id
+            if existing_sched._overlaps_with(schedule):
+                raise UserError(self.env._(
+                    "Schedule overlap detected between %(first)s and %(second)s."
+                ) % {'first': schedule.display_name, 'second': existing_sched.display_name})
+
+        if unscheduled_line:
+            unscheduled_line.write({'schedule_id': schedule.id})
+        else:
+            self.env['academic.krs.line'].sudo().create({
+                'krs_id': self.id,
+                'schedule_id': schedule.id,
+            })
 
     _EDITABLE_STATES = ('draft', 'revision')
 
@@ -322,9 +415,9 @@ class AcademicKrs(models.Model):
         if not self.advisor_id and not self.env.user.has_group('campus_core.group_campus_administrator'):
             raise ValidationError(self.env._("The student must have an assigned Academic Advisor."))
 
-    def _check_credit_limit(self):
+    def _check_credit_limit(self, bands=None):
         self.ensure_one()
-        max_credits = self._get_max_credits_allowed()
+        max_credits = self._get_max_credits_allowed(bands=bands)
         actual_credits = sum(self.line_ids.mapped('credits'))
         if actual_credits > max_credits:
             raise ValidationError(
@@ -411,12 +504,13 @@ class AcademicKrs(models.Model):
     def _validate_for_submission(self):
         """Validate cheap invariants first, then acquire seat locks & verify quotas."""
         passed_by_student = self._passed_subject_ids()
+        credit_bands = self.env['academic.credit.limit'].sudo().search([], order='min_cgpa desc, id desc')
         for record in self:
             record._check_lines_ready()
             record._check_student_active()
             record._check_registration_period()
             record._check_advisor_assigned()
-            record._check_credit_limit()
+            record._check_credit_limit(bands=credit_bands)
             record._check_subjects_valid(passed_by_student.get(record.student_id.id, set()))
             record._check_no_schedule_overlap()
 
@@ -572,9 +666,6 @@ class AcademicKrs(models.Model):
             raise ValidationError(self.env._("Locked KRS records cannot be reset to draft."))
         if not self.env.su and not self.env.user.has_group('campus_core.group_campus_administrator'):
             raise AccessError(self.env._("Only Campus Administrators can reset a KRS to draft."))
-        self.filtered(lambda record: record.state != 'draft')._check_no_orphan_khs(
-            self.env._("returning this KRS to draft")
-        )
         if self:
             self.write({'state': 'draft'})
 

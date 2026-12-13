@@ -3,20 +3,41 @@
     <record id="action_hr_employee_lecturer" model="ir.actions.act_window">
         <field name="name">Lecturers</field>
         <field name="res_model">hr.employee</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="domain">[('academic_role', '=', 'lecturer')]</field>
         <field name="context">{'default_academic_role': 'lecturer'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Lecturer
+            </p>
+        </field>
     </record>
 
-    <menuitem id="menu_academic_lecturer" 
-              name="Lecturers" 
-              parent="campus_core.menu_academic_people" 
-              action="action_hr_employee_lecturer" 
+    <!-- Role-aware menu routers: HR/Campus Admins open hr.employee, while non-HR
+         Lecturers and Academic Staff open the safe hr.employee.public directory. -->
+    <record id="action_open_campus_lecturers" model="ir.actions.server">
+        <field name="name">Lecturers</field>
+        <field name="model_id" ref="hr.model_hr_employee_public"/>
+        <field name="state">code</field>
+        <field name="code">action = model._action_open_campus_directory('lecturer')</field>
+    </record>
+
+    <record id="action_open_campus_academic_staff" model="ir.actions.server">
+        <field name="name">Academic Staff</field>
+        <field name="model_id" ref="hr.model_hr_employee_public"/>
+        <field name="state">code</field>
+        <field name="code">action = model._action_open_campus_directory('academic')</field>
+    </record>
+
+    <menuitem id="menu_academic_lecturer"
+              name="Lecturers"
+              parent="campus_core.menu_academic_people"
+              action="action_open_campus_lecturers"
               sequence="20"/>
 
-    <menuitem id="menu_academic_staff" 
-              name="Academic Staff" 
-              parent="campus_core.menu_academic_people" 
-              action="action_hr_employee_academic_staff" 
+    <menuitem id="menu_academic_staff"
+              name="Academic Staff"
+              parent="campus_core.menu_academic_people"
+              action="action_open_campus_academic_staff"
               sequence="40"/>
 </odoo>

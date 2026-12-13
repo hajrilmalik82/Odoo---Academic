@@ -20,24 +20,25 @@ class KrsGeneratorWizard(models.TransientModel):
         res = super().default_get(fields_list)
         if self.env.context.get('active_model') == 'academic.course.package' and self.env.context.get('active_id'):
             package_id = self.env.context.get('active_id')
-            package = self.env['academic.course.package'].browse(package_id)
-            res['package_id'] = package.id
-            
-            # Default students: active students in the program who don't have a KRS for this year
-            students = self.env['res.partner'].search([
-                ('is_student', '=', True),
-                ('student_status', '=', 'active'),
-                ('program_id', '=', package.program_id.id)
-            ])
-            existing_krs = self.env['academic.krs'].search([
-                ('academic_year_id', '=', package.academic_year_id.id),
-                ('student_id', 'in', students.ids)
-            ])
-            students_with_krs = set(existing_krs.mapped('student_id').ids)
-            valid_students = students.filtered(lambda s: s.id not in students_with_krs)
-            
-            res['student_ids'] = [Command.set(valid_students.ids)]
-            
+            package = self.env['academic.course.package'].browse(package_id).exists()
+            if package:
+                res['package_id'] = package.id
+
+                # Default students: active students in the program who don't have a KRS for this year
+                students = self.env['res.partner'].search([
+                    ('is_student', '=', True),
+                    ('student_status', '=', 'active'),
+                    ('program_id', '=', package.program_id.id),
+                ])
+                existing_krs = self.env['academic.krs'].search([
+                    ('academic_year_id', '=', package.academic_year_id.id),
+                    ('student_id', 'in', students.ids),
+                ])
+                students_with_krs = set(existing_krs.mapped('student_id').ids)
+                valid_students = students.filtered(lambda s: s.id not in students_with_krs)
+
+                res['student_ids'] = [Command.set(valid_students.ids)]
+
         return res
 
     def action_generate_krs(self):

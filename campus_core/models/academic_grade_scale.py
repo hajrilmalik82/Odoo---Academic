@@ -82,6 +82,7 @@ class AcademicGradeScale(models.Model):
         return '%g' % round(value, 2)
 
     @api.depends('letter', 'min_score', 'grade_point')
+    @api.depends_context('lang')
     def _compute_display_name(self):
         for record in self:
             record.display_name = self.env._("%(letter)s (from %(score).2f, %(point).2f)") % {
