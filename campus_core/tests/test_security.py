@@ -359,3 +359,41 @@ class TestCampusSecurity(CampusCommon):
             Model = self.env[model_name].with_user(self.lecturer_user)
             self.assertFalse(Model.has_access('write'), "%s must not be writable by lecturer" % model_name)
             self.assertFalse(Model.has_access('create'), "%s must not be creatable by lecturer" % model_name)
+
+    def test_academic_staff_partner_write_and_create_rules(self):
+        """Academic staff can edit students & own profile, but cannot edit/create non-student contacts."""
+        staff_user = self.env['res.users'].create({
+            'name': '%s Staf Partner Rule' % TAG,
+            'login': 'zz.staf.partner.rule.test',
+            'group_ids': [Command.set([
+                self.internal_group.id,
+                self.env.ref('campus_core.group_campus_academic_staff').id,
+            ])],
+        })
+        if 'campus.jurisdiction' in self.env:
+            staff_emp = self.env['hr.employee'].create({
+                'name': '%s Staf Partner Rule Emp' % TAG,
+                'academic_role': 'academic',
+                'user_id': staff_user.id,
+            })
+            self.env['campus.jurisdiction'].create({
+                'employee_id': staff_emp.id,
+                'scope': 'academic',
+                'all_faculties': True,
+                'all_programs': True,
+            })
+        vendor = self.env['res.partner'].create({
+            'name': '%s Vendor Kampus' % TAG,
+            'is_student': False,
+        })
+        # Allowed: edit own partner and in-scope student
+        staff_user.partner_id.with_user(staff_user).write({'phone': '08123456789'})
+        self.student.with_user(staff_user).write({'phone': '08129999999'})
+        # Blocked: edit non-student contact and create non-student contact
+        with self.assertRaises(AccessError):
+            vendor.with_user(staff_user).write({'phone': '08120000000'})
+        with self.assertRaises(AccessError):
+            self.env['res.partner'].with_user(staff_user).create({
+                'name': '%s Kontak Non Mahasiswa' % TAG,
+                'is_student': False,
+            })

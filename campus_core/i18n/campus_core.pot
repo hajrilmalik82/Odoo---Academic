@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 09:31+0000\n"
-"PO-Revision-Date: 2026-10-22 09:31+0000\n"
+"POT-Creation-Date: 2026-12-13 12:33+0000\n"
+"PO-Revision-Date: 2026-12-13 12:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -25,8 +25,40 @@ msgstr ""
 
 #. module: campus_core
 #. odoo-python
+#: code:addons/campus_core/models/academic_class.py:0
+msgid "%(lecturer)s is already teaching %(other)s at that time."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
 #: code:addons/campus_core/models/academic_grade_scale.py:0
 msgid "%(letter)s (from %(score).2f, %(point).2f)"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_facility.py:0
+msgid "%(name)s (Copy %(num)s)"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_institution.py:0
+msgid "%(name)s (Copy %(seq)s)"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "%(score).2f (%(letter)s)"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_facility.py:0
+#: code:addons/campus_core/models/academic_institution.py:0
+#: code:addons/campus_core/models/academic_subject.py:0
+msgid "%s (Copy)"
 msgstr ""
 
 #. module: campus_core
@@ -59,6 +91,24 @@ msgstr ""
 
 #. module: campus_core
 #. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "A KHS can only be assigned to a contact marked as Student."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "A KHS grade line must belong to a KHS record."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "A KRS can only be assigned to a contact marked as Student."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
 msgid "A KRS can only be edited while it is in Draft or Needs Revision."
 msgstr ""
@@ -66,6 +116,11 @@ msgstr ""
 #. module: campus_core
 #: model:ir.model.constraint,message:campus_core.constraint_academic_krs_line_unique_class_per_krs
 msgid "A class can only appear once in the same KRS."
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model.constraint,message:campus_core.constraint_academic_class_unique_subject_academic_year
+msgid "A class for this subject already exists in the selected academic year."
 msgstr ""
 
 #. module: campus_core
@@ -89,6 +144,12 @@ msgstr ""
 msgid ""
 "A subject cannot be its own prerequisite, directly or through a chain of "
 "prerequisites."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/portal_utils.py:0
+msgid "A system error occurred."
 msgstr ""
 
 #. module: campus_core
@@ -195,6 +256,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:campus_core.field_krs_generator_wizard__academic_year_id
 #: model_terms:ir.ui.view,arch_db:campus_core.report_khs_document
 #: model_terms:ir.ui.view,arch_db:campus_core.report_krs_document
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_class_search
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_course_package_search
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_khs_search
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_krs_search
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_year_form
@@ -202,8 +265,8 @@ msgid "Academic Year"
 msgstr ""
 
 #. module: campus_core
-#: model:ir.model.constraint,message:campus_core.constraint_academic_year_name_term_company_unique
-msgid "Academic Year with this name and term already exists for this company."
+#: model:ir.model.constraint,message:campus_core.constraint_academic_year_name_term_unique
+msgid "Academic Year with this name and term already exists."
 msgstr ""
 
 #. module: campus_core
@@ -215,8 +278,24 @@ msgstr ""
 
 #. module: campus_core
 #. odoo-python
+#: code:addons/campus_core/models/academic_class.py:0
+msgid ""
+"Academic classes cannot be duplicated directly because each subject can only"
+" have one class per academic year."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
 msgid "Academic year KRS period is not configured."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_subject.py:0
+msgid ""
+"Academic years cannot be duplicated directly. Create a new academic year "
+"instead."
 msgstr ""
 
 #. module: campus_core
@@ -229,7 +308,7 @@ msgstr ""
 #. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_academic_year__active
 #: model:ir.model.fields.selection,name:campus_core.selection__res_partner__student_status__active
-#: model_terms:ir.ui.view,arch_db:campus_core.report_transcript_document
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_year_search
 msgid "Active"
 msgstr ""
 
@@ -284,8 +363,21 @@ msgstr ""
 
 #. module: campus_core
 #. odoo-python
+#: code:addons/campus_core/wizard/krs_generator_wizard.py:0
+msgid ""
+"All selected students must belong to study program '%(program)s' "
+"(mismatched: %(students)s)."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
 msgid "All subjects must have a selected schedule before submitting."
+msgstr ""
+
+#. module: campus_core
+#: model:academic.grade.scale,description:campus_core.grade_scale_bminus
+msgid "Almost Satisfactory"
 msgstr ""
 
 #. module: campus_core
@@ -302,7 +394,6 @@ msgstr ""
 
 #. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_krs__state__approved
-#: model_terms:ir.ui.view,arch_db:campus_core.report_krs_document
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_krs_search
 msgid "Approved"
 msgstr ""
@@ -319,6 +410,11 @@ msgid "Approved by,"
 msgstr ""
 
 #. module: campus_core
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_year_search
+msgid "Archived"
+msgstr ""
+
+#. module: campus_core
 #: model_terms:ir.ui.view,arch_db:campus_core.view_assign_schedule_wizard_form
 msgid "Assign Schedule"
 msgstr ""
@@ -326,6 +422,12 @@ msgstr ""
 #. module: campus_core
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_class_form
 msgid "Assign Schedule (Massive)"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/wizard/assign_schedule_wizard.py:0
+msgid "Assigning %(student)s to %(target)s overlaps with %(existing)s."
 msgstr ""
 
 #. module: campus_core
@@ -363,6 +465,12 @@ msgid "Both"
 msgstr ""
 
 #. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_subject.py:0
+msgid "Both KRS Start Date and KRS End Date must be set together."
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_campus_room__building_id
 #: model_terms:ir.ui.view,arch_db:campus_core.view_campus_building_form
 #: model_terms:ir.ui.view,arch_db:campus_core.view_campus_room_search
@@ -371,7 +479,7 @@ msgstr ""
 
 #. module: campus_core
 #: model:ir.model.constraint,message:campus_core.constraint_campus_building_check_code_unique
-msgid "Building code must be unique per company!"
+msgid "Building code must be unique!"
 msgstr ""
 
 #. module: campus_core
@@ -395,7 +503,7 @@ msgstr ""
 
 #. module: campus_core
 #: model_terms:ir.ui.view,arch_db:campus_core.report_transcript_document
-msgid "CREDITS EARNED (SKS LULUS)"
+msgid "CREDITS EARNED"
 msgstr ""
 
 #. module: campus_core
@@ -427,10 +535,93 @@ msgstr ""
 
 #. module: campus_core
 #. odoo-python
+#: code:addons/campus_core/models/academic_subject.py:0
+msgid ""
+"Cannot change term type of '%(year)s': class '%(klass)s' requires the other "
+"term."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_subject.py:0
+msgid ""
+"Cannot change term type of '%(year)s': course package '%(pkg)s' contains "
+"subjects for the other term."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_subject.py:0
+msgid ""
+"Cannot change term type of '%(year)s': existing KRS '%(krs)s' contains "
+"subjects for the other term."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
 #: code:addons/campus_core/models/academic_institution.py:0
 msgid ""
 "Cannot delete %(names)s: employees are still assigned to the linked HR "
 "department. Move them to another department first."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid ""
+"Cannot delete KHS '%s' while its study plan (KRS) is still locked. Ask a "
+"Campus Administrator to unlock the KRS first."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_class_schedule.py:0
+msgid ""
+"Cannot delete class schedule(s) referenced by %s student KHS grade line(s)."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_class_schedule.py:0
+msgid "Cannot delete class schedule(s) referenced by %s student KRS line(s)."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/wizard/krs_generator_wizard.py:0
+msgid "Cannot generate KRS drafts for an archived academic year."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_facility.py:0
+msgid ""
+"Cannot lower capacity of room '%(room)s' to %(capacity)s: schedule "
+"'%(schedule)s' already has %(enrolled)s enrolled student(s)."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_subject.py:0
+msgid ""
+"Cannot move '%(subject)s' to '%(program)s' while '%(dependent)s' still lists"
+" it as a prerequisite."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_class_schedule.py:0
+msgid ""
+"Cannot move schedule %(schedule)s: enrolled student %(student)s already has "
+"%(other)s at an overlapping time on KRS %(krs)s."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/res_partner.py:0
+msgid ""
+"Cannot remove Student status from contacts that already have a NIM, KRS, or "
+"KHS record."
 msgstr ""
 
 #. module: campus_core
@@ -442,7 +633,7 @@ msgstr ""
 #. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_academic_class_schedule__capacity_display
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_class_schedule_tree
-msgid "Capacity (Max/Filled)"
+msgid "Capacity (Filled/Max)"
 msgstr ""
 
 #. module: campus_core
@@ -531,21 +722,15 @@ msgid "Code"
 msgstr ""
 
 #. module: campus_core
-#: model:ir.model.fields,field_description:campus_core.field_academic_class__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_class_schedule__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_class_session__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_course_package__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_credit_limit__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_faculty__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_grade_scale__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_khs__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_krs__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_program__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_subject__company_id
-#: model:ir.model.fields,field_description:campus_core.field_academic_year__company_id
-#: model:ir.model.fields,field_description:campus_core.field_campus_building__company_id
-#: model:ir.model.fields,field_description:campus_core.field_campus_room__company_id
-msgid "Company"
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Computed KHS GPA and credit totals cannot be modified directly."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Computed KHS GPA and credit totals cannot be set directly."
 msgstr ""
 
 #. module: campus_core
@@ -689,7 +874,7 @@ msgstr ""
 #. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_res_partner__earned_credits
 #: model:ir.model.fields,field_description:campus_core.field_res_users__earned_credits
-msgid "Credits Earned (SKS Lulus)"
+msgid "Credits Earned (SKS)"
 msgstr ""
 
 #. module: campus_core
@@ -808,20 +993,35 @@ msgstr ""
 #: model:ir.model.fields,field_description:campus_core.field_krs_generator_wizard__display_name
 #: model:ir.model.fields,field_description:campus_core.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:campus_core.field_res_partner__display_name
+#: model:ir.model.fields,field_description:campus_core.field_res_users__display_name
 msgid "Display Name"
 msgstr ""
 
 #. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_krs__state__draft
-#: model_terms:ir.ui.view,arch_db:campus_core.report_krs_document
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_krs_search
 msgid "Draft"
 msgstr ""
 
 #. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__res_partner__student_status__dropout
-#: model_terms:ir.ui.view,arch_db:campus_core.report_transcript_document
 msgid "Drop Out"
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model.constraint,message:campus_core.constraint_academic_faculty_unique_department
+msgid "Each HR department can only mirror one academic faculty."
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model.constraint,message:campus_core.constraint_academic_program_unique_department
+msgid "Each HR department can only mirror one academic program."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs_line.py:0
+msgid "Each KRS line must specify a subject."
 msgstr ""
 
 #. module: campus_core
@@ -865,8 +1065,18 @@ msgid "Even"
 msgstr ""
 
 #. module: campus_core
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_year_search
+msgid "Even Term"
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields,help:campus_core.field_campus_building__location
 msgid "Example: Campus A Sudirman"
+msgstr ""
+
+#. module: campus_core
+#: model:academic.grade.scale,description:campus_core.grade_scale_a
+msgid "Excellent"
 msgstr ""
 
 #. module: campus_core
@@ -883,6 +1093,7 @@ msgstr ""
 
 #. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_academic_class_schedule__class_faculty_id
+#: model:ir.model.fields,field_description:campus_core.field_academic_class_session__class_faculty_id
 #: model:ir.model.fields,field_description:campus_core.field_academic_krs__faculty_id
 #: model:ir.model.fields,field_description:campus_core.field_academic_program__faculty_id
 #: model:ir.model.fields,field_description:campus_core.field_academic_subject__faculty_id
@@ -890,11 +1101,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:campus_core.field_res_users__faculty_id
 #: model_terms:ir.ui.view,arch_db:campus_core.report_campus_student_header
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_faculty_form
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_program_search
 msgid "Faculty"
 msgstr ""
 
 #. module: campus_core
-#: model:ir.model.constraint,message:campus_core.constraint_academic_faculty_unique_code_per_company
+#. odoo-python
+#: code:addons/campus_core/models/academic_institution.py:0
+msgid "Faculty code cannot be empty."
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model.constraint,message:campus_core.constraint_academic_faculty_unique_code
 msgid ""
 "Faculty code must be unique: it is what student numbers are built from."
 msgstr ""
@@ -902,6 +1120,40 @@ msgstr ""
 #. module: campus_core
 #: model:ir.model.constraint,message:campus_core.constraint_academic_faculty_unique_name_case_insensitive
 msgid "Faculty name must be unique!"
+msgstr ""
+
+#. module: campus_core
+#: model:academic.grade.scale,description:campus_core.grade_scale_d
+msgid "Fail"
+msgstr ""
+
+#. module: campus_core
+#: model:academic.grade.scale,description:campus_core.grade_scale_cplus
+msgid "Fair"
+msgstr ""
+
+#. module: campus_core
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_khs_form
+msgid "Finalize KHS"
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_khs__state__locked
+msgid "Finalized"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Finalized KHS records cannot be deleted."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid ""
+"Finalized KHS records cannot be modified. Ask a Campus Administrator to "
+"reopen them first."
 msgstr ""
 
 #. module: campus_core
@@ -953,6 +1205,11 @@ msgid "Generation"
 msgstr ""
 
 #. module: campus_core
+#: model:academic.grade.scale,description:campus_core.grade_scale_bplus
+msgid "Good"
+msgstr ""
+
+#. module: campus_core
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_grade_scale_form
 msgid "Grade Band"
 msgstr ""
@@ -993,6 +1250,14 @@ msgid "Grade point must be between 0.00 and 4.00."
 msgstr ""
 
 #. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid ""
+"Grade updated for %(subject)s by %(user)s: %(old_score).2f (%(old_letter)s) "
+"-> %(new)s."
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_academic_khs_line__is_graded
 msgid "Graded"
 msgstr ""
@@ -1008,6 +1273,28 @@ msgid "Grades"
 msgstr ""
 
 #. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid ""
+"Grades and transcripts of a graduated student can only be modified by a "
+"Campus Administrator."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Grades cannot be modified on a finalized KHS."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid ""
+"Grades of a graduated student can only be modified by a Campus "
+"Administrator."
+msgstr ""
+
+#. module: campus_core
 #: model_terms:ir.ui.view,arch_db:campus_core.res_config_settings_view_form_campus
 msgid "Grading"
 msgstr ""
@@ -1019,7 +1306,6 @@ msgstr ""
 
 #. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__res_partner__student_status__graduated
-#: model_terms:ir.ui.view,arch_db:campus_core.report_transcript_document
 msgid "Graduated"
 msgstr ""
 
@@ -1090,6 +1376,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:campus_core.field_krs_generator_wizard__id
 #: model:ir.model.fields,field_description:campus_core.field_res_config_settings__id
 #: model:ir.model.fields,field_description:campus_core.field_res_partner__id
+#: model:ir.model.fields,field_description:campus_core.field_res_users__id
 msgid "ID"
 msgstr ""
 
@@ -1185,6 +1472,31 @@ msgid "KHS Records"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.constraint,message:campus_core.constraint_academic_khs_line_credits_non_negative
+msgid "KHS line credits cannot be negative."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "KHS lines cannot be moved to another student's KHS."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "KHS numbers are assigned automatically."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid ""
+"KHS records cannot be duplicated. They are generated automatically when a "
+"KRS is locked."
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_academic_krs_line__krs_id
 msgid "KRS"
 msgstr ""
@@ -1216,6 +1528,12 @@ msgid "KRS Number"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields,field_description:campus_core.field_res_partner__krs_ids
+#: model:ir.model.fields,field_description:campus_core.field_res_users__krs_ids
+msgid "KRS Records"
+msgstr ""
+
+#. module: campus_core
 #: model:mail.activity.type,name:campus_core.mail_activity_type_krs_revision
 msgid "KRS Revision Required"
 msgstr ""
@@ -1228,16 +1546,73 @@ msgstr ""
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
-msgid ""
-"KRS subjects can only be added while the KRS is in Draft or Needs Revision."
+msgid "KRS cannot specify a Faculty without a Study Program."
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model.constraint,message:campus_core.constraint_academic_krs_line_credits_non_negative
+msgid "KRS line credits cannot be negative."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs_line.py:0
+msgid "KRS lines cannot be moved to another student's KRS."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "KRS must specify the Faculty matching Study Program '%s'."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "KRS numbers are assigned automatically."
 msgstr ""
 
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
 msgid ""
+"KRS records cannot be duplicated. Create a new KRS for the target student "
+"and academic year instead."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "KRS returned to student for revision."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid ""
+"KRS study program '%(krs_program)s' must match student %(student)s's study "
+"program '%(student_program)s'."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs_line.py:0
+msgid ""
+"KRS subjects can only be added while the KRS is in Draft or Needs Revision."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs_line.py:0
+msgid ""
 "KRS subjects can only be changed while the KRS is in Draft or Needs "
 "Revision."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs_line.py:0
+msgid "KRS subjects can only be moved to a KRS in Draft or Needs Revision."
 msgstr ""
 
 #. module: campus_core
@@ -1303,7 +1678,35 @@ msgstr ""
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_class_schedule.py:0
-msgid "Lecturer overlap detected on %s"
+msgid ""
+"Lecturer overlap detected on %(schedule)s with %(other_class)s "
+"(%(other_schedule)s)."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Lecturers can only modify grade values, not transcript structure (%s)."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Lecturers can only update grade lines, not KHS details (%s)."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Lecturers cannot add, remove, or replace KHS grade lines."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid ""
+"Lecturers cannot modify KRS details (%s); only Academic Staff or Campus "
+"Administrators may edit study plan content."
 msgstr ""
 
 #. module: campus_core
@@ -1317,6 +1720,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:campus_core.report_khs_document
 #: model_terms:ir.ui.view,arch_db:campus_core.report_transcript_document
 msgid "Letter Grade"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid ""
+"Letter grades and grade points are computed automatically and cannot be "
+"overridden."
 msgstr ""
 
 #. module: campus_core
@@ -1342,7 +1753,6 @@ msgstr ""
 
 #. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_krs__state__locked
-#: model_terms:ir.ui.view,arch_db:campus_core.report_krs_document
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_krs_search
 msgid "Locked"
 msgstr ""
@@ -1530,7 +1940,6 @@ msgstr ""
 
 #. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_krs__state__revision
-#: model_terms:ir.ui.view,arch_db:campus_core.report_krs_document
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_krs_search
 msgid "Needs Revision"
 msgstr ""
@@ -1655,15 +2064,83 @@ msgid "Odd"
 msgstr ""
 
 #. module: campus_core
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_year_search
+msgid "Odd Term"
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__res_partner__student_status__leave
-#: model_terms:ir.ui.view,arch_db:campus_core.report_transcript_document
 msgid "On Leave"
 msgstr ""
 
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
+msgid ""
+"Only Academic Staff or Campus Administrators can submit a student's KRS from"
+" the backend."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Only Campus Administrators can change KHS status or number."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Only Campus Administrators can create finalized KHS records."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Only Campus Administrators can finalize a KHS."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Only Campus Administrators can manually override KHS line credits."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs_line.py:0
+msgid "Only Campus Administrators can manually override KRS line credits."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "Only Campus Administrators can modify a KRS number."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
 msgid "Only Campus Administrators can perform this KRS status change."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Only Campus Administrators can reopen a finalized KHS."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/res_partner.py:0
+msgid ""
+"Only Campus Administrators can reopen or change the status of a graduated "
+"student."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "Only Campus Administrators can reset a KRS to draft."
 msgstr ""
 
 #. module: campus_core
@@ -1675,13 +2152,34 @@ msgstr ""
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
-msgid "Only approved KRS records can be locked."
+msgid ""
+"Only Draft or Rejected KRS records can be deleted. Ask a Campus "
+"Administrator to reset it to Draft first."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/portal_utils.py:0
+msgid "Only active students can perform this action."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/wizard/krs_generator_wizard.py:0
+msgid "Only active students can receive a KRS package (inactive: %s)."
 msgstr ""
 
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
-msgid "Only campus administrators can reset an approved KRS to draft."
+msgid "Only approved KRS records can be locked."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/wizard/krs_generator_wizard.py:0
+msgid ""
+"Only contacts marked as Student can receive a KRS package (invalid: %s)."
 msgstr ""
 
 #. module: campus_core
@@ -1699,12 +2197,12 @@ msgid ""
 msgstr ""
 
 #. module: campus_core
-#: model:ir.model.constraint,message:campus_core.constraint_academic_credit_limit_unique_band_per_company
+#: model:ir.model.constraint,message:campus_core.constraint_academic_credit_limit_unique_band
 msgid "Only one credit limit band may start at a given CGPA."
 msgstr ""
 
 #. module: campus_core
-#: model:ir.model.constraint,message:campus_core.constraint_academic_grade_scale_unique_score_per_company
+#: model:ir.model.constraint,message:campus_core.constraint_academic_grade_scale_unique_score
 msgid "Only one grade band may start at a given score."
 msgstr ""
 
@@ -1730,7 +2228,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
 msgid ""
-"Only the assigned Academic Advisor or Academic Admin can approve this KRS."
+"Only the assigned Academic Advisor or Academic Admin can review this KRS."
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_khs__state__open
+msgid "Open"
 msgstr ""
 
 #. module: campus_core
@@ -1744,9 +2247,20 @@ msgid "Parent Department"
 msgstr ""
 
 #. module: campus_core
+#: model:academic.grade.scale,description:campus_core.grade_scale_c
+msgid "Pass"
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_res_config_settings__campus_pass_grade_point
 #: model_terms:ir.ui.view,arch_db:campus_core.res_config_settings_view_form_campus
 msgid "Passing Grade Point"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/res_config_settings.py:0
+msgid "Passing Grade Point must be between 0.00 and 4.00."
 msgstr ""
 
 #. module: campus_core
@@ -1758,6 +2272,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
 msgid "Please add at least one class before submitting the KRS."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "Please choose a valid schedule."
 msgstr ""
 
 #. module: campus_core
@@ -1786,6 +2306,14 @@ msgid "Please set a Start Date to generate sessions."
 msgstr ""
 
 #. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_subject.py:0
+msgid ""
+"Prerequisite '%(pre)s' must belong to the same study program as "
+"'%(subject)s'."
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_academic_subject__prerequisite_ids
 msgid "Prerequisites"
 msgstr ""
@@ -1807,13 +2335,21 @@ msgstr ""
 
 #. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_academic_class_schedule__class_program_id
+#: model:ir.model.fields,field_description:campus_core.field_academic_class_session__class_program_id
 #: model:ir.model.fields,field_description:campus_core.field_academic_course_package__program_id
 #: model:ir.model.fields,field_description:campus_core.field_academic_course_package_line__program_id
 #: model:ir.model.fields,field_description:campus_core.field_academic_krs__program_id
 #: model:ir.model.fields,field_description:campus_core.field_academic_subject__program_id
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_course_package_search
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_krs_search
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_program_form
 msgid "Program"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "Program '%(program)s' does not belong to Faculty '%(faculty)s'."
 msgstr ""
 
 #. module: campus_core
@@ -1822,7 +2358,13 @@ msgid "Program name must be unique!"
 msgstr ""
 
 #. module: campus_core
-#: model:ir.model.constraint,message:campus_core.constraint_academic_program_unique_code_per_company
+#. odoo-python
+#: code:addons/campus_core/models/academic_institution.py:0
+msgid "Programme code cannot be empty."
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model.constraint,message:campus_core.constraint_academic_program_unique_code
 msgid ""
 "Programme code must be unique: it is what student numbers are built from."
 msgstr ""
@@ -1832,13 +2374,6 @@ msgstr ""
 #: model:ir.ui.menu,name:campus_core.menu_academic_program
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_program_tree
 msgid "Programs"
-msgstr ""
-
-#. module: campus_core
-#: model:ir.model.fields,field_description:campus_core.field_academic_class__rating_ids
-#: model:ir.model.fields,field_description:campus_core.field_academic_khs__rating_ids
-#: model:ir.model.fields,field_description:campus_core.field_academic_krs__rating_ids
-msgid "Ratings"
 msgstr ""
 
 #. module: campus_core
@@ -1853,8 +2388,13 @@ msgstr ""
 
 #. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_krs__state__rejected
-#: model_terms:ir.ui.view,arch_db:campus_core.report_krs_document
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_krs_search
 msgid "Rejected"
+msgstr ""
+
+#. module: campus_core
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_khs_form
+msgid "Reopen KHS"
 msgstr ""
 
 #. module: campus_core
@@ -1906,6 +2446,20 @@ msgid "Room"
 msgstr ""
 
 #. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_class.py:0
+msgid "Room %(room)s is already taken by %(other)s at that time."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_class_schedule.py:0
+msgid ""
+"Room '%(room)s' (capacity %(capacity)s) is too small for schedule "
+"'%(schedule)s', which already has %(enrolled)s enrolled student(s)."
+msgstr ""
+
+#. module: campus_core
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_class_schedule_form
 msgid "Room Information"
 msgstr ""
@@ -1930,7 +2484,9 @@ msgstr ""
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_class_schedule.py:0
-msgid "Room overlap detected on %s"
+msgid ""
+"Room overlap detected on %(schedule)s with %(other_class)s "
+"(%(other_schedule)s)."
 msgstr ""
 
 #. module: campus_core
@@ -1948,6 +2504,11 @@ msgid "SMS Delivery error"
 msgstr ""
 
 #. module: campus_core
+#: model:academic.grade.scale,description:campus_core.grade_scale_b
+msgid "Satisfactory"
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_class_schedule__day_of_week__5
 msgid "Saturday"
 msgstr ""
@@ -1962,9 +2523,16 @@ msgstr ""
 
 #. module: campus_core
 #. odoo-python
-#: code:addons/campus_core/models/academic_krs.py:0
+#: code:addons/campus_core/models/academic_krs_line.py:0
 msgid ""
 "Schedule '%(schedule)s' belongs to a different academic year than this KRS."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs_line.py:0
+msgid ""
+"Schedule '%(schedule)s' belongs to a different subject than '%(subject)s'."
 msgstr ""
 
 #. module: campus_core
@@ -1983,6 +2551,12 @@ msgstr ""
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_class_schedule.py:0
+msgid "Schedule duration must be at least one minute."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_class_schedule.py:0
 msgid "Schedule end time cannot be later than 24:00."
 msgstr ""
 
@@ -1990,6 +2564,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/campus_core/models/academic_class_schedule.py:0
 msgid "Schedule end time must be after start time."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "Schedule overlap detected between %(first)s and %(second)s."
 msgstr ""
 
 #. module: campus_core
@@ -2025,8 +2605,23 @@ msgid "Score to letter grade"
 msgstr ""
 
 #. module: campus_core
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_year_search
+msgid "Search Academic Years"
+msgstr ""
+
+#. module: campus_core
 #: model_terms:ir.ui.view,arch_db:campus_core.view_campus_building_search
 msgid "Search Buildings"
+msgstr ""
+
+#. module: campus_core
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_class_search
+msgid "Search Classes"
+msgstr ""
+
+#. module: campus_core
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_course_package_search
+msgid "Search Course Packages"
 msgstr ""
 
 #. module: campus_core
@@ -2052,6 +2647,11 @@ msgstr ""
 #. module: campus_core
 #: model:ir.model,name:campus_core.model_campus_searchpanel_group_domain_mixin
 msgid "Search Panel group_domain Workaround"
+msgstr ""
+
+#. module: campus_core
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_program_search
+msgid "Search Programs"
 msgstr ""
 
 #. module: campus_core
@@ -2100,47 +2700,56 @@ msgid ""
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields,field_description:campus_core.field_academic_course_package__semester
 #: model:ir.model.fields,field_description:campus_core.field_academic_subject__semester
 #: model_terms:ir.ui.view,arch_db:campus_core.report_transcript_document
 msgid "Semester"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_course_package__semester__1
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_subject__semester__1
 msgid "Semester 1"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_course_package__semester__2
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_subject__semester__2
 msgid "Semester 2"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_course_package__semester__3
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_subject__semester__3
 msgid "Semester 3"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_course_package__semester__4
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_subject__semester__4
 msgid "Semester 4"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_course_package__semester__5
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_subject__semester__5
 msgid "Semester 5"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_course_package__semester__6
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_subject__semester__6
 msgid "Semester 6"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_course_package__semester__7
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_subject__semester__7
 msgid "Semester 7"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields.selection,name:campus_core.selection__academic_course_package__semester__8
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_subject__semester__8
 msgid "Semester 8"
 msgstr ""
@@ -2164,6 +2773,12 @@ msgstr ""
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_class.py:0
+msgid "Session %(num)s (%(code)s): %(name)s"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_class.py:0
 msgid "Session end datetime must be after start datetime."
 msgstr ""
 
@@ -2179,6 +2794,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:campus_core.field_res_config_settings__campus_sessions_per_term
 #: model_terms:ir.ui.view,arch_db:campus_core.res_config_settings_view_form_campus
 msgid "Sessions per Term"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/res_config_settings.py:0
+msgid "Sessions per Term must be between 1 and 52."
 msgstr ""
 
 #. module: campus_core
@@ -2222,6 +2843,7 @@ msgid "State"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields,field_description:campus_core.field_academic_khs__state
 #: model:ir.model.fields,field_description:campus_core.field_academic_krs__state
 #: model:ir.model.fields,field_description:campus_core.field_academic_krs_line__state
 #: model_terms:ir.ui.view,arch_db:campus_core.report_krs_document
@@ -2239,6 +2861,21 @@ msgid ""
 "Overdue: Due date is already passed\n"
 "Today: Activity date is today\n"
 "Planned: Future activities."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs_line.py:0
+msgid ""
+"Stored KRS line status, student, and class fields cannot be modified "
+"directly."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs_line.py:0
+msgid ""
+"Stored KRS line status, student, and class fields cannot be set directly."
 msgstr ""
 
 #. module: campus_core
@@ -2271,6 +2908,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/campus_core/wizard/assign_schedule_wizard.py:0
 msgid ""
+"Student %(student)s already has a section of '%(subject)s' in their KRS."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/wizard/assign_schedule_wizard.py:0
+msgid ""
 "Student %(student)s's KRS belongs to a different academic year than this "
 "class."
 msgstr ""
@@ -2287,6 +2931,22 @@ msgstr ""
 #: code:addons/campus_core/wizard/assign_schedule_wizard.py:0
 msgid ""
 "Student %(student)s's KRS line is for a different subject than this class."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/res_partner.py:0
+msgid ""
+"Student CGPA and graded credits are computed automatically and cannot be "
+"modified directly."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/res_partner.py:0
+msgid ""
+"Student CGPA and graded credits are computed automatically and cannot be set"
+" directly."
 msgstr ""
 
 #. module: campus_core
@@ -2396,6 +3056,20 @@ msgid "Study Plan (KRS)"
 msgstr ""
 
 #. module: campus_core
+#: model:ir.model.fields,field_description:campus_core.field_res_partner__krs_count
+#: model:ir.model.fields,field_description:campus_core.field_res_users__krs_count
+#: model_terms:ir.ui.view,arch_db:campus_core.view_campus_student_form_standalone
+#: model_terms:ir.ui.view,arch_db:campus_core.view_partner_form_inherit_campus
+msgid "Study Plans"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/res_partner.py:0
+msgid "Study Plans (KRS)"
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_krs_generator_wizard__program_id
 #: model:ir.model.fields,field_description:campus_core.field_res_partner__program_id
 #: model:ir.model.fields,field_description:campus_core.field_res_users__program_id
@@ -2414,14 +3088,42 @@ msgstr ""
 #: model:ir.model.fields,field_description:campus_core.field_academic_khs_line__subject_id
 #: model:ir.model.fields,field_description:campus_core.field_academic_krs_line__subject_id
 #: model:ir.model.fields,field_description:campus_core.field_assign_schedule_wizard__subject_id
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_class_search
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_subject_form
 msgid "Subject"
 msgstr ""
 
 #. module: campus_core
 #. odoo-python
+#: code:addons/campus_core/models/academic_course_package.py:0
+msgid "Subject '%(subject)s' does not belong to program '%(program)s'."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_class.py:0
+msgid "Subject '%(subject)s' is not offered in %(year)s."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_course_package.py:0
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "Subject '%(subject)s' is not offered in the %(term)s term."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
 msgid "Subject '%s' does not belong to the student's program."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid ""
+"Subject '%s' is already in your KRS. Remove the existing section first if "
+"you want to switch classes."
 msgstr ""
 
 #. module: campus_core
@@ -2486,6 +3188,7 @@ msgstr ""
 #. module: campus_core
 #: model:ir.model.fields,field_description:campus_core.field_academic_subject__term_type
 #: model:ir.model.fields,field_description:campus_core.field_academic_year__term_type
+#: model_terms:ir.ui.view,arch_db:campus_core.view_academic_year_search
 msgid "Term Type"
 msgstr ""
 
@@ -2496,8 +3199,27 @@ msgstr ""
 
 #. module: campus_core
 #. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid ""
+"That class is not offered for your study programme in this academic year."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/portal_utils.py:0
+msgid "That class or action conflicts with an existing registration rule."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
 #: code:addons/campus_core/models/academic_subject.py:0
 msgid "The KRS period cannot end before it starts."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/portal_utils.py:0
+msgid "The action could not be completed."
 msgstr ""
 
 #. module: campus_core
@@ -2511,6 +3233,12 @@ msgstr ""
 #. module: campus_core
 #: model:ir.model.constraint,message:campus_core.constraint_academic_khs_line_unique_khs_subject
 msgid "The same subject cannot appear more than once in a KHS."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/wizard/krs_generator_wizard.py:0
+msgid "The selected course package has no subjects."
 msgstr ""
 
 #. module: campus_core
@@ -2570,6 +3298,19 @@ msgstr ""
 #. module: campus_core
 #. odoo-python
 #: code:addons/campus_core/models/academic_krs.py:0
+msgid ""
+"Total credits are computed automatically and cannot be modified directly."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "Total credits are computed automatically and cannot be overridden."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
 msgid "Total credits cannot exceed %(max_credits)s SKS for this student."
 msgstr ""
 
@@ -2577,6 +3318,26 @@ msgstr ""
 #. odoo-python
 #: code:addons/campus_core/models/academic_khs.py:0
 msgid "Transcript - %s"
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model.fields,field_description:campus_core.field_res_partner__khs_count
+#: model:ir.model.fields,field_description:campus_core.field_res_users__khs_count
+#: model_terms:ir.ui.view,arch_db:campus_core.view_campus_student_form_standalone
+#: model_terms:ir.ui.view,arch_db:campus_core.view_partner_form_inherit_campus
+msgid "Transcripts"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/res_partner.py:0
+msgid "Transcripts (KHS)"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Transcripts of a graduated student cannot be deleted."
 msgstr ""
 
 #. module: campus_core
@@ -2597,8 +3358,19 @@ msgid "Unassigned Students"
 msgstr ""
 
 #. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_khs.py:0
+msgid "Ungraded"
+msgstr ""
+
+#. module: campus_core
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_krs_form
 msgid "Unlock"
+msgstr ""
+
+#. module: campus_core
+#: model:academic.grade.scale,description:campus_core.grade_scale_e
+msgid "Unsatisfactory"
 msgstr ""
 
 #. module: campus_core
@@ -2607,8 +3379,23 @@ msgid "Upcoming"
 msgstr ""
 
 #. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "Use the 'Lock & Generate KHS' action to lock an approved KRS."
+msgstr ""
+
+#. module: campus_core
+#: model:ir.model,name:campus_core.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: campus_core
+#: model:academic.grade.scale,description:campus_core.grade_scale_aminus
+msgid "Very Good"
+msgstr ""
+
+#. module: campus_core
 #: model:ir.model.fields.selection,name:campus_core.selection__academic_krs__state__submitted
-#: model_terms:ir.ui.view,arch_db:campus_core.report_krs_document
 #: model_terms:ir.ui.view,arch_db:campus_core.view_academic_krs_search
 msgid "Waiting for Approval"
 msgstr ""
@@ -2656,6 +3443,18 @@ msgid ""
 msgstr ""
 
 #. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/models/academic_krs.py:0
+msgid "You can only add subjects while the KRS is in Draft or Needs Revision."
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
+#: code:addons/campus_core/portal_utils.py:0
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#. module: campus_core
 #: model_terms:ir.ui.view,arch_db:campus_core.view_campus_student_form_standalone
 msgid "ZIP"
 msgstr ""
@@ -2696,84 +3495,15 @@ msgstr ""
 
 #. module: campus_core
 #. odoo-python
+#: code:addons/campus_core/models/res_partner.py:0
+msgid "student_id"
+msgstr ""
+
+#. module: campus_core
+#. odoo-python
 #: code:addons/campus_core/models/hr_department.py:0
 msgid ""
 "“%(department)s” mirrors %(owner)s and is kept in step with it. Change it in"
 " Academic System > Configuration instead; editing it here would leave the "
 "two disagreeing with nothing to notice."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "%(lecturer)s is already teaching %(other)s at that time."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "A system error occurred."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "All selected students must belong to study program '%(program)s' (mismatched: %(students)s)."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Each KRS line must specify a subject."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Faculty code cannot be empty."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Lecturer overlap detected on %(schedule)s with %(other_class)s (%(other_schedule)s)."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Lecturers can only update grade lines, not KHS details (%s)."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Lecturers cannot add, remove, or replace KHS grade lines."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Only Campus Administrators can reset a KRS to draft."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Programme code cannot be empty."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Room %(room)s is already taken by %(other)s at that time."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Room overlap detected on %(schedule)s with %(other_class)s (%(other_schedule)s)."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "Session %(num)s: %(name)s"
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "That class or action conflicts with an existing registration rule."
-msgstr ""
-
-#. module: campus_core
-#, python-format
-msgid "The action could not be completed."
 msgstr ""

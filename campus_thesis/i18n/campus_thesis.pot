@@ -6,14 +6,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-17 08:46+0000\n"
-"PO-Revision-Date: 2026-11-17 08:46+0000\n"
+"POT-Creation-Date: 2026-12-13 12:33+0000\n"
+"PO-Revision-Date: 2026-12-13 12:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid " (Administrative override by %s)"
+msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
@@ -26,6 +32,11 @@ msgstr ""
 #: code:addons/campus_thesis/models/campus_thesis.py:0
 msgid ""
 "%(name)s is not a lecturer and cannot be assigned as Primary Supervisor."
+msgstr ""
+
+#. module: campus_thesis
+#: model_terms:ir.ui.view,arch_db:campus_thesis.report_thesis_document
+msgid "(Administrative Override)"
 msgstr ""
 
 #. module: campus_thesis
@@ -76,22 +87,10 @@ msgid "<i class=\"fa fa-edit me-1\"/> Go to My KRS to Enroll in Thesis Subject"
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
 msgid ""
-"<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System "
-"Rules &amp; Validations (What to check if blocked):</strong>"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System "
-"Rules &amp; Validations:</strong>"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "<i class=\"fa fa-graduation-cap me-2\"/> Thesis, Yudisium &amp; Graduation"
+"<i class=\"fa fa-exclamation-triangle me-1\"/> Yudisium Returned for "
+"Revision"
 msgstr ""
 
 #. module: campus_thesis
@@ -153,48 +152,6 @@ msgid "<option value=\"\">-- Select Primary Supervisor --</option>"
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<span class=\"badge bg-dark position-absolute\" style=\"left: -15px; top: "
-"0px; font-size: 1rem;\">6</span>"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<span class=\"badge bg-info text-dark position-absolute\" style=\"left: "
-"-15px; top: 0px; font-size: 1rem;\">4</span>"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<span class=\"badge bg-primary position-absolute\" style=\"left: -15px; top:"
-" 0px; font-size: 1rem;\">3</span>"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<span class=\"badge bg-secondary position-absolute\" style=\"left: -15px; "
-"top: 0px; font-size: 1rem;\">1</span>"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<span class=\"badge bg-success position-absolute\" style=\"left: -15px; top:"
-" 0px; font-size: 1rem;\">5</span>"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<span class=\"badge bg-warning text-dark position-absolute\" style=\"left: "
-"-15px; top: 0px; font-size: 1rem;\">2</span>"
-msgstr ""
-
-#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.report_thesis_document
 msgid "<span style=\"color: #198754; font-weight: bold;\">APPROVED</span><br/>"
 msgstr ""
@@ -230,38 +187,6 @@ msgid "<strong>Academic Advisor (PA):</strong>"
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Academic Advisor Required:</strong> If the student has no Academic "
-"Advisor assigned on their profile, Step 2 will be blocked until Academic "
-"Admin assigns one."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Access Check:</strong> Only the assigned Primary Supervisor (or "
-"Admin) can approve or reject the request."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Active Student Only:</strong> Only students with <em>Active</em> "
-"status can register a thesis."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Before Moving to Thesis Stage:</strong> To advance from Proposal to "
-"Thesis Writing, the student <strong>must already be enrolled in a Thesis "
-"subject</strong> inside an <strong>Approved</strong> or "
-"<strong>Locked</strong> KRS. If blocked here, make sure the student's KRS "
-"containing the Thesis subject has been approved by their Academic Advisor."
-msgstr ""
-
-#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
 msgid "<strong>Ceremony Batch:</strong>"
 msgstr ""
@@ -272,30 +197,8 @@ msgid "<strong>Co-Supervisor:</strong>"
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Complete Documents Required:</strong> You cannot submit Yudisium if "
-"any mandatory document is still unuploaded or unverified."
-msgstr ""
-
-#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
 msgid "<strong>Dean of Faculty:</strong>"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Document Filing:</strong> Upload all required Yudisium clearance "
-"documents (via Portal or Backend) and verify them, then submit for Yudisium "
-"approval."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>File Upload Rules:</strong> Uploaded files must not be empty and "
-"cannot exceed <strong>10 MB</strong>."
 msgstr ""
 
 #. module: campus_thesis
@@ -304,25 +207,8 @@ msgid "<strong>Graduation Date:</strong>"
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>If Rejected:</strong> The student or Admin can click <strong>Reset "
-"to Draft</strong>, revise the title or choose a different supervisor, and "
-"submit again."
-msgstr ""
-
-#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
 msgid "<strong>Location / Venue:</strong>"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Must Pass Research Methodology First:</strong> The student must have"
-" already passed a subject marked as <em>Research Methodology</em> in their "
-"graded KHS. If blocked, verify that the Research Methodology grade has been "
-"entered and is passing."
 msgstr ""
 
 #. module: campus_thesis
@@ -343,100 +229,54 @@ msgid "<strong>Rejected:</strong>"
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Step 1 — Thesis Supervisor Approval:</strong> Primary Supervisor "
-"confirms thesis clearance."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Step 2 — Academic Advisor (PA) Approval:</strong> The student's "
-"Academic Advisor confirms academic clearance."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Step 3 — Faculty Dean Approval:</strong> The Faculty Dean gives the "
-"final Yudisium sign-off."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Strict Order:</strong> Approvals cannot skip steps—Supervisor must "
-"approve before PA, and PA must approve before the Dean."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Valid Supervisors Only:</strong> Supervisors must be active "
-"Lecturers, and the Primary Supervisor and Co-Supervisor cannot be the same "
-"person."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Who performs this:</strong> Automatic upon Dean's final approval"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Who performs this:</strong> Primary Thesis Supervisor (Lecturer)"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "<strong>Who performs this:</strong> Student &amp; Primary Supervisor"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Who performs this:</strong> Student (logs progress) &amp; Primary "
-"Supervisor (reviews &amp; approves proposal)"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Who performs this:</strong> Student (via Portal "
-"<code>/my/thesis</code>) or Academic Admin"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"<strong>Who performs this:</strong> Student / Admin (uploads documents), "
-"then Supervisor → Academic Advisor (PA) → Faculty Dean"
-msgstr ""
-
-#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_thesis_form
 msgid "<strong>Yudisium Approved:</strong> Assigned to Graduation Schedule"
 msgstr ""
 
 #. module: campus_thesis
-#: model:ir.model.constraint,message:campus_thesis.constraint_campus_thesis_unique_active_thesis_per_student
-msgid "A student can only have one active thesis at a time."
-msgstr ""
-
-#. module: campus_thesis
-#. odoo-python
-#: code:addons/campus_thesis/controllers/portal.py:0
-msgid "A system error occurred."
+#: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_thesis_form
+msgid "<strong>Yudisium Returned for Revision:</strong>"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
 #: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "A graduation schedule can only be assigned after Yudisium is approved."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid ""
+"A graduation schedule is already assigned. Update the Graduation Schedule "
+"field directly if you need to reassign it."
+msgstr ""
+
+#. module: campus_thesis
+#: model:ir.model.constraint,message:campus_thesis.constraint_campus_thesis_unique_active_thesis_per_student
+msgid "A student can only have one active thesis per study program."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__advisor_id
 msgid "Academic Advisor (PA)"
+msgstr ""
+
+#. module: campus_thesis
+#: model:ir.model,name:campus_thesis.model_academic_faculty
+msgid "Academic Faculty"
+msgstr ""
+
+#. module: campus_thesis
+#: model:ir.model,name:campus_thesis.model_academic_krs
+msgid "Academic KRS"
+msgstr ""
+
+#. module: campus_thesis
+#: model:ir.model,name:campus_thesis.model_academic_krs_line
+msgid "Academic KRS Line"
 msgstr ""
 
 #. module: campus_thesis
@@ -522,9 +362,17 @@ msgstr ""
 #. module: campus_thesis
 #. odoo-python
 #: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "All required Yudisium documents must be verified before submitting for "
 "Yudisium approval."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid ""
+"All required supervisors have approved. Thesis moved to Proposal Stage."
 msgstr ""
 
 #. module: campus_thesis
@@ -586,23 +434,13 @@ msgid "Approved"
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"As soon as the Faculty Dean approves, the student's status automatically "
-"changes to <strong>Graduated</strong> and the system assigns them to the "
-"<strong>nearest open Graduation (Wisuda) batch</strong> that still has "
-"available seats. Students and staff can then print the official "
-"<strong>Graduation Clearance Sheet (PDF)</strong>."
-msgstr ""
-
-#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_thesis_form
 msgid "Assign Nearest Graduation"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Assigned to nearest graduation schedule: %s."
 msgstr ""
 
@@ -623,8 +461,9 @@ msgid "Brief summary of problem statement and methodology..."
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "Campus Thesis, Yudisium &amp; Graduation Module"
+#: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
+#: model_terms:ir.ui.view,arch_db:campus_thesis.report_thesis_document
+msgid "Campus Administrator (Override)"
 msgstr ""
 
 #. module: campus_thesis
@@ -641,14 +480,37 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid ""
+"Cannot forward Yudisium to Academic Advisor: student %(student)s has no "
+"Academic Advisor assigned."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid ""
+"Cannot forward Yudisium to Dean: Faculty %(faculty)s has no Dean assigned."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
 msgid ""
 "Cannot log %(stage)s progress while the thesis is in '%(state)s' status."
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/academic_krs.py:0
+msgid ""
+"Cannot remove or unlock the Thesis subject from KRS while student "
+"%(student)s has an active thesis in '%(state)s' status (%(thesis)s)."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "Cannot start Thesis stage: %(student)s has not enrolled in a Thesis subject "
 "in an approved or locked KRS yet."
@@ -676,6 +538,12 @@ msgid "Co-Supervisor"
 msgstr ""
 
 #. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Co-Supervisor %(name)s is archived and cannot be assigned."
+msgstr ""
+
+#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
 msgid "Co-Supervisor ("
 msgstr ""
@@ -693,16 +561,22 @@ msgid "Co-Supervisor Approved"
 msgstr ""
 
 #. module: campus_thesis
-#: model:ir.model.fields,field_description:campus_thesis.field_campus_graduation_schedule__company_id
-#: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__company_id
-#: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis_requirement__company_id
-msgid "Company"
-msgstr ""
-
-#. module: campus_thesis
 #: model:ir.model.fields.selection,name:campus_thesis.selection__campus_graduation_schedule__state__completed
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_graduation_schedule_search
 msgid "Completed"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
+"Computed thesis progress and document metrics cannot be modified directly."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Computed thesis progress and document metrics cannot be set directly."
 msgstr ""
 
 #. module: campus_thesis
@@ -758,12 +632,15 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__dean_id
 msgid "Dean of Faculty"
 msgstr ""
 
 #. module: campus_thesis
+#: model:ir.model.fields,field_description:campus_thesis.field_academic_faculty__display_name
+#: model:ir.model.fields,field_description:campus_thesis.field_academic_krs__display_name
+#: model:ir.model.fields,field_description:campus_thesis.field_academic_krs_line__display_name
 #: model:ir.model.fields,field_description:campus_thesis.field_academic_subject__display_name
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_graduation_schedule__display_name
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__display_name
@@ -816,12 +693,9 @@ msgid "Draft File (Optional)"
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"During the Proposal stage, the student records consultation milestones, "
-"notes, completion percentage, and optional file attachments. The supervisor "
-"reviews each log (<em>Approved</em> or <em>Needs Revision</em>) and clicks "
-"<strong>Approve Proposal</strong> when ready."
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Draft thesis program must match the student's current study program."
 msgstr ""
 
 #. module: campus_thesis
@@ -831,7 +705,7 @@ msgstr ""
 
 #. module: campus_thesis
 #: model:ir.model.constraint,message:campus_thesis.constraint_campus_thesis_requirement_unique_requirement
-msgid "Each Yudisium document type may only be configured once per company."
+msgid "Each Yudisium document type may only be configured once."
 msgstr ""
 
 #. module: campus_thesis
@@ -860,16 +734,14 @@ msgid "Enter clear feedback or reason for rejection / revision..."
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"Enter the proposed <strong>Thesis Title</strong>, select a <strong>Primary "
-"Supervisor</strong> (required) and an optional Co-Supervisor, then click "
-"<strong>Submit to Supervisor</strong>."
+#: model_terms:ir.ui.view,arch_db:campus_thesis.portal_my_thesis
+msgid "Enter your proposed thesis title..."
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.portal_my_thesis
-msgid "Enter your proposed thesis title..."
+#. odoo-python
+#: code:addons/campus_thesis/controllers/portal.py:0
+msgid "Executable or active script content is not allowed."
 msgstr ""
 
 #. module: campus_thesis
@@ -891,13 +763,13 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "Final Thesis Manuscript"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "Finance / Tuition Clearance"
 msgstr ""
 
@@ -921,7 +793,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Graduated or already cancelled theses cannot be cancelled."
 msgstr ""
 
@@ -968,9 +840,39 @@ msgstr ""
 #. module: campus_thesis
 #: model:ir.actions.act_window,name:campus_thesis.action_campus_graduation_schedule
 #: model:ir.ui.menu,name:campus_thesis.menu_campus_graduation_schedule
-#: model:ir.ui.menu,name:campus_thesis.menu_campus_graduation_schedule_config
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_graduation_schedule_list
 msgid "Graduation Schedules"
+msgstr ""
+
+#. module: campus_thesis
+#: model:ir.model.constraint,message:campus_thesis.constraint_campus_graduation_schedule_check_quota_non_negative
+msgid "Graduation quota cannot be negative."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Graduation schedule '%(name)s' is full (quota: %(quota)s)."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Graduation schedule '%(name)s' is not open for assignment."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid ""
+"Graduation schedule status cannot be changed directly; use the Close, "
+"Reopen, or Complete buttons."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid "Graduation schedules with assigned students cannot be deleted."
 msgstr ""
 
 #. module: campus_thesis
@@ -1006,12 +908,59 @@ msgid "Guidance progress log submitted for supervisor review."
 msgstr ""
 
 #. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
+msgid ""
+"Guidance progress logs can only be modified during the Proposal or Thesis "
+"stages."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
+msgid ""
+"Guidance progress logs can only be reviewed during the Proposal or Thesis "
+"stages."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
+msgid ""
+"Guidance progress logs cannot be deleted once sequential Yudisium approval "
+"has begun or the thesis is finalized."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
+msgid "Guidance progress logs cannot be moved to another thesis record."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
+msgid ""
+"Guidance progress logs from an earlier stage can no longer be modified."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
+msgid ""
+"Guidance progress logs from an earlier stage can no longer be reviewed."
+msgstr ""
+
+#. module: campus_thesis
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_graduation_schedule__has_message
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__has_message
 msgid "Has Message"
 msgstr ""
 
 #. module: campus_thesis
+#: model:ir.model.fields,field_description:campus_thesis.field_academic_faculty__id
+#: model:ir.model.fields,field_description:campus_thesis.field_academic_krs__id
+#: model:ir.model.fields,field_description:campus_thesis.field_academic_krs_line__id
 #: model:ir.model.fields,field_description:campus_thesis.field_academic_subject__id
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_graduation_schedule__id
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__id
@@ -1100,7 +1049,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "Library Clearance (Bebas Pustaka)"
 msgstr ""
 
@@ -1115,14 +1064,6 @@ msgid "Log"
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"Make sure at least one upcoming <strong>Graduation Schedule</strong> is "
-"created, marked <em>Open</em>, and has available quota before the Dean "
-"approves Yudisium."
-msgstr ""
-
-#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_graduation_schedule_form
 msgid "Mark Completed"
 msgstr ""
@@ -1133,6 +1074,12 @@ msgid ""
 "Marks subjects that gate the thesis workflow: passing Research Methodology "
 "unlocks thesis registration; enrolling in Thesis unlocks the thesis writing "
 "stage after proposal approval."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/controllers/portal.py:0
+msgid "Maximum number of progress logs (%s) reached for this thesis."
 msgstr ""
 
 #. module: campus_thesis
@@ -1174,6 +1121,12 @@ msgid "Milestone and progress notes are required."
 msgstr ""
 
 #. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/controllers/portal.py:0
+msgid "Milestone or progress notes exceed the maximum allowed length."
+msgstr ""
+
+#. module: campus_thesis
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_graduation_schedule__my_activity_date_deadline
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__my_activity_date_deadline
 msgid "My Activity Deadline"
@@ -1189,6 +1142,20 @@ msgstr ""
 #: model:ir.model.fields.selection,name:campus_thesis.selection__campus_thesis_progress__state__revision
 #: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
 msgid "Needs Revision"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid "New graduation schedules must start in Open status."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
+msgid ""
+"New progress logs must start in Waiting Review and cannot pre-fill review "
+"fields."
 msgstr ""
 
 #. module: campus_thesis
@@ -1223,13 +1190,18 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "No open upcoming graduation schedule is available."
 msgstr ""
 
 #. module: campus_thesis
+#: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
+msgid "No reason specified."
+msgstr ""
+
+#. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "No upcoming open graduation schedule found yet; assign once scheduled."
 msgstr ""
 
@@ -1279,15 +1251,87 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "Official Graduation Photo"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "Only Academic Staff or Campus Administrators can %(action)s."
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
 #: code:addons/campus_thesis/models/campus_thesis.py:0
 msgid ""
+"Only Academic Staff or Campus Administrators can assign a graduation "
+"schedule."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
+"Only Academic Staff or Campus Administrators can edit thesis title or topic "
+"from the backend."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid ""
+"Only Academic Staff or Campus Administrators can manage graduation "
+"schedules."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
+"Only Academic Staff or Campus Administrators can reassign thesis "
+"supervisors."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
+msgid ""
 "Only Academic Staff or Campus Administrators can verify Yudisium documents."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
+msgid ""
+"Only Campus Administrators can change whether a Yudisium document is "
+"required."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
+msgid ""
+"Only Campus Administrators can mark a mandatory Yudisium document as "
+"optional."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid "Only Closed graduation schedules can be reopened."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid "Only Open graduation schedules can be closed."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/controllers/portal.py:0
+msgid "Only active students can modify thesis records."
 msgstr ""
 
 #. module: campus_thesis
@@ -1304,7 +1348,15 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/controllers/portal.py:0
+msgid ""
+"Only rejected supervision requests can be returned to Draft from the student"
+" portal."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "Only the assigned %(role)s or a Campus Administrator may perform this "
 "action."
@@ -1312,7 +1364,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "Only the assigned %(role)s or a Campus Administrator may return this "
 "Yudisium."
@@ -1320,18 +1372,26 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
 msgid ""
-"Only the assigned Thesis Supervisor(s) can create pre-approved progress "
-"logs."
+"Only the assigned Thesis Supervisor(s) or Campus Administrator can review "
+"guidance logs."
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
 msgid ""
-"Only the assigned Thesis Supervisor(s) or Campus Administrator can review "
-"guidance logs."
+"Only the assigned Thesis Supervisor(s) or Campus Administrator may create "
+"progress logs."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid ""
+"Only the assigned Thesis Supervisor, Academic Staff, or a Campus "
+"Administrator can perform this action on %(thesis)s."
 msgstr ""
 
 #. module: campus_thesis
@@ -1352,7 +1412,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "Other Document"
 msgstr ""
 
@@ -1369,6 +1429,26 @@ msgstr ""
 #. module: campus_thesis
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_graduation_schedule__quota
 msgid "Participant Quota"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid ""
+"Participant count is computed automatically and cannot be modified directly."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid ""
+"Participant count is computed automatically and cannot be set directly."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid "Participant quota cannot be lowered below active participants (%s)."
 msgstr ""
 
 #. module: campus_thesis
@@ -1395,9 +1475,34 @@ msgid "Please choose a file to upload."
 msgstr ""
 
 #. module: campus_thesis
+#: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
+msgid ""
+"Please contact Academic Staff to enroll in the Thesis subject on your KRS."
+msgstr ""
+
+#. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/controllers/portal.py:0
-msgid "Please select a valid supervisor."
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid ""
+"Please open a single thesis record to enter a rejection or return reason."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/wizard/thesis_reject_wizard.py:0
+msgid "Please provide a non-empty reason."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "Please provide a non-empty rejection reason."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "Please provide a non-empty return reason."
 msgstr ""
 
 #. module: campus_thesis
@@ -1413,6 +1518,20 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:campus_thesis.report_thesis_document
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_thesis_search
 msgid "Primary Supervisor"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Primary Supervisor %(name)s is archived and cannot be assigned."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
+"Primary Supervisor %(name)s must belong to the student's study program "
+"(%(program)s)."
 msgstr ""
 
 #. module: campus_thesis
@@ -1438,7 +1557,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Primary Thesis Supervisor"
 msgstr ""
 
@@ -1472,7 +1591,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
 msgid "Progress log stage must match the current thesis stage."
 msgstr ""
 
@@ -1489,6 +1608,8 @@ msgid "Progress percentage must be a valid number."
 msgstr ""
 
 #. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/controllers/portal.py:0
 #: model:ir.model.constraint,message:campus_thesis.constraint_campus_thesis_progress_progress_percent_range
 msgid "Progress percentage must be between 0 and 100."
 msgstr ""
@@ -1530,7 +1651,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "Proposal approved and Thesis course already enrolled in KRS. Advanced to "
 "Thesis Stage."
@@ -1538,7 +1659,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "Proposal approved. Student must enroll in a Thesis course in an approved KRS"
 " before starting the Thesis Stage."
@@ -1550,8 +1671,22 @@ msgid "Proposed Thesis Title <span class=\"text-danger\">*</span>"
 msgstr ""
 
 #. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Protected fields (%s) cannot be set when creating a thesis."
+msgstr ""
+
+#. module: campus_thesis
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis_reject_wizard__reason
 msgid "Reason"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
+"Reference number, snapshot, academic year, and workflow audit fields cannot "
+"be modified directly."
 msgstr ""
 
 #. module: campus_thesis
@@ -1581,6 +1716,12 @@ msgid "Registration deadline cannot be after the graduation date."
 msgstr ""
 
 #. module: campus_thesis
+#: model:ir.model.constraint,message:campus_thesis.constraint_campus_graduation_schedule_check_deadline_before_graduation
+msgid ""
+"Registration deadline cannot be later than the graduation ceremony date."
+msgstr ""
+
+#. module: campus_thesis
 #: model:ir.model.fields.selection,name:campus_thesis.selection__academic_subject__thesis_role__regular
 msgid "Regular Subject"
 msgstr ""
@@ -1592,7 +1733,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_thesis_reject_wizard_form
 msgid "Reject / Return Thesis"
 msgstr ""
@@ -1604,7 +1745,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Rejected by supervisor."
 msgstr ""
 
@@ -1638,6 +1779,14 @@ msgstr ""
 #. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_thesis_requirement_search
 msgid "Required Only"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
+msgid ""
+"Required Yudisium document checklist lines can only be deleted by Campus "
+"Administrators."
 msgstr ""
 
 #. module: campus_thesis
@@ -1679,7 +1828,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Return Yudisium for Revision"
 msgstr ""
 
@@ -1695,7 +1844,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Returned for document revision."
 msgstr ""
 
@@ -1711,7 +1860,13 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "Review thesis supervision request from %(student)s"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Review thesis supervision request from %s"
 msgstr ""
 
@@ -1743,7 +1898,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "Scientific Journal / Publication Draft"
 msgstr ""
 
@@ -1763,6 +1918,7 @@ msgid "Search Yudisium Requirements"
 msgstr ""
 
 #. module: campus_thesis
+#: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis_document__sequence
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis_requirement__sequence
 msgid "Sequence"
 msgstr ""
@@ -1782,36 +1938,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis_progress__stage
 #: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
 msgid "Stage"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "Stage 1: Thesis Registration &amp; Choosing a Supervisor"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "Stage 2: Supervisor Review (Approve or Reject)"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "Stage 3: Proposal Stage &amp; Progress Logs"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "Stage 4: Thesis Writing &amp; Supervisor Approval"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "Stage 5: Yudisium Documents &amp; 3-Step Sequential Clearance"
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "Stage 6: Graduation &amp; Nearest Wisuda Schedule"
 msgstr ""
 
 #. module: campus_thesis
@@ -1840,13 +1966,14 @@ msgid ""
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid "Step-by-Step Thesis &amp; Graduation Workflow"
+#: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__student_id
+msgid "Student"
 msgstr ""
 
 #. module: campus_thesis
-#: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__student_id
-msgid "Student"
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "Student %(student)s already has another active thesis record."
 msgstr ""
 
 #. module: campus_thesis
@@ -1869,13 +1996,35 @@ msgstr ""
 #. odoo-python
 #: code:addons/campus_thesis/models/campus_thesis.py:0
 msgid ""
+"Student %(student)s must have Active status to proceed with their thesis."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
+"Student %(student)s must have Active status to register or advance a thesis."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
+"Student %(student)s must have a Study Program and Faculty assigned before "
+"registering a thesis."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
 "Student %(student)s must pass a Research Methodology subject before "
 "proceeding with their thesis."
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "Student %(student)s must pass a Research Methodology subject before "
 "submitting."
@@ -1912,7 +2061,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Student status must be active to submit a thesis."
 msgstr ""
 
@@ -1926,6 +2075,12 @@ msgstr ""
 #. module: campus_thesis
 #: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__program_id
 msgid "Study Program"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Study Program '%(program)s' does not belong to Faculty '%(faculty)s'."
 msgstr ""
 
 #. module: campus_thesis
@@ -1950,7 +2105,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Supervision approval recorded by %s. Waiting for the other supervisor."
 msgstr ""
 
@@ -1985,7 +2140,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "Supervisor(s) approved the supervision request. Thesis moved to Proposal "
 "Stage."
@@ -2014,6 +2169,14 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_progress.py:0
+msgid ""
+"Supervisors can only update feedback or use the Approve/Revise buttons, not "
+"edit log fields (%s)."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
 #: code:addons/campus_thesis/controllers/portal.py:0
 msgid "That document line does not belong to your thesis."
 msgstr ""
@@ -2022,28 +2185,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/campus_thesis/controllers/portal.py:0
 msgid "That thesis record is not available."
-msgstr ""
-
-#. module: campus_thesis
-#. odoo-python
-#: code:addons/campus_thesis/controllers/portal.py:0
-msgid "The action could not be completed."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"The assigned Primary Supervisor reviews the request and clicks "
-"<strong>Approve</strong> to open the Proposal stage, or "
-"<strong>Reject</strong> with a written reason."
-msgstr ""
-
-#. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"The student continues logging thesis consultations and drafts until "
-"completion. When finished, the Primary Supervisor clicks <strong>Approve "
-"Thesis</strong> to move the student into Yudisium Filing."
 msgstr ""
 
 #. module: campus_thesis
@@ -2094,6 +2235,12 @@ msgstr ""
 #. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.report_thesis_document
 msgid "Thesis &amp; Yudisium Clearance Record"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "Thesis - %s"
 msgstr ""
 
 #. module: campus_thesis
@@ -2169,7 +2316,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Thesis Supervisor"
 msgstr ""
 
@@ -2203,13 +2350,13 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Thesis approved by supervisor. Proceed to Yudisium document filing."
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Thesis course KRS verified. Advanced to Thesis Stage."
 msgstr ""
 
@@ -2240,6 +2387,30 @@ msgstr ""
 #. module: campus_thesis
 #. odoo-python
 #: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Thesis faculty must match the student's faculty."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Thesis must specify both a Study Program and a Faculty."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Thesis numbers are assigned automatically."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Thesis records cannot be duplicated."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Thesis rejected by supervisor. Reason: %s"
 msgstr ""
 
@@ -2248,6 +2419,25 @@ msgstr ""
 #: code:addons/campus_thesis/controllers/portal.py:0
 msgid ""
 "Thesis returned to Draft. You may now update your supervisor and resubmit."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
+"Thesis status cannot be changed directly; use the workflow action buttons."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid "Thesis study program must match the student's program."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/hr_employee.py:0
+msgid "Thesis supervision history (%(count)s): %(titles)s"
 msgstr ""
 
 #. module: campus_thesis
@@ -2270,24 +2460,32 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/controllers/portal.py:0
+msgid "Thesis title or research topic exceeds the maximum allowed length."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "This action is not allowed from the current thesis status."
 msgstr ""
 
 #. module: campus_thesis
-#: model_terms:ir.ui.view,arch_db:campus_thesis.thesis_homepage_docs
-msgid ""
-"This module guides final-year students, supervisors, academic advisors, and "
-"faculty deans through the complete thesis journey—from eligibility checks "
-"and supervisor approval, proposal and thesis progress, 3-step Yudisium "
-"clearance, to automatic placement in the nearest Graduation (Wisuda) "
-"schedule."
+#. odoo-python
+#: code:addons/campus_thesis/models/graduation_schedule.py:0
+msgid "This graduation schedule is already completed."
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
 #: code:addons/campus_thesis/models/campus_thesis.py:0
 msgid "This student already has an active thesis record."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/controllers/portal.py:0
+msgid "This thesis action could not be saved because of a conflicting record."
 msgstr ""
 
 #. module: campus_thesis
@@ -2312,6 +2510,14 @@ msgstr ""
 #: model:ir.model.fields,help:campus_thesis.field_campus_graduation_schedule__activity_exception_decoration
 #: model:ir.model.fields,help:campus_thesis.field_campus_thesis__activity_exception_decoration
 msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/controllers/portal.py:0
+msgid ""
+"Unsupported file format '%(ext)s'. Allowed formats: PDF, DOC, DOCX, JPG, "
+"PNG."
 msgstr ""
 
 #. module: campus_thesis
@@ -2349,6 +2555,12 @@ msgstr ""
 #. module: campus_thesis
 #. odoo-python
 #: code:addons/campus_thesis/controllers/portal.py:0
+msgid "Uploaded file content does not match its '%s' extension."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/controllers/portal.py:0
 msgid "Uploaded file is empty."
 msgstr ""
 
@@ -2375,7 +2587,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "Verified Temporary Transcript"
 msgstr ""
 
@@ -2408,6 +2620,14 @@ msgid "Website communication history"
 msgstr ""
 
 #. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis.py:0
+msgid ""
+"You are not authorized to perform Academic Staff actions outside your "
+"assigned jurisdiction."
+msgstr ""
+
+#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
 msgid ""
 "Your Yudisium is approved! The nearest graduation ceremony schedule will "
@@ -2415,8 +2635,19 @@ msgid ""
 msgstr ""
 
 #. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "Your supervision approval has already been recorded."
+msgstr ""
+
+#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_thesis_form
 msgid "Yudisium & Sequential Approvals"
+msgstr ""
+
+#. module: campus_thesis
+#: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__yudisium_advisor_by_id
+msgid "Yudisium Advisor Signer"
 msgstr ""
 
 #. module: campus_thesis
@@ -2429,6 +2660,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_status_badge
 #: model_terms:ir.ui.view,arch_db:campus_thesis.view_campus_thesis_search
 msgid "Yudisium Approved"
+msgstr ""
+
+#. module: campus_thesis
+#: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__yudisium_dean_by_id
+msgid "Yudisium Dean Signer"
 msgstr ""
 
 #. module: campus_thesis
@@ -2470,7 +2706,7 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "Yudisium Step 1 approved by Thesis Supervisor. Forwarded to Academic "
 "Advisor."
@@ -2479,32 +2715,71 @@ msgstr ""
 #. module: campus_thesis
 #. odoo-python
 #: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Yudisium Step 1: Thesis Supervisor approval for %s"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid ""
 "Yudisium Step 2 approved by Academic Advisor. Forwarded to Dean of Faculty."
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/res_partner.py:0
+msgid "Yudisium Step 2: Academic Advisor approval for %(student)s"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Yudisium Step 2: Academic Advisor approval for %s"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Yudisium Step 3 approved by Dean! Student status set to Graduated. %s"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/academic_faculty.py:0
+msgid "Yudisium Step 3: Dean approval for %(student)s"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Yudisium Step 3: Dean approval for %s"
+msgstr ""
+
+#. module: campus_thesis
+#: model:ir.model.fields,field_description:campus_thesis.field_campus_thesis__yudisium_supervisor_by_id
+msgid "Yudisium Supervisor Signer"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/hr_employee.py:0
+msgid "Yudisium clearance sign-offs (%(count)s): %(refs)s"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
+msgid ""
+"Yudisium document checklist lines cannot be moved to another thesis record."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
+msgid ""
+"Yudisium documents are locked once sequential Yudisium approval has begun or"
+" the thesis is finalized."
 msgstr ""
 
 #. module: campus_thesis
@@ -2515,7 +2790,15 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
+msgid ""
+"Yudisium documents cannot be added once sequential Yudisium approval has "
+"begun or the thesis is finalized."
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
 msgid "Yudisium returned to filing stage. Reason: %s"
 msgstr ""
 
@@ -2572,6 +2855,18 @@ msgid "Yudisium: Supervisor Approved"
 msgstr ""
 
 #. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "assign a graduation schedule"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "cancel a thesis"
+msgstr ""
+
+#. module: campus_thesis
 #: model_terms:ir.ui.view,arch_db:campus_thesis.portal_thesis_detail
 msgid "e.g. Chapter 1 - Introduction"
 msgstr ""
@@ -2594,19 +2889,19 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "graduation_photo"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "journal_article"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "library_clearance"
 msgstr ""
 
@@ -2617,8 +2912,26 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "other"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "reopen a cancelled thesis"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "start the Thesis stage from the backend"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/hr_employee.py:0
+msgid "state"
 msgstr ""
 
 #. module: campus_thesis
@@ -2629,123 +2942,30 @@ msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "submit Yudisium from the backend"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
+#: code:addons/campus_thesis/models/campus_thesis_workflow.py:0
+msgid "submit a thesis for supervisor approval from the backend"
+msgstr ""
+
+#. module: campus_thesis
+#. odoo-python
 #: code:addons/campus_thesis/models/hr_employee.py:0
 msgid "supervisor_id"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "temporary_transcript"
 msgstr ""
 
 #. module: campus_thesis
 #. odoo-python
-#: code:addons/campus_thesis/models/campus_thesis.py:0
+#: code:addons/campus_thesis/models/campus_thesis_document.py:0
 msgid "tuition_clearance"
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "A graduation schedule is already assigned. Update the Graduation Schedule field directly if you need to reassign it."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "All required supervisors have approved. Thesis moved to Proposal Stage."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Co-Supervisor %(name)s is archived and cannot be assigned."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Executable or active script content is not allowed."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Guidance progress logs can only be modified during the Proposal or Thesis stages."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Guidance progress logs can only be reviewed during the Proposal or Thesis stages."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Only Academic Staff or Campus Administrators can reopen a cancelled thesis."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Only rejected supervision requests can be returned to Draft from the student portal."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Please open a single thesis record to enter a rejection or return reason."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Please provide a non-empty reason."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Please provide a non-empty rejection reason."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Please provide a non-empty return reason."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Primary Supervisor %(name)s is archived and cannot be assigned."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Student %(student)s must have Active status to proceed with their thesis."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Student %(student)s must have Active status to register or advance a thesis."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Thesis status cannot be changed directly; use the workflow action buttons."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Unsupported file format '%(ext)s'. Allowed formats: PDF, DOC, DOCX, JPG, PNG."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Uploaded file content does not match its '%s' extension."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Yudisium documents are locked once sequential Yudisium approval has begun or the thesis is finalized."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Yudisium documents cannot be added once sequential Yudisium approval has begun or the thesis is finalized."
-msgstr ""
-
-#. module: campus_thesis
-#, python-format
-msgid "Yudisium documents cannot be moved to a locked or finalized thesis."
 msgstr ""

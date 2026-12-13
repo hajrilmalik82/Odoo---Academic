@@ -724,3 +724,24 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
                 'program_id': self.program.id,
                 'academic_year_id': self.year.id,
             })
+
+    def test_campus_directory_routes_non_hr_users_to_employee_public(self):
+        """Opsi B: non-HR Lecturers/Academic Staff open hr.employee.public; Admins open hr.employee."""
+        PublicEmp = self.env['hr.employee.public']
+        staff_lec_action = PublicEmp.with_user(self.staff_user)._action_open_campus_directory('lecturer')
+        staff_tu_action = PublicEmp.with_user(self.staff_user)._action_open_campus_directory('academic')
+        self.assertEqual(staff_lec_action['res_model'], 'hr.employee.public')
+        self.assertEqual(staff_tu_action['res_model'], 'hr.employee.public')
+
+        admin_lec_action = PublicEmp._action_open_campus_directory('lecturer')
+        admin_tu_action = PublicEmp._action_open_campus_directory('academic')
+        self.assertEqual(admin_lec_action['res_model'], 'hr.employee')
+        self.assertEqual(admin_tu_action['res_model'], 'hr.employee')
+
+        pub_advisor = PublicEmp.with_user(self.staff_user).browse(self.advisor.id)
+        arch, values = self._open_form_as(
+            pub_advisor, self.staff_user, 'hr.hr_employee_public_view_form',
+        )
+        self.assertEqual(values['name'], self.advisor.name)
+        self.assertIn('faculty_id', arch)
+        self.assertIn('nidn', arch)

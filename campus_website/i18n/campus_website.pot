@@ -6,14 +6,21 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-17 08:46+0000\n"
-"PO-Revision-Date: 2026-11-17 08:46+0000\n"
+"POT-Creation-Date: 2026-12-13 12:33+0000\n"
+"PO-Revision-Date: 2026-12-13 12:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout
+msgid ""
+".\n"
+"                All Rights Reserved."
+msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
@@ -35,8 +42,48 @@ msgid "<i class=\"fa fa-calendar-check-o text-primary me-2\"/>Conflict Preventio
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<i class=\"fa fa-calendar-check-o text-success me-2\"/> <strong>Step 3 — "
+"Payment Gates &amp; Active Academic Year:</strong> The system automatically "
+"links the application to the currently active Academic Year; the PMB "
+"Committee verifies required documents and registration fee payment before "
+"<em>Accept</em>, and re-registration fee payment before <em>Register "
+"Student</em>."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"<i class=\"fa fa-check-circle text-success me-2\"/> <strong>What happens "
+"next:</strong> Choosing a <em>Lecturer</em> job reveals the academic profile"
+" fields (such as NIDN and Home Study Program). Choosing <em>PMB Staff</em> "
+"or <em>Academic Staff</em> reveals the <strong>Jurisdiction</strong> tab."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "<i class=\"fa fa-cogs me-2\"/> Campus Core (Academic &amp; KRS/KHS)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "<i class=\"fa fa-cogs text-success me-2\"/>Document &amp; Status Checks"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"<i class=\"fa fa-exclamation-triangle text-danger me-2\" aria-"
+"hidden=\"true\"/> <strong>System Rules &amp; Validations (What to do if "
+"blocked):</strong>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System "
+"Rules &amp; Validations (What to check if blocked):</strong>"
 msgstr ""
 
 #. module: campus_website
@@ -48,9 +95,51 @@ msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
 msgid ""
 "<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System "
 "Rules &amp; Validations:</strong>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<i class=\"fa fa-filter text-info me-2\"/> <strong>Step 2 — Choosing Faculty"
+" &amp; Program:</strong> Study programs are validated against the chosen "
+"Faculty on the server so applicants cannot submit a mismatched combination."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "<i class=\"fa fa-filter text-primary me-2\"/>Quick Filtering"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<i class=\"fa fa-globe text-primary me-2\"/> <strong>Step 1 — Fetch Options "
+"&amp; Submit Application:</strong> The public admission frontend loads "
+"active faculties, study programs, and fee rules from <code>GET "
+"/api/admission/options</code> and submits the applicant's details to "
+"<code>POST /api/admission/submit</code>, creating a new <em>Draft</em> "
+"application automatically."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<i class=\"fa fa-graduation-cap me-2\" aria-hidden=\"true\"/> PMB Admission "
+"(New Students)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<i class=\"fa fa-graduation-cap me-2\" aria-hidden=\"true\"/> Thesis, "
+"Yudisium &amp; Graduation"
 msgstr ""
 
 #. module: campus_website
@@ -71,6 +160,13 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"<i class=\"fa fa-laptop me-2\" aria-hidden=\"true\"/> Student Portal (Self-"
+"Service)"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "<i class=\"fa fa-lock text-dark me-2\"/> <strong>Access Rule:</strong> Each "
@@ -80,13 +176,40 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid "<i class=\"fa fa-lock text-dark me-2\"/> Student Data Privacy"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid "<i class=\"fa fa-lock text-success me-2\"/>Faculty &amp; Program Scope"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "<i class=\"fa fa-shield text-danger me-2\"/>Credit &amp; Quota Limits"
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "<i class=\"fa fa-shield text-danger me-2\"/>Faculty-Scoped Access"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid "<i class=\"fa fa-sitemap text-primary me-2\"/>Lecturer &amp; Advisor Roles"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "<i class=\"fa fa-user-md text-info me-2\"/>Matched Advisors"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"<i class=\"fa fa-users me-2\" aria-hidden=\"true\"/> HR &amp; Staff "
+"(Employees &amp; Access)"
 msgstr ""
 
 #. module: campus_website
@@ -99,45 +222,166 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid "<i class=\"fa fa-vcard-o text-info me-2\"/>Role-Based Employee Form"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid ""
-"<span class=\"badge bg-info text-dark position-absolute\" style=\"left: "
-"-15px; top: 0px; font-size: 1rem;\">2</span>"
+"<span class=\"badge bg-danger position-absolute campus-step-badge\">5</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "<span class=\"badge bg-dark position-absolute campus-step-badge\">6</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"<span class=\"badge bg-info text-dark position-absolute campus-step-"
+"badge\">2</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<span class=\"badge bg-info text-dark position-absolute campus-step-"
+"badge\">4</span>"
 msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
-"<span class=\"badge bg-info text-dark position-absolute\" style=\"left: "
-"-15px; top: 0px; font-size: 1rem;\">6</span>"
+"<span class=\"badge bg-info text-dark position-absolute campus-step-"
+"badge\">6</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<span class=\"badge bg-primary position-absolute campus-step-"
+"badge\">3</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<span class=\"badge bg-secondary position-absolute campus-step-"
+"badge\">1</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"<span class=\"badge bg-success position-absolute campus-step-"
+"badge\">2</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<span class=\"badge bg-success position-absolute campus-step-"
+"badge\">4</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<span class=\"badge bg-success position-absolute campus-step-"
+"badge\">5</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<span class=\"badge bg-warning text-dark position-absolute campus-step-"
+"badge\">2</span>"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"<span class=\"badge bg-warning text-dark position-absolute campus-step-"
+"badge\">3</span>"
 msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
-"<span class=\"badge bg-primary position-absolute\" style=\"left: -15px; top:"
-" 0px; font-size: 1rem;\">3</span>"
+"<span class=\"badge bg-warning text-dark position-absolute campus-step-"
+"badge\">4</span>"
 msgstr ""
 
 #. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid ""
-"<span class=\"badge bg-secondary position-absolute\" style=\"left: -15px; "
-"top: 0px; font-size: 1rem;\">1</span>"
+"<strong>100% Mandatory Documents Required:</strong> You "
+"<strong>cannot</strong> click <em>Accept</em> if any mandatory document in "
+"the checklist is still marked missing or unverified. Complete and verify all"
+" required items first."
 msgstr ""
 
 #. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
 msgid ""
-"<span class=\"badge bg-success position-absolute\" style=\"left: -15px; top:"
-" 0px; font-size: 1rem;\">5</span>"
+"<strong>Academic Advisor Required:</strong> If the student has no Academic "
+"Advisor assigned on their profile, Step 2 will be blocked until Academic "
+"Admin assigns one."
 msgstr ""
 
 #. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
 msgid ""
-"<span class=\"badge bg-warning text-dark position-absolute\" style=\"left: "
-"-15px; top: 0px; font-size: 1rem;\">4</span>"
+"<strong>Access Check:</strong> Only the assigned Primary Supervisor, "
+"assigned Co-Supervisor, or Campus Administrator can approve or reject the "
+"supervision request."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Active Student Only:</strong> Only students with <em>Active</em> "
+"status can register a thesis."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"<strong>Active User Link Required:</strong> To let a lecturer or staff "
+"member log in and approve KRS, input KHS grades, or review Theses, they must"
+" have a linked <strong>Related User</strong> on their employee profile."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"<strong>Automatic Checks:</strong> Clicking <strong>Take</strong> or "
+"<strong>Choose Class</strong> immediately checks room seat availability and "
+"timetable overlaps, while clicking <strong>Submit to Academic "
+"Advisor</strong> verifies prerequisites and your GPA SKS limit."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Before Moving to Thesis Stage:</strong> To advance from Proposal to "
+"Thesis Writing, the student <strong>must already be enrolled in a Thesis "
+"subject</strong> inside an <strong>Approved</strong> or "
+"<strong>Locked</strong> KRS. If blocked here, make sure the student's KRS "
+"containing the Thesis subject has been approved by their Academic Advisor."
 msgstr ""
 
 #. module: campus_website
@@ -145,6 +389,13 @@ msgstr ""
 msgid ""
 "<strong>Class Quota Full:</strong> The classroom capacity is already full. "
 "Choose another parallel class or ask Admin to adjust the room/quota."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Complete Documents Required:</strong> You cannot submit Yudisium if "
+"any mandatory document is still unuploaded or unverified."
 msgstr ""
 
 #. module: campus_website
@@ -157,6 +408,28 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<strong>Creates Portal Account:</strong> Sets up a Student Portal login "
+"account using the applicant's email address as their username."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<strong>Creates Student Profile:</strong> Adds the applicant to the official"
+" Student directory linked to their Faculty and Study Program."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Document Filing:</strong> Upload all required Yudisium clearance "
+"documents and have Academic Staff verify them (re-uploading a file resets "
+"verification so staff re-checks it), then submit for Yudisium approval."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "<strong>Exceeds SKS Limit:</strong> Total SKS exceeds the maximum allowed "
@@ -165,11 +438,56 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>File Upload Rules:</strong> Uploaded files must use an allowed "
+"format (<strong>PDF, DOC, DOCX, JPG, PNG</strong>), must not be empty, and "
+"cannot exceed <strong>10 MB</strong>."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<strong>Generates Official NIM:</strong> Creates the Student Registration "
+"Number (NIM) based on Faculty, Study Program, and Enrollment Year."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<strong>Grants Portal Access:</strong> Enables the student to log in "
+"immediately to view schedules and fill out KRS."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>If Rejected:</strong> The student (via Portal) or Academic "
+"Staff/Admin can return the thesis to <strong>Draft</strong>, revise the "
+"title or choose a different supervisor, and submit again."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"<strong>If a staff member sees an empty list:</strong> Check their employee "
+"profile and make sure at least one Faculty or Study Program is listed under "
+"their Jurisdiction tab."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "<strong>KRS Period Closed:</strong> Students can only edit or submit KRS "
 "between the <em>KRS Start Date</em> and <em>KRS End Date</em> set on the "
 "active Academic Year. Outside that window, contact Academic Admin."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"<strong>KRS Period Must Be Open:</strong> Students can only edit KRS within "
+"the active KRS dates. Outside this period, contact Academic Admin."
 msgstr ""
 
 #. module: campus_website
@@ -200,6 +518,15 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Must Pass Research Methodology First:</strong> The student must have"
+" already passed a subject marked as <em>Research Methodology</em> in their "
+"graded KHS. If blocked, verify that the Research Methodology grade has been "
+"entered and is passing."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "<strong>No Lecturer Overlap:</strong> A lecturer cannot be assigned to two "
@@ -215,10 +542,80 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"<strong>Only Editable in Draft / Revision:</strong> You cannot add or remove"
+" subjects once the KRS is <em>Waiting for Approval</em>, <em>Approved</em>, "
+"or <em>Locked</em>. If you need changes after submitting, ask your Academic "
+"Advisor to return it for revision."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<strong>Protected Final Status:</strong> Applications that are already "
+"<em>Registered</em> (with an issued NIM and Student Account) "
+"<strong>cannot</strong> be rejected, preventing accidental cancellation of "
+"enrolled students. Accepted no-shows who have not registered can still be "
+"rejected."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"<strong>Same Program for Advisors:</strong> A lecturer can only be assigned "
+"as a student's Academic Advisor (PA) if they are active and belong to the "
+"same Study Program."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "<strong>Schedule Conflict:</strong> Two chosen classes overlap in day and "
 "time. Replace one of them with a different schedule."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Step 1 — Thesis Supervisor Approval:</strong> Primary Supervisor "
+"confirms thesis clearance."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Step 2 — Academic Advisor (PA) Approval:</strong> The student's "
+"Academic Advisor confirms academic clearance."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Step 3 — Faculty Dean Approval:</strong> The Faculty Dean gives the "
+"final Yudisium sign-off."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"<strong>Strict Area Limit:</strong> Staff can only view and process "
+"applicants, students, KRS, or KHS inside their assigned Faculty/Program."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Strict Order:</strong> Approvals cannot skip steps—Supervisor must "
+"approve before PA, and PA must approve before the Dean."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Valid Supervisors Only:</strong> Supervisors must be active "
+"Lecturers, and the Primary Supervisor and Co-Supervisor cannot be the same "
+"person."
 msgstr ""
 
 #. module: campus_website
@@ -250,6 +647,87 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Who performs this:</strong> Assigned Thesis Supervisor(s) (Primary "
+"Supervisor &amp; optional Co-Supervisor)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Who performs this:</strong> Automatic upon Dean's final approval"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid "<strong>Who performs this:</strong> Campus Administrator"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"<strong>Who performs this:</strong> Campus Administrator (for Academic Role "
+"assignment) / HR Staff"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"<strong>Who performs this:</strong> Final-Year Student (when Campus Thesis "
+"is installed)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "<strong>Who performs this:</strong> PMB Committee"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "<strong>Who performs this:</strong> PMB Committee / Administrator"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"<strong>Who performs this:</strong> Prospective Student (Online) or PMB "
+"Committee (Office)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid "<strong>Who performs this:</strong> Student"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "<strong>Who performs this:</strong> Student &amp; Primary Supervisor"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Who performs this:</strong> Student (logs progress) &amp; Primary "
+"Supervisor (reviews &amp; approves proposal)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Who performs this:</strong> Student (uploads documents), Academic "
+"Staff / Admin (verifies documents), then Supervisor → Academic Advisor (PA) "
+"→ Faculty Dean"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"<strong>Who performs this:</strong> Student (via Portal "
+"<code>/my/thesis</code>) or Academic Admin"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "<strong>Who performs this:</strong> Student (via Portal) or Academic Admin "
@@ -272,6 +750,11 @@ msgid "Academic Information System (SIAKAD) User Guide"
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Accept / Reject applicant"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "Add <strong>Subjects</strong> with their SKS weight and any required "
@@ -279,8 +762,36 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Administrator"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"An applicant can only be registered once. Returning students keep their "
+"permanent NIM and portal account, while emails already linked to non-student"
+" staff/lecturer accounts are refused."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Applicant (Public)"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Approve / Reject KRS"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"As soon as the Faculty Dean approves, the student's status automatically "
+"changes to <strong>Graduated</strong> and the system assigns them to the "
+"<strong>nearest open Graduation (Wisuda) batch</strong> that still has "
+"available seats. Students and staff can then print the official "
+"<strong>Graduation Clearance Sheet (PDF)</strong>."
 msgstr ""
 
 #. module: campus_website
@@ -291,8 +802,39 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"Before adding employees, open <strong>Employees → Configuration → Job "
+"Positions</strong> and set the <strong>Academic Role</strong> for each "
+"position (<em>Lecturer</em>, <em>Academic Staff (TU)</em>, or <em>PMB "
+"Staff</em> when PMB is installed). Deans and Program Heads are appointed "
+"from active Lecturers under <strong>Academic System → Configuration → "
+"Faculties / Programs</strong>."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Campus Core Module (Academic, KRS &amp; KHS)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "Campus Thesis, Yudisium &amp; Graduation Module"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"Click <strong>Register Student</strong> on an <em>Accepted</em> application."
+" The system automatically completes four tasks at once:"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"Click <strong>Submit</strong> when the initial data is ready (<em>Draft → "
+"Submitted</em>), then click <strong>Start Document Review</strong> "
+"(<em>Submitted → Document Review</em>) to begin verification."
 msgstr ""
 
 #. module: campus_website
@@ -308,6 +850,48 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"Create the employee record, fill in personal details, choose their "
+"Department/Faculty, link their <strong>Related User</strong> account, and "
+"select their Job Position."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"During the Proposal stage, the student records consultation milestones, "
+"notes, completion percentage, and optional file attachments. The supervisor "
+"reviews each log (<em>Approved</em> or <em>Needs Revision</em>) and clicks "
+"<strong>Approve Proposal</strong> when ready."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"Each PMB or Academic Staff member only sees applicants, students, KRS, and "
+"KHS belonging to their assigned Faculty or Study Program."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"Each assigned supervisor reviews the request and clicks <strong>Approve "
+"Supervision</strong> (if a Co-Supervisor is assigned, both must approve "
+"before advancing to the Proposal stage), or clicks <strong>Reject</strong> "
+"with a written reason."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"Each student account can only view and edit its own KRS, KHS, and Thesis "
+"records. If someone tries to open another student's document link directly, "
+"the system automatically blocks access so personal academic records stay "
+"private."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "Each user role only sees the menus and buttons needed for their "
@@ -315,9 +899,61 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"Employees registered as Lecturers can be assigned as Academic Advisors (PA),"
+" Course Lecturers, or Thesis Supervisors."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "End time must be <strong>after</strong> start time (and not past 24:00)."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"Enter the proposed <strong>Thesis Title</strong>, select a <strong>Primary "
+"Supervisor</strong> (required) and an optional Co-Supervisor, then click "
+"<strong>Submit to Supervisor</strong>."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"Every application arrives with a <strong>Document Checklist</strong> (e.g., "
+"Diploma, ID Card, Photo) based on the applicant's admission path. Click "
+"<strong>Start Document Review</strong>, then check and mark each submitted "
+"document and registration fee payment as verified."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"Full name, valid email, chosen Faculty, and Study Program must be filled in "
+"before the application can be submitted."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid "HR &amp; Staff Module (Employees &amp; Work Scope)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"If a Job Position does not have an <strong>Academic Role</strong> selected, "
+"the system will not show the Lecturer or Jurisdiction tabs on the employee "
+"profile, and the person will not appear in Lecturer/Advisor dropdowns."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"If an applicant does not meet requirements (for example, invalid documents "
+"or failed selection), click <strong>Reject</strong> from the form or the "
+"<em>Actions</em> menu."
 msgstr ""
 
 #. module: campus_website
@@ -345,6 +981,23 @@ msgid "Lock KRS &amp; Generate KHS"
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"Log in using your campus email and password, then open <strong>My "
+"Account</strong> (<code>/my/home</code>). From the dashboard you can jump "
+"directly to your <strong>KRS</strong>, <strong>KHS</strong>, or "
+"<strong>Thesis</strong> pages."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"Make sure at least one upcoming <strong>Graduation Schedule</strong> is "
+"created, marked <em>Open</em>, and has available quota before the Dean "
+"approves Yudisium."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Manage Master Data (Programs, Rooms, etc.)"
 msgstr ""
@@ -354,6 +1007,13 @@ msgstr ""
 msgid ""
 "Numeric scores must be between <strong>0 and 100</strong>; values outside "
 "this range are rejected."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"Once all required documents are verified and the applicant passes selection,"
+" click <strong>Accept</strong>. The status changes to <em>Accepted</em>."
 msgstr ""
 
 #. module: campus_website
@@ -369,6 +1029,18 @@ msgstr ""
 msgid ""
 "Once locked, students cannot edit the KRS. If a correction is truly needed, "
 "only Academic Admin can unlock it back to Approved."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"Once your subjects and total SKS are ready, click <strong>Submit to Academic"
+" Advisor</strong> to send it to your Academic Advisor (PA)."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Online Self-Registration (REST API &amp; Portal)"
 msgstr ""
 
 #. module: campus_website
@@ -388,10 +1060,57 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"Open the <strong>Jurisdiction</strong> tab on the employee profile and "
+"select which <strong>Faculties</strong> or <strong>Study Programs</strong> "
+"that staff member is responsible for."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"Open the <strong>My KHS</strong> menu (<code>/my/khs</code>) to view your "
+"total credits and semester GPA (IP) per term, download individual term "
+"<strong>KHS PDFs</strong>, or download your cumulative <strong>Academic "
+"Transcript PDF</strong> with subject-level grades and IPK."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"Open your active KRS in <em>Draft</em> or <em>Needs Revision</em> status."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "PMB Committee"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"PMB Committee members only see and process applicants applying to the "
+"Faculty or Study Program within their assigned work area."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "PMB Module (New Student Admissions)"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "Prevents double-booking of classrooms or lecturers when building schedules, "
 "and stops students from choosing overlapping class times."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"Prospective students can apply directly from the public admission frontend "
+"without logging in first:"
 msgstr ""
 
 #. module: campus_website
@@ -407,6 +1126,19 @@ msgid ""
 "Register <strong>Faculties</strong> and <strong>Study Programs</strong>, "
 "plus <strong>Grade Scales</strong> and <strong>Credit Limits (SKS)</strong> "
 "per GPA range."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Register Student (Create NIM &amp; Account)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"Review the list of <strong>Available Schedules</strong> at the bottom and "
+"click <strong>Take</strong> to add a class (or <strong>Remove</strong> to "
+"drop a selected class)."
 msgstr ""
 
 #. module: campus_website
@@ -428,8 +1160,43 @@ msgid "Setting Up the KRS Period"
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Stage 1: Applicant Registration (Draft)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid "Stage 1: Logging In &amp; Opening Your Dashboard"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Stage 1: Preparing Master Data (Before Semester Starts)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid "Stage 1: Setting Up Job Positions"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "Stage 1: Thesis Registration &amp; Choosing a Supervisor"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid "Stage 2: Creating Employee &amp; Lecturer Profiles"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Stage 2: Document Review &amp; Checklist"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid "Stage 2: Filling Out &amp; Submitting KRS Online"
 msgstr ""
 
 #. module: campus_website
@@ -438,8 +1205,33 @@ msgid "Stage 2: Opening Classes &amp; Arranging Schedules"
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "Stage 2: Supervisor Review (Approve or Reject)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Stage 3: Acceptance Decision"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid "Stage 3: Assigning Work Scope (Jurisdiction)"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Stage 3: Compiling &amp; Submitting Study Plan (KRS)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "Stage 3: Proposal Stage &amp; Progress Logs"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid "Stage 3: Viewing KHS &amp; Downloading Official Transcripts"
 msgstr ""
 
 #. module: campus_website
@@ -448,8 +1240,33 @@ msgid "Stage 4: Academic Advisor Approval"
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Stage 4: Final Enrollment (Create NIM &amp; Student Account)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid "Stage 4: Optional Extensions (Thesis &amp; Yudisium)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "Stage 4: Thesis Writing &amp; Supervisor Approval"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Stage 5: Locking KRS, Issuing KHS &amp; Grading"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Stage 5: Rejecting an Application"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "Stage 5: Yudisium Documents &amp; 3-Step Sequential Clearance"
 msgstr ""
 
 #. module: campus_website
@@ -458,13 +1275,43 @@ msgid "Stage 6: Bulk Tools (Course Packages, Mass Schedule &amp; Actions)"
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "Stage 6: Graduation &amp; Nearest Wisuda Schedule"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Step-by-Step Academic Workflow"
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Step-by-Step Admissions Workflow"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid "Step-by-Step Guide for Students"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid "Step-by-Step HR &amp; Access Workflow"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid "Step-by-Step Thesis &amp; Graduation Workflow"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Student (Portal)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid "Student Portal Module (Self-Service)"
 msgstr ""
 
 #. module: campus_website
@@ -479,7 +1326,13 @@ msgid "Submit KRS"
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Submit online application (/api/admission/submit)"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "Task"
 msgstr ""
 
@@ -490,6 +1343,38 @@ msgid ""
 "subjects and SKS load, then clicks <strong>Approve</strong> (or "
 "<strong>Reject / Request Revision</strong> with a note so the student can "
 "revise and resubmit)."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"The Student Portal is the online self-service page where active students log"
+" in to manage their Study Plan (KRS), view Study Result Cards (KHS) and GPA,"
+" and track their Thesis and Yudisium progress."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"The applicant fills in personal data, email, phone, and desired Study "
+"Program. The system automatically assigns a unique Registration Number (e.g."
+" <code>PMB/2026/00001</code>) and sets the status to <em>Draft</em>."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"The employee form automatically shows the right fields based on the selected"
+" job role—such as NIDN for Lecturers, or work-area limits for PMB and "
+"Academic Staff."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"The student continues logging thesis consultations and drafts until "
+"completion. When finished, the Primary Supervisor clicks <strong>Approve "
+"Thesis</strong> to move the student into Yudisium Filing."
 msgstr ""
 
 #. module: campus_website
@@ -507,6 +1392,31 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"The system prevents accepting an applicant if required documents are still "
+"missing, and protects already-registered students from accidental rejection."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.thesis_homepage_docs
+msgid ""
+"This module guides final-year students, supervisors, academic advisors, and "
+"faculty deans through the complete thesis journey—from eligibility checks "
+"and supervisor approval, proposal and thesis progress, 3-step Yudisium "
+"clearance, to automatic placement in the nearest Graduation (Wisuda) "
+"schedule."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"This module handles the entire new student admissions process—from online or"
+" office registration, document verification, acceptance decisions, up to "
+"creating the official Student ID (NIM) and Portal login account."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid ""
 "This module is the main workspace for campus academic operations—from "
@@ -515,8 +1425,29 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.employees_homepage_docs
+msgid ""
+"This module manages campus staff and lecturer profiles—including Lecturers, "
+"Admissions (PMB) Staff, and Academic Staff (TU)—as well as Faculty Deans and"
+" Program Heads, controlling which Faculty or Study Program data each staff "
+"member is allowed to manage."
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "To save time when handling dozens or hundreds of students at once:"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid ""
+"Use the left-hand Search Panel in the Admissions list to filter applicants "
+"with one click by Faculty, Study Program, or Status."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Verify documents"
 msgstr ""
 
 #. module: campus_website
@@ -541,6 +1472,20 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"When the Campus Thesis module is enabled, students also get a <strong>My "
+"Thesis</strong> (<code>/my/thesis</code>) dashboard entry to register their "
+"thesis, log consultations, upload Yudisium documents, and download the "
+"Graduation Clearance PDF."
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "Who Can Do What (PMB Roles)"
+msgstr ""
+
+#. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "Who Can Do What (User Roles)"
 msgstr ""
@@ -552,18 +1497,26 @@ msgid ""
 msgstr ""
 
 #. module: campus_website
-#: model_terms:ir.ui.view,arch_db:campus_website.campus_website_layout
-msgid "All Rights Reserved."
+#: model_terms:ir.ui.view,arch_db:campus_website.portal_homepage_docs
+msgid ""
+"You must be logged in to access any portal page; visitors who are not logged"
+" in are redirected to the login screen."
 msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
 msgid "✓ (all)"
 msgstr ""
 
 #. module: campus_website
 #: model_terms:ir.ui.view,arch_db:campus_website.core_homepage_docs
 msgid "✓ (anytime)"
+msgstr ""
+
+#. module: campus_website
+#: model_terms:ir.ui.view,arch_db:campus_website.pmb_homepage_docs
+msgid "✓ (assigned programs only)"
 msgstr ""
 
 #. module: campus_website

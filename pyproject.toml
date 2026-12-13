@@ -1,0 +1,32 @@
+# Quality Gate Configuration for Campus Academic ERP (Odoo 19)
+# Run: ruff check .
+# Optional OCA check: pylint --load-plugins=pylint_odoo -d all -e odoolint campus_*
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+exclude = [
+    ".git",
+    "__pycache__",
+    "login_as_any_user",
+    "web_responsive",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes (unused imports, undefined names, dead locals)
+    "W",    # pycodestyle warnings
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade (modern Python 3.12 syntax)
+]
+ignore = [
+    "E501",   # line length handled Pragmatically for long translated Odoo messages
+    "B008",   # Odoo field defaults & decorators
+    "UP031",  # Odoo translation strings intentionally use %-formatting
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]
+"**/__manifest__.py" = ["B018"]
+"**/tests/*.py" = ["B017"]

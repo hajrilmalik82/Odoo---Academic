@@ -19,11 +19,12 @@ class TestCampusSite(HttpCase):
         self.assertIn(self.env.company.name, html)
 
     def test_production_login_page_is_clean_without_demo_credentials(self):
+        if 'campus_portfolio_demo' in self.env['ir.module.module']._installed():
+            self.skipTest("campus_portfolio_demo is installed on this database")
         resp = self.url_open('/web/login')
         self.assertEqual(resp.status_code, 200)
-        if 'campus_portfolio_demo' not in self.env['ir.module.module']._installed():
-            self.assertNotIn('portfolio-demo-box', resp.text)
-            self.assertNotIn('admincampus@gmail.com', resp.text)
+        self.assertNotIn('portfolio-demo-box', resp.text)
+        self.assertNotIn('admincampus@gmail.com', resp.text)
 
     def test_the_main_menu_is_renamed_on_every_website_and_restored_on_uninstall(self):
         from odoo.addons.campus_website import post_init_hook, uninstall_hook
@@ -71,3 +72,13 @@ class TestCampusSite(HttpCase):
         self.assertIn('js_language_selector', resp_en.text)
         resp_id = self.url_open('/id/')
         self.assertEqual(resp_id.status_code, 200)
+
+    def test_uninstall_hook_preserves_custom_admin_renamed_menu(self):
+        from odoo.addons.campus_website import uninstall_hook
+
+        menu = self.env['website.menu'].search([('url', '=', '/')], limit=1)
+        self.assertTrue(menu)
+        menu.with_context(lang='en_US').write({'name': 'Portal'})
+        uninstall_hook(self.env)
+        menu.invalidate_recordset()
+        self.assertEqual(menu.with_context(lang='en_US').name, 'Portal')

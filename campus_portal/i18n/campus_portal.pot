@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-17 08:46+0000\n"
-"PO-Revision-Date: 2026-11-17 08:46+0000\n"
+"POT-Creation-Date: 2026-12-13 12:33+0000\n"
+"PO-Revision-Date: 2026-12-13 12:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -18,6 +18,16 @@ msgstr ""
 #. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
 msgid "<i class=\"fa fa-ban\"/> Another section taken"
+msgstr ""
+
+#. module: campus_portal
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
+msgid "<i class=\"fa fa-ban\"/> Full"
+msgstr ""
+
+#. module: campus_portal
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
+msgid "<i class=\"fa fa-calendar-check-o\"/> Choose Class"
 msgstr ""
 
 #. module: campus_portal
@@ -46,30 +56,6 @@ msgid "<i class=\"fa fa-edit\"/> Register KRS Now"
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System "
-"Rules &amp; Validations (What to do if blocked):</strong>"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System "
-"Rules &amp; Validations:</strong>"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "<i class=\"fa fa-laptop me-2\"/> Student Portal (Self-Service)"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "<i class=\"fa fa-lock text-dark me-2\"/> Student Data Privacy"
-msgstr ""
-
-#. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
 msgid "<i class=\"fa fa-plus\"/> Take"
 msgstr ""
@@ -80,31 +66,13 @@ msgid "<i class=\"fa fa-trash\"/> Remove"
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"<span class=\"badge bg-info text-dark position-absolute\" style=\"left: "
-"-15px; top: 0px; font-size: 1rem;\">4</span>"
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
+msgid "<span class=\"badge bg-warning text-dark\">Needs Schedule</span>"
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"<span class=\"badge bg-primary position-absolute\" style=\"left: -15px; top:"
-" 0px; font-size: 1rem;\">3</span>"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"<span class=\"badge bg-secondary position-absolute\" style=\"left: -15px; "
-"top: 0px; font-size: 1rem;\">1</span>"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"<span class=\"badge bg-success position-absolute\" style=\"left: -15px; top:"
-" 0px; font-size: 1rem;\">2</span>"
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
+msgid "<span class=\"text-muted small\">Choose a class below</span>"
 msgstr ""
 
 #. module: campus_portal
@@ -113,49 +81,8 @@ msgid "<strong>Academic Year:</strong>"
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"<strong>Automatic Checks on \"Take\":</strong> The portal immediately blocks"
-" and shows an alert banner if adding a class exceeds your GPA SKS limit, "
-"overlaps with another chosen schedule, has a full classroom, or misses a "
-"prerequisite subject."
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"<strong>KRS Period Must Be Open:</strong> Students can only edit KRS within "
-"the active KRS dates. Outside this period, contact Academic Admin."
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"<strong>Only Editable in Draft / Revision:</strong> You cannot add or remove"
-" subjects once the KRS is <em>Submitted</em>, <em>Approved</em>, or "
-"<em>Locked</em>. If you need changes after submitting, ask your Academic "
-"Advisor to return it for revision."
-msgstr ""
-
-#. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
 msgid "<strong>Total Credits:</strong>"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "<strong>Who performs this:</strong> Final-Year Student"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "<strong>Who performs this:</strong> Student"
-msgstr ""
-
-#. module: campus_portal
-#. odoo-python
-#: code:addons/campus_portal/controllers/portal.py:0
-msgid "A system error occurred."
 msgstr ""
 
 #. module: campus_portal
@@ -187,6 +114,7 @@ msgid "Class"
 msgstr ""
 
 #. module: campus_portal
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_khs
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_krs
 msgid "Close"
@@ -224,12 +152,8 @@ msgid "Draft"
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"Each student account can only view and edit its own KRS, KHS, and Thesis "
-"records. If someone tries to open another student's document link directly, "
-"the system automatically blocks access so personal academic records stay "
-"private."
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
+msgid "Full"
 msgstr ""
 
 #. module: campus_portal
@@ -253,6 +177,13 @@ msgid "KRS Number"
 msgstr ""
 
 #. module: campus_portal
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_krs
+msgid ""
+"KRS registration is only available for active students during an open KRS "
+"period."
+msgstr ""
+
+#. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
 msgid "Lecturer"
 msgstr ""
@@ -261,15 +192,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_krs
 msgid "Locked"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"Log in using your campus email and password, then open <strong>My "
-"Account</strong> (<code>/my/home</code>). From the dashboard you can jump "
-"directly to your <strong>KRS</strong>, <strong>KHS</strong>, or "
-"<strong>Thesis</strong> pages."
 msgstr ""
 
 #. module: campus_portal
@@ -301,10 +223,9 @@ msgid "No subjects added yet."
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"Once your subjects and total SKS are ready, click <strong>Submit "
-"KRS</strong> to send it to your Academic Advisor (PA)."
+#. odoo-python
+#: code:addons/campus_portal/controllers/portal.py:0
+msgid "Only a KRS in Draft or Needs Revision can be submitted."
 msgstr ""
 
 #. module: campus_portal
@@ -314,31 +235,14 @@ msgid "Only active students can fill in a KRS."
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"Open <strong>My Thesis</strong> (<code>/my/thesis</code>) to register your "
-"thesis, add consultation progress notes, upload Yudisium clearance "
-"documents, and download your Graduation Clearance Sheet PDF once approved."
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"Open the <strong>KHS</strong> menu to see your subjects, letter grades, "
-"semester GPA (IP), and cumulative GPA (IPK). Grades appear automatically as "
-"soon as your lecturer enters them."
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"Open your active KRS in <em>Draft</em> or <em>Needs Revision</em> status."
-msgstr ""
-
-#. module: campus_portal
 #. odoo-python
 #: code:addons/campus_portal/controllers/portal.py:0
-msgid "Please choose a valid schedule."
+msgid "Only active students can modify a KRS."
+msgstr ""
+
+#. module: campus_portal
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_krs
+msgid "Register a study plan for the active term"
 msgstr ""
 
 #. module: campus_portal
@@ -348,51 +252,18 @@ msgid "Rejected"
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"Review the list of <strong>Available Schedules</strong> at the bottom and "
-"click <strong>Take</strong> to add a class (or <strong>Remove</strong> to "
-"drop a selected class)."
-msgstr ""
-
-#. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
 msgid "Schedule &amp; Room"
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "Stage 1: Logging In &amp; Opening Your Dashboard"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "Stage 2: Filling Out &amp; Submitting KRS Online"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "Stage 3: Viewing KHS &amp; GPA"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "Stage 4: Tracking Thesis &amp; Uploading Yudisium Documents"
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
+msgid "Seats"
 msgstr ""
 
 #. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_krs
 msgid "Status"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "Step-by-Step Guide for Students"
-msgstr ""
-
-#. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid "Student Portal Module (Self-Service)"
 msgstr ""
 
 #. module: campus_portal
@@ -411,11 +282,6 @@ msgid "Submit to Academic Advisor"
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_krs
-msgid "Submitted"
-msgstr ""
-
-#. module: campus_portal
 #. odoo-python
 #: code:addons/campus_portal/controllers/portal.py:0
 msgid "That KHS is not available."
@@ -425,13 +291,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/campus_portal/controllers/portal.py:0
 msgid "That KRS is not available."
-msgstr ""
-
-#. module: campus_portal
-#. odoo-python
-#: code:addons/campus_portal/controllers/portal.py:0
-msgid ""
-"That class is not offered for your study programme in this academic year."
 msgstr ""
 
 #. module: campus_portal
@@ -449,20 +308,6 @@ msgid ""
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"The Student Portal is the online self-service page where active students log"
-" in to manage their Study Plan (KRS), view Study Result Cards (KHS) and GPA,"
-" and track their Thesis and Yudisium progress."
-msgstr ""
-
-#. module: campus_portal
-#. odoo-python
-#: code:addons/campus_portal/controllers/portal.py:0
-msgid "The action could not be completed."
-msgstr ""
-
-#. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_khs
 msgid "There are currently no KHS records for your account."
 msgstr ""
@@ -470,12 +315,6 @@ msgstr ""
 #. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_krs
 msgid "There are currently no KRS records for your account."
-msgstr ""
-
-#. module: campus_portal
-#. odoo-python
-#: code:addons/campus_portal/controllers/portal.py:0
-msgid "This KRS has already been submitted."
 msgstr ""
 
 #. module: campus_portal
@@ -492,6 +331,7 @@ msgstr ""
 
 #. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_my_krs
 msgid "Waiting for Approval"
 msgstr ""
 
@@ -509,23 +349,11 @@ msgid ""
 msgstr ""
 
 #. module: campus_portal
-#: model_terms:ir.ui.view,arch_db:campus_portal.portal_homepage_docs
-msgid ""
-"You must be logged in to access any portal page; visitors who are not logged"
-" in are redirected to the login screen."
-msgstr ""
-
-#. module: campus_portal
 #: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
 msgid "credits"
 msgstr ""
 
 #. module: campus_portal
-#, python-format
-msgid "Academic year KRS period is not configured."
-msgstr ""
-
-#. module: campus_portal
-#, python-format
-msgid "Current date is outside the allowed KRS period."
+#: model_terms:ir.ui.view,arch_db:campus_portal.portal_krs_detail
+msgid "max"
 msgstr ""

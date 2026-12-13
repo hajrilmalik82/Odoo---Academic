@@ -6,167 +6,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-17 08:46+0000\n"
-"PO-Revision-Date: 2026-11-17 08:46+0000\n"
+"POT-Creation-Date: 2026-12-13 12:33+0000\n"
+"PO-Revision-Date: 2026-12-13 12:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<i class=\"fa fa-calendar-check-o text-success me-2\"/> <strong>Step 3 — "
-"Active Academic Year:</strong> Applicants do not need to pick the Academic "
-"Year—the system automatically links the application to the currently active "
-"Academic Year, and the PMB Committee reviews it from the backend."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "<i class=\"fa fa-cogs text-success me-2\"/>Document &amp; Status Checks"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<i class=\"fa fa-exclamation-triangle text-danger me-2\"/> <strong>System "
-"Rules &amp; Validations:</strong>"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<i class=\"fa fa-filter text-info me-2\"/> <strong>Step 2 — Choosing Faculty"
-" &amp; Program:</strong> After choosing a Faculty, the Study Program list "
-"automatically narrows down to only programs inside that Faculty so "
-"applicants cannot pick a mismatched combination."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "<i class=\"fa fa-filter text-primary me-2\"/>Quick Filtering"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<i class=\"fa fa-globe text-primary me-2\"/> <strong>Step 1 — Open "
-"Registration Form:</strong> Go to <strong>/admission</strong> (or click "
-"<em>PMB Admission</em> in the top menu), fill in personal details, and click"
-" <strong>Submit Application</strong>. A new <em>Draft</em> application is "
-"created automatically."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "<i class=\"fa fa-graduation-cap me-2\"/> PMB Admission (New Students)"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "<i class=\"fa fa-shield text-danger me-2\"/>Faculty-Scoped Access"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<span class=\"badge bg-danger position-absolute\" style=\"left: -15px; top: "
-"0px; font-size: 1rem;\">5</span>"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<span class=\"badge bg-primary position-absolute\" style=\"left: -15px; top:"
-" 0px; font-size: 1rem;\">3</span>"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<span class=\"badge bg-secondary position-absolute\" style=\"left: -15px; "
-"top: 0px; font-size: 1rem;\">1</span>"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<span class=\"badge bg-success position-absolute\" style=\"left: -15px; top:"
-" 0px; font-size: 1rem;\">4</span>"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<span class=\"badge bg-warning text-dark position-absolute\" style=\"left: "
-"-15px; top: 0px; font-size: 1rem;\">2</span>"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<strong>100% Mandatory Documents Required:</strong> You "
-"<strong>cannot</strong> click <em>Accept</em> if any mandatory document in "
-"the checklist is still marked missing or unverified. Complete and verify all"
-" required items first."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<strong>Creates Portal Account:</strong> Sets up a Student Portal login "
-"account using the applicant's email address as their username."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<strong>Creates Student Profile:</strong> Adds the applicant to the official"
-" Student directory linked to their Faculty and Study Program."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<strong>Generates Official NIM:</strong> Creates the Student Registration "
-"Number (NIM) based on Faculty, Study Program, and Enrollment Year."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<strong>Grants Portal Access:</strong> Enables the student to log in "
-"immediately to view schedules and fill out KRS."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<strong>Protected Final Statuses:</strong> Applications that are already "
-"<em>Accepted</em> or <em>Registered</em> <strong>cannot</strong> be "
-"rejected, preventing accidental cancellation after a Student ID and account "
-"have been issued."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "<strong>Who performs this:</strong> PMB Committee"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "<strong>Who performs this:</strong> PMB Committee / Administrator"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"<strong>Who performs this:</strong> Prospective Student (Online) or PMB "
-"Committee (Office)"
-msgstr ""
 
 #. module: campus_pmb
 #: model:ir.model.constraint,message:campus_pmb.constraint_campus_admission_requirement_unique_requirement
@@ -182,7 +29,7 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "A portal account has already been created."
 msgstr ""
 
@@ -192,6 +39,15 @@ msgid ""
 "A requirement on \"All Paths\" is asked of everyone. One on a\n"
 "                specific path is added only for those applicants - a transfer\n"
 "                student's transcript, for instance."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid ""
+"A student profile with email %(email)s already has a linked user account "
+"under a different login. Please ask an administrator to reconcile the "
+"accounts."
 msgstr ""
 
 #. module: campus_pmb
@@ -210,11 +66,6 @@ msgstr ""
 #: model:ir.actions.server,name:campus_pmb.action_server_admission_accept
 #: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_form
 msgid "Accept"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Accept / Reject applicant"
 msgstr ""
 
 #. module: campus_pmb
@@ -246,11 +97,6 @@ msgstr ""
 #. module: campus_pmb
 #: model:ir.model.fields,field_description:campus_pmb.field_campus_admission__activity_type_icon
 msgid "Activity Type Icon"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Administrator"
 msgstr ""
 
 #. module: campus_pmb
@@ -292,13 +138,52 @@ msgid "Admission Path"
 msgstr ""
 
 #. module: campus_pmb
+#: model:ir.model.fields,field_description:campus_pmb.field_res_partner__admission_ids
+#: model:ir.model.fields,field_description:campus_pmb.field_res_users__admission_ids
+msgid "Admission Records"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
+msgid ""
+"Admission document checklist lines cannot be moved to another admission "
+"record."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "Admission fees cannot be negative."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid ""
+"Admission records cannot be duplicated. Create a new application for the "
+"applicant instead."
+msgstr ""
+
+#. module: campus_pmb
+#: model:ir.model.constraint,message:campus_pmb.constraint_campus_admission_unique_registration_number
+msgid "Admission registration number must be unique."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid ""
+"Admission status cannot be changed directly; use the workflow action "
+"buttons."
+msgstr ""
+
+#. module: campus_pmb
 #. odoo-python
 #: code:addons/campus_pmb/models/res_partner.py:0
 #: model:ir.actions.act_window,name:campus_pmb.action_campus_admission
 #: model:ir.model.fields,field_description:campus_pmb.field_res_partner__admission_count
-#: model:ir.model.fields,field_description:campus_pmb.field_res_partner__admission_ids
 #: model:ir.model.fields,field_description:campus_pmb.field_res_users__admission_count
-#: model:ir.model.fields,field_description:campus_pmb.field_res_users__admission_ids
 #: model:ir.ui.menu,name:campus_pmb.menu_campus_pmb_root
 #: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_tree
 #: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_student_form_standalone_pmb
@@ -314,6 +199,22 @@ msgstr ""
 #. module: campus_pmb
 #. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
+msgid ""
+"Admissions that already have a linked student account cannot be rejected."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid ""
+"Admissions with recorded fee payments or finalized decisions cannot be "
+"deleted. Reject them instead."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_fee.py:0
+#: code:addons/campus_pmb/models/admission_requirement.py:0
 msgid "All Paths"
 msgstr ""
 
@@ -340,23 +241,11 @@ msgid ""
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"An applicant can only be registered once. Make sure the applicant's email is"
-" unique and not already used by another portal account."
-msgstr ""
-
-#. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid ""
 "An application with this email address already exists for this academic "
 "year. Please contact the admissions office if you need to change it."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Applicant (Public)"
 msgstr ""
 
 #. module: campus_pmb
@@ -367,7 +256,7 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "Applicant name and email address are required."
 msgstr ""
 
@@ -382,6 +271,14 @@ msgid "Application Details"
 msgstr ""
 
 #. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid ""
+"Application details, documents, and registration fees are locked after "
+"acceptance."
+msgstr ""
+
+#. module: campus_pmb
 #: model:ir.model.fields,field_description:campus_pmb.field_campus_admission__message_attachment_count
 msgid "Attachment Count"
 msgstr ""
@@ -392,24 +289,21 @@ msgid "Choose which documents each kind of applicant must hand in"
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"Click <strong>Register Student</strong> on an <em>Accepted</em> application."
-" The system automatically completes four tasks at once:"
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "Complete document verification for %s"
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"Click <strong>Submit</strong> when the initial data is ready to move to "
-"Document Review."
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "Computed document progress fields cannot be modified directly."
 msgstr ""
 
 #. module: campus_pmb
-#: model:ir.model.fields,field_description:campus_pmb.field_campus_admission__company_id
-#: model:ir.model.fields,field_description:campus_pmb.field_campus_admission_fee__company_id
-#: model:ir.model.fields,field_description:campus_pmb.field_campus_admission_requirement__company_id
-msgid "Company"
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "Computed document progress fields cannot be set directly."
 msgstr ""
 
 #. module: campus_pmb
@@ -428,6 +322,20 @@ msgid "Contact"
 msgstr ""
 
 #. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/controllers/main.py:0
+msgid "Content-Type must be application/json."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid ""
+"Core admission details, fees, and documents cannot be modified once an "
+"application is %(state)s."
+msgstr ""
+
+#. module: campus_pmb
 #: model:mail.activity.type,name:campus_pmb.mail_activity_type_create_account
 msgid "Create Student Account"
 msgstr ""
@@ -440,6 +348,12 @@ msgstr ""
 #. module: campus_pmb
 #: model:mail.activity.type,summary:campus_pmb.mail_activity_type_create_account
 msgid "Create portal user and student profile for accepted applicant"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "Create student portal account and NIM for %s"
 msgstr ""
 
 #. module: campus_pmb
@@ -471,7 +385,7 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "Diploma or Graduation Letter"
 msgstr ""
 
@@ -501,6 +415,7 @@ msgstr ""
 
 #. module: campus_pmb
 #: model:ir.model.fields.selection,name:campus_pmb.selection__campus_admission__state__document_review
+#: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_search
 msgid "Document Review"
 msgstr ""
 
@@ -508,6 +423,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:campus_pmb.field_campus_admission_document__document_type
 #: model:ir.model.fields,field_description:campus_pmb.field_campus_admission_requirement__document_type
 msgid "Document Type"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
+msgid ""
+"Document checklists cannot be modified once an admission is accepted, "
+"registered, or rejected."
 msgstr ""
 
 #. module: campus_pmb
@@ -521,9 +444,23 @@ msgid "Documents Complete"
 msgstr ""
 
 #. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
+msgid ""
+"Documents cannot be added once an admission is accepted, registered, or "
+"rejected."
+msgstr ""
+
+#. module: campus_pmb
 #: model:ir.model.fields.selection,name:campus_pmb.selection__campus_admission__state__draft
 #: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_search
 msgid "Draft"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid "Duplicate email '%s' found in the same registration batch."
 msgstr ""
 
 #. module: campus_pmb
@@ -538,7 +475,7 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "Email is required to create a Portal account."
 msgstr ""
 
@@ -560,7 +497,7 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "Family Card"
 msgstr ""
 
@@ -572,13 +509,32 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_fee.py:0
 msgid "Fee amount cannot be negative."
 msgstr ""
 
 #. module: campus_pmb
 #: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_form
 msgid "Fees & Payment"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid ""
+"Field '%(field)s' exceeds the maximum allowed length of %(max)s characters."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid "Field '%s' contains invalid characters."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid "Field '%s' must be a text value."
 msgstr ""
 
 #. module: campus_pmb
@@ -597,15 +553,14 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"Full name, valid email, chosen Faculty, and Study Program must be filled in "
-"before the application can be submitted."
+#: model:ir.model.fields,field_description:campus_pmb.field_campus_admission__has_message
+msgid "Has Message"
 msgstr ""
 
 #. module: campus_pmb
-#: model:ir.model.fields,field_description:campus_pmb.field_campus_admission__has_message
-msgid "Has Message"
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid "Higher education programs offered by %s."
 msgstr ""
 
 #. module: campus_pmb
@@ -632,16 +587,8 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "Identity Card"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"If an applicant does not meet requirements (for example, invalid documents "
-"or failed selection), click <strong>Reject</strong> from the form or the "
-"<em>Actions</em> menu."
 msgstr ""
 
 #. module: campus_pmb
@@ -662,7 +609,19 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/controllers/main.py:0
+msgid "Invalid JSON request payload."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/controllers/main.py:0
+msgid "Invalid UTF-8 request encoding."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "Invalid admission path selection."
 msgstr ""
 
@@ -675,12 +634,18 @@ msgstr ""
 #. module: campus_pmb
 #. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
+msgid "Invalid email address format: %(email)s"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "Invalid faculty or program selection."
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "Invalid faculty selection."
 msgstr ""
 
@@ -692,7 +657,7 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "Invalid study programme selection."
 msgstr ""
 
@@ -731,6 +696,12 @@ msgstr ""
 #. module: campus_pmb
 #: model:ir.model.fields,help:campus_pmb.field_campus_admission_fee__program_id
 msgid "Leave empty to apply to all study programs."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/controllers/main.py:0
+msgid "Merit scholarship track with configured fee exemptions."
 msgstr ""
 
 #. module: campus_pmb
@@ -776,8 +747,14 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "No active academic year found for admission."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid "No portal user is linked to this admission record."
 msgstr ""
 
 #. module: campus_pmb
@@ -806,50 +783,59 @@ msgid "Number of messages with delivery error"
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid ""
-"Once all required documents are verified and the applicant passes selection,"
-" click <strong>Accept</strong>. The status changes to <em>Accepted</em>."
+"Only Campus Administrators can change the document type of a required "
+"admission document."
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Online Self-Registration (Public Website)"
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
+msgid ""
+"Only Campus Administrators can change whether an admission document is "
+"required."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
+msgid ""
+"Only Campus Administrators can delete required admission document lines."
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
-msgid "Only PMB staff can accept an application."
+msgid ""
+"Only Campus Administrators can manually override configured admission fees."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
+msgid ""
+"Only Campus Administrators can mark a mandatory admission document as "
+"optional."
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
+msgid "Only PMB staff or Campus Administrators can %s."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "Only accepted applicants can have a portal account created."
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "Other"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "PMB Committee"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"PMB Committee members only see and process applicants applying to the "
-"Faculty or Study Program within their assigned work area."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "PMB Module (New Student Admissions)"
 msgstr ""
 
 #. module: campus_pmb
@@ -873,7 +859,7 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "Photo"
 msgstr ""
 
@@ -898,19 +884,18 @@ msgstr ""
 #. module: campus_pmb
 #. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
-msgid "Program does not belong to the selected faculty."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"Prospective students can apply directly from the campus website without "
-"logging in first:"
+msgid "Program '%(program)s' does not belong to Faculty '%(faculty)s'."
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid "Program does not belong to the selected faculty."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_fee.py:0
 #: model:ir.model.fields,field_description:campus_pmb.field_campus_admission__reregistration_fee
 #: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_fee_search
 msgid "Re-registration Fee"
@@ -923,7 +908,7 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "Re-registration fee must be paid before registering a student."
 msgstr ""
 
@@ -944,11 +929,6 @@ msgid "Register Student"
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Register Student (Create NIM &amp; Account)"
-msgstr ""
-
-#. module: campus_pmb
 #: model:ir.model.fields.selection,name:campus_pmb.selection__campus_admission__state__registered
 #: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_search
 msgid "Registered"
@@ -961,7 +941,7 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_fee.py:0
 #: model:ir.model.fields,field_description:campus_pmb.field_campus_admission__registration_fee
 #: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_fee_search
 msgid "Registration Fee"
@@ -985,14 +965,34 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid "Registration fee must be paid before registering a student."
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
+msgid ""
+"Registration number, student profile, and portal user links cannot be "
+"modified directly."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "Registration numbers are assigned automatically."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
 msgid "Regular"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/controllers/main.py:0
+msgid "Regular admission track based on academic aptitude assessment."
 msgstr ""
 
 #. module: campus_pmb
@@ -1003,7 +1003,14 @@ msgstr ""
 
 #. module: campus_pmb
 #: model:ir.model.fields.selection,name:campus_pmb.selection__campus_admission__state__rejected
+#: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_search
 msgid "Rejected"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/controllers/main.py:0
+msgid "Request payload is too large."
 msgstr ""
 
 #. module: campus_pmb
@@ -1025,6 +1032,12 @@ msgstr ""
 #. module: campus_pmb
 #: model:mail.activity.type,name:campus_pmb.mail_activity_type_document_review
 msgid "Review Admission Documents"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "Review admission documents for %s"
 msgstr ""
 
 #. module: campus_pmb
@@ -1064,6 +1077,11 @@ msgid "Search Requirements"
 msgstr ""
 
 #. module: campus_pmb
+#: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_form
+msgid "Send Portal Invite"
+msgstr ""
+
+#. module: campus_pmb
 #: model:ir.model.fields,field_description:campus_pmb.field_campus_admission_fee__sequence
 #: model:ir.model.fields,field_description:campus_pmb.field_campus_admission_requirement__sequence
 msgid "Sequence"
@@ -1075,31 +1093,6 @@ msgid ""
 "Set registration fees by admission path and re-registration\n"
 "                (daftar ulang) fees by study program or admission path. Leave\n"
 "                Program empty to apply a rule across all study programs."
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Stage 1: Applicant Registration (Draft)"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Stage 2: Document Review &amp; Checklist"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Stage 3: Acceptance Decision"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Stage 4: Final Enrollment (Create NIM &amp; Student Account)"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Stage 5: Rejecting an Application"
 msgstr ""
 
 #. module: campus_pmb
@@ -1124,13 +1117,16 @@ msgid ""
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Step-by-Step Admissions Workflow"
+#: model:ir.model.fields,field_description:campus_pmb.field_campus_admission__partner_id
+msgid "Student Profile"
 msgstr ""
 
 #. module: campus_pmb
-#: model:ir.model.fields,field_description:campus_pmb.field_campus_admission__partner_id
-msgid "Student Profile"
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid ""
+"Student profile and portal user links are managed automatically upon "
+"registration."
 msgstr ""
 
 #. module: campus_pmb
@@ -1152,43 +1148,52 @@ msgid "Submit"
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Submit online application (/admission)"
-msgstr ""
-
-#. module: campus_pmb
 #: model:ir.model.fields.selection,name:campus_pmb.selection__campus_admission__state__submitted
 #: model_terms:ir.ui.view,arch_db:campus_pmb.view_campus_admission_search
 msgid "Submitted"
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Task"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid ""
-"The applicant fills in personal data, email, phone, and desired Study "
-"Program. The system automatically assigns a unique Registration Number (e.g."
-" <code>PMB/2026/0001</code>) and sets the status to <em>Draft</em>."
+"The email %(email)s already belongs to another account in the system "
+"(%(name)s), which is not a student portal account. Register this applicant "
+"with a different email address, or ask an administrator to resolve the two "
+"accounts first."
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid ""
-"The email %(email)s already belongs to another account in the system "
-"(%(name)s), which is not a student. Register this applicant with a different"
-" email address, or ask an administrator to resolve the two accounts first."
+"The email %(email)s already belongs to student %(name)s enrolled in "
+"%(program)s. Cross-program transfers or new-degree enrollments require "
+"administrator reconciliation or a distinct student email address."
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid ""
-"The system prevents accepting an applicant if required documents are still "
-"missing, and protects already-registered students from accidental rejection."
+"The email %(email)s already belongs to student %(name)s enrolled in "
+"%(program)s. Cross-program transfers require administrator reconciliation."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid ""
+"The email %(email)s belongs to an archived account (%(name)s). Please "
+"contact an administrator to reactivate or resolve it first."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid ""
+"The email %(email)s belongs to an archived student profile (%(name)s). "
+"Please ask an administrator to reactivate or reconcile it first."
 msgstr ""
 
 #. module: campus_pmb
@@ -1198,16 +1203,24 @@ msgid "This action is not allowed from the current admission status."
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
 msgid ""
-"This module handles the entire new student admissions process—from online or"
-" office registration, document verification, acceptance decisions, up to "
-"creating the official Student ID (NIM) and Portal login account."
+"This admission record is currently being processed by another user. Please "
+"try again."
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/controllers/main.py:0
+msgid ""
+"Too many admission submissions from this address. Please wait a minute and "
+"try again."
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "Transcript"
 msgstr ""
 
@@ -1218,15 +1231,14 @@ msgid "Transfer"
 msgstr ""
 
 #. module: campus_pmb
-#: model:ir.model.fields,help:campus_pmb.field_campus_admission__activity_exception_decoration
-msgid "Type of the exception activity on record."
+#. odoo-python
+#: code:addons/campus_pmb/controllers/main.py:0
+msgid "Transfer admission track with prior credit recognition."
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"Use the left-hand Search Panel in the Admissions list to filter applicants "
-"with one click by Faculty, Study Program, or Status."
+#: model:ir.model.fields,help:campus_pmb.field_campus_admission__activity_exception_decoration
+msgid "Type of the exception activity on record."
 msgstr ""
 
 #. module: campus_pmb
@@ -1240,8 +1252,15 @@ msgid "Verify Admission Payment"
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Verify documents"
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "Verify re-registration fee payment for %s"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "Verify registration fee payment for %s"
 msgstr ""
 
 #. module: campus_pmb
@@ -1267,14 +1286,6 @@ msgid ""
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid ""
-"When submitted, the system automatically creates a <strong>Document "
-"Checklist</strong> (e.g., Diploma, ID Card, Photo) based on the applicant's "
-"admission path. Check and mark each submitted document as verified."
-msgstr ""
-
-#. module: campus_pmb
 #: model:ir.model.fields,help:campus_pmb.field_campus_admission_requirement__admission_path
 msgid ""
 "Which applicants are asked for this document. 'All Paths' covers every one."
@@ -1288,13 +1299,22 @@ msgid ""
 msgstr ""
 
 #. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "Who Can Do What (PMB Roles)"
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid ""
+"You are not authorized to manage admission records outside your assigned PMB"
+" jurisdiction."
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
+msgid "accept an application"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "diploma"
 msgstr ""
 
@@ -1305,13 +1325,13 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "family_card"
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "other"
 msgstr ""
 
@@ -1323,13 +1343,25 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
-#: code:addons/campus_pmb/models/admission.py:0
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "photo"
 msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid "register a student"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
+msgid "reject an application"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_fee.py:0
 msgid "reregistration"
 msgstr ""
 
@@ -1341,7 +1373,25 @@ msgstr ""
 
 #. module: campus_pmb
 #. odoo-python
+#: code:addons/campus_pmb/models/admission_registration.py:0
+msgid "send a portal invitation"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
+msgid "start document review"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission.py:0
+msgid "submit an application"
+msgstr ""
+
+#. module: campus_pmb
+#. odoo-python
+#: code:addons/campus_pmb/models/admission_document.py:0
 msgid "transcript"
 msgstr ""
 
@@ -1349,44 +1399,4 @@ msgstr ""
 #. odoo-python
 #: code:addons/campus_pmb/models/admission.py:0
 msgid "transfer"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "✓ (all)"
-msgstr ""
-
-#. module: campus_pmb
-#: model_terms:ir.ui.view,arch_db:campus_pmb.pmb_homepage_docs
-msgid "✓ (assigned programs only)"
-msgstr ""
-
-#. module: campus_pmb
-#, python-format
-msgid "Accepted or registered admissions cannot be deleted."
-msgstr ""
-
-#. module: campus_pmb
-#, python-format
-msgid "Admission status cannot be changed directly; use the workflow action buttons."
-msgstr ""
-
-#. module: campus_pmb
-#, python-format
-msgid "Document checklists cannot be modified once an admission is accepted, registered, or rejected."
-msgstr ""
-
-#. module: campus_pmb
-#, python-format
-msgid "Documents cannot be added once an admission is accepted, registered, or rejected."
-msgstr ""
-
-#. module: campus_pmb
-#, python-format
-msgid "Field '%(field)s' exceeds the maximum allowed length of %(max)s characters."
-msgstr ""
-
-#. module: campus_pmb
-#, python-format
-msgid "Invalid JSON request payload."
 msgstr ""

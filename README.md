@@ -43,7 +43,7 @@ Tambahkan `--with-demo` jika ingin memuat data contoh kampus.
 3. **Reverse Proxy & Rate Limiting:** Aktifkan `proxy_mode = True` di `odoo.conf` dan pasang rate limiting di Nginx/WAF untuk endpoint publik `/api/admission/submit`.
 4. **Modul Demo & Third-Party:** Jangan memasang `campus_portfolio_demo` pada database produksi. Modul pihak ketiga/pengembangan (seperti `login_as_any_user` dan `web_responsive`) sebaiknya dipisahkan ke direktori `extra-addons` tersendiri saat deployment produksi.
 
-## Menjalankan Test Suite
+## Menjalankan Test Suite & Quality Gate
 
 ```bash
 # Backend & route tests untuk seluruh 6 modul inti
@@ -51,4 +51,17 @@ Tambahkan `--with-demo` jika ingin memuat data contoh kampus.
 
 # Uji modul tertentu saat pengembangan
 ./jalankan-test.sh -d academic-19 -u campus_core
+
+# Static linter (membutuhkan ruff terpasang di environment)
+ruff check .
+```
+
+## Sinkronisasi Terjemahan (`.pot` / `id.po`)
+
+Setelah mengubah string UI/error, ekspor ulang `.pot` per modul dari database yang sudah ter-upgrade:
+
+```bash
+$HOME/odoo-dev/odoo-19/venv-19/bin/python $HOME/odoo-dev/odoo-19/odoo-bin i18n export \
+  -c $HOME/odoo-dev/odoo-19/odoo.conf -d academic-19 \
+  campus_core campus_employees campus_pmb campus_portal campus_thesis campus_website
 ```
