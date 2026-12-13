@@ -52,8 +52,8 @@ Tambahkan `--with-demo` jika ingin memuat data contoh kampus.
 # Uji modul tertentu saat pengembangan
 ./jalankan-test.sh -d academic-19 -u campus_core
 
-# Static linter (membutuhkan ruff terpasang di environment)
-ruff check .
+# Static linter (ruff + pylint-odoo + validasi XML)
+./jalankan-lint.sh
 ```
 
 ## Sinkronisasi Terjemahan (`.pot` / `id.po`)

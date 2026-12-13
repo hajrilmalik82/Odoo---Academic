@@ -373,7 +373,7 @@ class CampusThesisWorkflow(models.Model):
                 self.env._(" (Administrative override by %s)") % self.env.user.name
                 if is_override else ""
             )
-            record.message_post(body=f"{message}{audit_note}")
+            record.message_post(body=message + audit_note)
 
     def action_yudisium_approve_supervisor(self):
         self._require_state({'yudisium_supervisor'})
