@@ -214,6 +214,8 @@ class CampusAdmission(models.Model):
     def create(self, vals_list):
         is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
         Program = self.env['academic.program'].sudo()
+        prog_ids = list({v['program_id'] for v in vals_list if v.get('program_id')})
+        prog_map = {p.id: p for p in Program.browse(prog_ids).exists()} if prog_ids else {}
         Fee = self.env['campus.admission.fee']
         fee_index = (
             Fee._build_fee_index()
@@ -235,7 +237,7 @@ class CampusAdmission(models.Model):
                 self._validate_phone_value(vals['phone'])
             if not is_admin and ('partner_id' in vals or 'user_id' in vals):
                 raise AccessError(self.env._("Student profile and portal user links are managed automatically upon registration."))
-            program = Program.browse(vals['program_id']).exists() if vals.get('program_id') else Program.browse()
+            program = prog_map.get(vals.get('program_id'), Program.browse())
             if not self.env.su:
                 _check_pmb_program_jurisdiction(self.env, program)
             if vals.get('faculty_id') and program and program.faculty_id.id != vals['faculty_id']:

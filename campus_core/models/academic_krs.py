@@ -36,7 +36,10 @@ class AcademicKrs(models.Model):
         store=True, readonly=False, ondelete='restrict', index=True,
     )
 
-    package_id = fields.Many2one('academic.course.package', string='Course Package', ondelete='set null')
+    package_id = fields.Many2one(
+        'academic.course.package', string='Course Package',
+        ondelete='set null', index='btree_not_null',
+    )
     state = fields.Selection([
         ('draft', 'Draft'),
         ('submitted', 'Waiting for Approval'),

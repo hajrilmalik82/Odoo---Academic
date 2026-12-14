@@ -687,6 +687,14 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
         data = self.advisor.with_user(self.staff_user).read(['message_ids', 'activity_ids'])
         self.assertEqual(data[0]['message_ids'], [])
         self.assertEqual(data[0]['activity_ids'], [])
+        sr_data = self.env['hr.employee'].with_user(self.staff_user).search_read(
+            [('id', '=', self.advisor.id)],
+            ['message_ids', 'activity_ids', 'message_attachment_count', 'activity_summary'],
+        )
+        self.assertEqual(sr_data[0]['message_ids'], [])
+        self.assertEqual(sr_data[0]['activity_ids'], [])
+        self.assertEqual(sr_data[0]['message_attachment_count'], 0)
+        self.assertFalse(sr_data[0]['activity_summary'])
         web_data = self.advisor.with_user(self.staff_user).web_read({'message_ids': {}, 'activity_summary': {}})
         self.assertEqual(web_data[0]['message_ids'], [])
         self.assertFalse(web_data[0]['activity_summary'])

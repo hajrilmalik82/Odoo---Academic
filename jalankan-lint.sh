@@ -69,7 +69,8 @@ if [ -x "$PYLINT" ]; then
         OVERALL=1
     fi
 else
-    echo "LEWATI [PYLINT-ODOO]: tidak ditemukan di $PYLINT (pasang: $VENV_BIN/pip install pylint-odoo)"
+    echo "MERAH [PYLINT-ODOO]: tidak ditemukan di $PYLINT (pasang: $VENV_BIN/pip install pylint-odoo)"
+    OVERALL=1
 fi
 echo
 

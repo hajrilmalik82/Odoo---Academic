@@ -64,6 +64,14 @@ class CampusThesisPortal(CustomerPortal):
             values['thesis_count'] = request.env['campus.thesis'].sudo().search_count([
                 ('student_id', '=', partner.id),
             ])
+        if not counters:
+            values['campus_show_thesis_onboarding'] = bool(
+                partner.is_student
+                and partner.student_status == 'active'
+                and not request.env['campus.thesis'].sudo().search_count([
+                    ('student_id', '=', partner.id),
+                ])
+            )
         return values
 
     def _get_own_thesis(self, thesis_id):
@@ -94,6 +102,11 @@ class CampusThesisPortal(CustomerPortal):
         if not supervisor_id or not is_valid_pg_int4_id(supervisor_id):
             raise ValidationError(request.env._("Primary thesis supervisor is required."))
         if co_supervisor_id and not is_valid_pg_int4_id(co_supervisor_id):
+            raise ValidationError(request.env._("Please select a valid thesis supervisor."))
+        Employee = request.env['hr.employee'].sudo()
+        if not Employee.browse(supervisor_id).exists():
+            raise ValidationError(request.env._("Please select a valid thesis supervisor."))
+        if co_supervisor_id and not Employee.browse(co_supervisor_id).exists():
             raise ValidationError(request.env._("Please select a valid thesis supervisor."))
         return supervisor_id, co_supervisor_id
 

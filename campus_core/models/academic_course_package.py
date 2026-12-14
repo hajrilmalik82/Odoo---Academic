@@ -69,6 +69,7 @@ class AcademicCoursePackageLine(models.Model):
         string='Subject',
         required=True,
         ondelete='restrict',
+        index=True,
         domain="[('program_id', '=', program_id)]",
     )
     credits = fields.Integer(related='subject_id.credits', string='Credits')

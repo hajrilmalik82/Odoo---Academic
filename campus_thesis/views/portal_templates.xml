@@ -8,6 +8,7 @@
                 <t t-set="url" t-value="'/my/thesis'"/>
                 <t t-set="placeholder_count" t-value="'thesis_count'"/>
                 <t t-set="show_count" t-value="True"/>
+                <t t-set="config_card" t-value="campus_show_thesis_onboarding"/>
             </t>
         </xpath>
     </template>

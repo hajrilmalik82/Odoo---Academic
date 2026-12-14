@@ -108,6 +108,10 @@ class HrEmployeeChatterSecurity(models.Model):
                             row[key] = factory()
         return rows
 
+    def _read_format(self, fnames, load='_classic_read'):
+        rows = super()._read_format(fnames, load=load)
+        return self._mask_colleague_chatter_rows(rows)
+
     def read(self, fields=None, load='_classic_read'):
         rows = super().read(fields=fields, load=load)
         return self._mask_colleague_chatter_rows(rows)

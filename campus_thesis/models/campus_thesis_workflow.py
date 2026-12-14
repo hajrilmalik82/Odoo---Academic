@@ -1,7 +1,7 @@
 from odoo import fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .thesis_constants import _STATE_TRANSITION_TOKEN
+from .thesis_constants import _ACT_SUPERVISOR, _ACT_YUDISIUM, _STATE_TRANSITION_TOKEN
 
 
 class CampusThesisWorkflow(models.Model):
@@ -80,7 +80,7 @@ class CampusThesisWorkflow(models.Model):
             })
             supervisors = record.supervisor_id | record.co_supervisor_id
             record._schedule_thesis_activity(
-                'campus_thesis.mail_activity_type_thesis_supervisor',
+                _ACT_SUPERVISOR,
                 supervisors,
                 self.env._("Review thesis supervision request from %s") % record.student_id.name,
             )
@@ -93,7 +93,7 @@ class CampusThesisWorkflow(models.Model):
         )
         is_admin = self._is_admin()
         sup_act_type = self.env.ref(
-            'campus_thesis.mail_activity_type_thesis_supervisor', raise_if_not_found=False,
+            _ACT_SUPERVISOR, raise_if_not_found=False,
         )
         for record in self:
             vals = {}
@@ -118,7 +118,7 @@ class CampusThesisWorkflow(models.Model):
                 not record.co_supervisor_id or record.co_supervisor_approved
             )
             if all_approved:
-                record._close_thesis_activities(['campus_thesis.mail_activity_type_thesis_supervisor'])
+                record._close_thesis_activities([_ACT_SUPERVISOR])
                 record._workflow_write({'state': 'proposal'})
                 record.message_post(
                     body=self.env._("Supervisor(s) approved the supervision request. Thesis moved to Proposal Stage."),
@@ -165,7 +165,7 @@ class CampusThesisWorkflow(models.Model):
 
     def _do_supervisor_reject(self, reason):
         for record in self:
-            record._close_thesis_activities(['campus_thesis.mail_activity_type_thesis_supervisor'])
+            record._close_thesis_activities([_ACT_SUPERVISOR])
             record._workflow_write({
                 'supervisor_approved': False,
                 'co_supervisor_approved': False,
@@ -330,7 +330,7 @@ class CampusThesisWorkflow(models.Model):
                 'rejection_reason': False,
             })
             record._schedule_thesis_activity(
-                'campus_thesis.mail_activity_type_yudisium_approval',
+                _ACT_YUDISIUM,
                 record.supervisor_id,
                 self.env._("Yudisium Step 1: Thesis Supervisor approval for %s") % record.student_id.name,
             )
@@ -357,7 +357,7 @@ class CampusThesisWorkflow(models.Model):
             next_actor = get_next_actor(record)
             if not next_actor:
                 raise ValidationError(missing_next_error_fn(record))
-            record._close_thesis_activities(['campus_thesis.mail_activity_type_yudisium_approval'])
+            record._close_thesis_activities([_ACT_YUDISIUM])
             expected = get_expected_signer(record)
             signer, is_override = record._resolve_actual_yudisium_signer(expected)
             record._workflow_write({
@@ -367,7 +367,7 @@ class CampusThesisWorkflow(models.Model):
                 'state': next_state,
             })
             record._schedule_thesis_activity(
-                'campus_thesis.mail_activity_type_yudisium_approval',
+                _ACT_YUDISIUM,
                 next_actor,
                 next_summary_fn(record),
             )
@@ -429,7 +429,7 @@ class CampusThesisWorkflow(models.Model):
         )
         now = fields.Datetime.now()
         Schedule = self.env['campus.graduation.schedule'].sudo()
-        self._close_thesis_activities(['campus_thesis.mail_activity_type_yudisium_approval'])
+        self._close_thesis_activities([_ACT_YUDISIUM])
         for record in self:
             signer, is_override = record._resolve_actual_yudisium_signer(record.dean_id)
             graduation = record.graduation_id or Schedule._get_nearest_schedule(lock=True)
@@ -483,7 +483,7 @@ class CampusThesisWorkflow(models.Model):
 
     def _do_yudisium_return(self, reason):
         for record in self:
-            record._close_thesis_activities(['campus_thesis.mail_activity_type_yudisium_approval'])
+            record._close_thesis_activities([_ACT_YUDISIUM])
             record._workflow_write({
                 'yudisium_supervisor_approved': False,
                 'yudisium_supervisor_by_id': False,
@@ -523,8 +523,8 @@ class CampusThesisWorkflow(models.Model):
         if self.filtered(lambda record: record.state in ('graduated', 'cancelled')):
             raise UserError(self.env._("Graduated or already cancelled theses cannot be cancelled."))
         self._close_thesis_activities([
-            'campus_thesis.mail_activity_type_thesis_supervisor',
-            'campus_thesis.mail_activity_type_yudisium_approval',
+            _ACT_SUPERVISOR,
+            _ACT_YUDISIUM,
         ])
         self._workflow_write({'state': 'cancelled'})
 
@@ -545,7 +545,7 @@ class CampusThesisWorkflow(models.Model):
     def _sync_supervisor_approval_after_change(self):
         """Re-evaluate activities and auto-transition if supervisors change in supervisor_approval."""
         for record in self.filtered(lambda r: r.state == 'supervisor_approval'):
-            record._close_thesis_activities(['campus_thesis.mail_activity_type_thesis_supervisor'])
+            record._close_thesis_activities([_ACT_SUPERVISOR])
             all_approved = record.supervisor_approved and (
                 not record.co_supervisor_id or record.co_supervisor_approved
             )
@@ -562,7 +562,7 @@ class CampusThesisWorkflow(models.Model):
                     pending |= record.co_supervisor_id
                 if pending:
                     record._schedule_thesis_activity(
-                        'campus_thesis.mail_activity_type_thesis_supervisor',
+                        _ACT_SUPERVISOR,
                         pending,
                         self.env._(
                             "Review thesis supervision request from %(student)s",

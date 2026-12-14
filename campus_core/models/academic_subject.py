@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 SEMESTER_SELECTION = [
@@ -182,6 +182,18 @@ class AcademicYear(models.Model):
     active = fields.Boolean(string='Active', default=True)
     krs_start_date = fields.Date(string="KRS Start Date")
     krs_end_date = fields.Date(string="KRS End Date")
+
+    _STAFF_WRITABLE_FIELDS = frozenset(('krs_start_date', 'krs_end_date'))
+
+    def write(self, vals):
+        is_admin = self.env.su or self.env.user.has_group('campus_core.group_campus_administrator')
+        if not is_admin:
+            disallowed = set(vals) - self._STAFF_WRITABLE_FIELDS
+            if disallowed:
+                raise AccessError(self.env._(
+                    "Only Campus Administrators can modify academic year settings other than KRS registration dates."
+                ))
+        return super().write(vals)
 
     def copy(self, default=None):
         raise UserError(self.env._(

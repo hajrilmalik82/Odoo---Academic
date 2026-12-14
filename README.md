@@ -10,18 +10,18 @@ Suite modul ERP Akademik Perguruan Tinggi (SIAKAD) untuk **Odoo 19** (Single-Com
 | `campus_employees` | Peran akademik dosen & staf TU (`hr.employee`), yurisdiksi berbasis `campus.jurisdiction`, penugasan dosen wali, guard mutasi/arsip dosen. | `campus_core`, `hr` |
 | `campus_pmb` | Penerimaan Mahasiswa Baru (PMB), biaya & verifikasi berkas, REST API publik (`/api/admission/*`), provisioning NIM & akun portal via `auth_signup`. | `campus_core`, `campus_employees`, `auth_signup`, `portal` |
 | `campus_portal` | Portal Mahasiswa (`/my/krs`, `/my/khs`) untuk pengisian KRS mandiri, cek kuota kursi, dan unduh PDF KRS/KHS/Transkrip. | `campus_core`, `portal` |
-| `campus_thesis` | Manajemen Skripsi/Tugas Akhir, bimbingan, verifikasi berkas Yudisium, persetujuan berjenjang (Pembimbing → PA → Dekan), dan jadwal Wisuda. | `campus_core`, `campus_employees`, `portal`, `website` |
+| `campus_thesis` | Manajemen Skripsi/Tugas Akhir, bimbingan, verifikasi berkas Yudisium, persetujuan berjenjang (Pembimbing → PA → Dekan), dan jadwal Wisuda. | `campus_core`, `campus_employees`, `portal` |
 | `campus_website` | Halaman depan dokumentasi SIAKAD dan tata letak website produksi. | `campus_core`, `website` |
-| `campus_portfolio_demo` | *(Opsional / Demo Only)* Showcase portofolio & sidebar demo login. **Jangan dipasang di database produksi.** | `campus_website` |
+| `campus_portfolio_demo` | *(Opsional / Demo Only)* Showcase portofolio & sidebar demo login. **Jangan dipasang di database produksi.** | `campus_core`, `campus_website` |
 
 ```text
 campus_core
  ├── campus_employees
  │    ├── campus_pmb
- │    └── campus_thesis (also depends on portal, website)
+ │    └── campus_thesis (also depends on portal)
  ├── campus_portal (depends on portal)
  └── campus_website (depends on website)
-      └── campus_portfolio_demo (demo only)
+      └── campus_portfolio_demo (demo only, also depends on campus_core)
 ```
 
 ## Instalasi

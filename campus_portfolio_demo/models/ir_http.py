@@ -21,7 +21,9 @@ class IrHttp(models.AbstractModel):
 
         # Fail closed if the configured demo user does not exist, is archived,
         # or holds system/access-rights administration privileges.
-        target_user = self.env['res.users'].sudo().search([('login', '=ilike', demo_email)], limit=1)
+        escaped_email = demo_email.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        candidates = self.env['res.users'].sudo().search([('login', '=ilike', escaped_email)])
+        target_user = candidates.filtered(lambda u: (u.login or '').lower() == demo_email.lower())[:1]
         if (
             not target_user
             or target_user.has_group('base.group_system')
