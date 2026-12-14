@@ -22,7 +22,7 @@ def _needs_colleague_chatter_guard(env):
 
 
 def _own_employee_ids(env):
-    return env.user.employee_ids.sudo().with_context(active_test=False).ids
+    return env.user.sudo().with_context(active_test=False).employee_ids.ids
 
 
 def _apply_employee_chatter_search_guard(env, domain, model_field, extra_allow=None, bypass_access=False):

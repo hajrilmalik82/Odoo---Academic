@@ -242,6 +242,18 @@ class AcademicKrs(models.Model):
                 'schedule_id': schedule.id,
             })
 
+    def _remove_line_for_portal(self, line):
+        """Transactionally lock this KRS and remove ``line`` from the student portal."""
+        self.ensure_one()
+        self.flush_recordset()
+        _lock_and_touch_rows(self.env, self._name, self.ids)
+        self.invalidate_recordset(['state', 'line_ids'])
+        if self.state not in self._EDITABLE_STATES:
+            raise UserError(self.env._("You can only remove subjects while the KRS is in Draft or Needs Revision."))
+        if not line or not line.exists() or line.krs_id != self:
+            raise UserError(self.env._("That subject is not part of this KRS."))
+        line.sudo().unlink()
+
     _EDITABLE_STATES = ('draft', 'revision')
 
     def _check_content_write_allowed(self, vals):

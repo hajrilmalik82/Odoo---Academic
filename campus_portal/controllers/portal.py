@@ -238,9 +238,7 @@ class CampusPortal(CustomerPortal):
         krs._ensure_krs_period_open()
         KrsLine = request.env['academic.krs.line'].sudo()
         line = KrsLine.browse(line_id).exists() if is_valid_pg_int4_id(line_id) else KrsLine.browse()
-        if not line or line.krs_id != krs:
-            raise UserError(request.env._("That subject is not part of this KRS."))
-        line.unlink()
+        krs._remove_line_for_portal(line)
         return request.redirect('/my/krs/%s' % krs_id)
 
     @http.route(['/my/krs/<int:krs_id>/submit'], type='http', auth="user", website=True, methods=['POST'])

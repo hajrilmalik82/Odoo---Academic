@@ -670,7 +670,9 @@ class CampusThesis(models.Model):
         )
         Partner = self.env['res.partner'].sudo()
         batch_student_ids = {v['student_id'] for v in vals_list if v.get('student_id')}
-        students_by_id = {s.id: s for s in Partner.browse(list(batch_student_ids))} if batch_student_ids else {}
+        students_by_id = {
+            s.id: s for s in Partner.browse(list(batch_student_ids)).exists()
+        } if batch_student_ids else {}
         passed_research_ids = (
             Partner._students_passed_research_method(list(batch_student_ids))
             if batch_student_ids else set()
@@ -701,7 +703,9 @@ class CampusThesis(models.Model):
                 if vals.get('name') and vals['name'] != 'New':
                     raise AccessError(self.env._("Thesis numbers are assigned automatically."))
             if vals.get('student_id'):
-                student = students_by_id[vals['student_id']]
+                student = students_by_id.get(vals['student_id'])
+                if not student:
+                    raise ValidationError(self.env._("The selected student does not exist."))
                 if not is_admin and not is_workflow:
                     self._check_staff_program_jurisdiction(programs=[student.program_id])
                 self._validate_student_eligibility(student, passed_research_ids=passed_research_ids)
