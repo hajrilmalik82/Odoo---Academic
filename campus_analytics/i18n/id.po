@@ -1,0 +1,81 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* campus_analytics
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: id\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: campus_analytics
+#: model:ir.actions.client,name:campus_analytics.action_campus_analytics_dashboard
+msgid "Campus Executive Dashboard"
+msgstr "Dasbor Eksekutif Kampus"
+
+#. module: campus_analytics
+#: model:ir.ui.menu,name:campus_analytics.menu_campus_analytics_root
+msgid "Campus Dashboard"
+msgstr "Dasbor Kampus"
+
+#. module: campus_analytics
+#: model:ir.ui.menu,name:campus_analytics.menu_campus_analytics_overview
+msgid "Executive Overview"
+msgstr "Ringkasan Eksekutif"
+
+#. module: campus_analytics
+#. odoo-python
+#: code:addons/campus_analytics/models/campus_analytics_dashboard.py:0
+msgid "Only Campus Administrators and Academic Staff can access the Campus Analytics Dashboard."
+msgstr "Hanya Administrator Kampus dan Staf Akademik yang dapat mengakses Dasbor Analitik Kampus."
+
+#. module: campus_analytics
+#. odoo-python
+#: code:addons/campus_analytics/models/campus_analytics_dashboard.py:0
+msgid "< 2.00 (Probation)"
+msgstr "< 2,00 (Percobaan)"
+
+#. module: campus_analytics
+#. odoo-python
+#: code:addons/campus_analytics/models/campus_analytics_dashboard.py:0
+msgid ">= 3.50 (Cum Laude)"
+msgstr ">= 3,50 (Cum Laude)"
+
+#. module: campus_analytics
+#. odoo-python
+#: code:addons/campus_analytics/models/campus_analytics_dashboard.py:0
+msgid "Unassigned"
+msgstr "Belum Ditentukan"
+
+#. module: campus_analytics
+#. odoo-python
+#: code:addons/campus_analytics/models/campus_analytics_dashboard.py:0
+msgid "Proposal Stage"
+msgstr "Tahap Proposal"
+
+#. module: campus_analytics
+#. odoo-python
+#: code:addons/campus_analytics/models/campus_analytics_dashboard.py:0
+msgid "Thesis Writing"
+msgstr "Penulisan Skripsi"
+
+#. module: campus_analytics
+#. odoo-python
+#: code:addons/campus_analytics/models/campus_analytics_dashboard.py:0
+msgid "Yudisium Clearance"
+msgstr "Proses Yudisium"
+
+#. module: campus_analytics
+#. odoo-python
+#: code:addons/campus_analytics/models/campus_analytics_dashboard.py:0
+msgid "Graduated"
+msgstr "Lulus"
+
+#. module: campus_analytics
+#. odoo-python
+#: code:addons/campus_analytics/models/campus_analytics_dashboard.py:0
+msgid "Cancelled"
+msgstr "Dibatalkan"

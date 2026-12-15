@@ -32,6 +32,7 @@
     <record id="action_open_campus_pmb_staff" model="ir.actions.server">
         <field name="name">PMB Staff</field>
         <field name="model_id" ref="hr.model_hr_employee_public"/>
+        <field name="group_ids" eval="[Command.set([ref('campus_core.group_campus_lecturer'), ref('campus_core.group_campus_academic_staff'), ref('campus_core.group_campus_administrator'), ref('campus_pmb.group_pmb')])]"/>
         <field name="state">code</field>
         <field name="code">action = model._action_open_campus_directory('pmb')</field>
     </record>

@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="campus_analytics.Dashboard">
+        <div class="o_campus_dashboard o_action h-100 overflow-auto p-3 p-md-4">
+            <!-- Header & Filter Bar -->
+            <div class="o_campus_dash_header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                <div>
+                    <h2 class="mb-1 fw-bold">Campus Executive Dashboard</h2>
+                    <p class="text-muted mb-0 small">
+                        Academic operations, student performance, class occupancy, and outcomes at a glance.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2" t-if="state.data">
+                    <select class="form-select form-select-sm o_campus_filter_select"
+                            aria-label="Academic Year"
+                            t-on-change="onYearChange">
+                        <option value="" t-att-selected="!state.academicYearId">All Academic Years</option>
+                        <t t-foreach="state.data.options.academic_years" t-as="yr" t-key="yr.id">
+                            <option t-att-value="yr.id" t-att-selected="state.academicYearId === yr.id">
+                                <t t-out="yr.display_name or yr.name"/>
+                            </option>
+                        </t>
+                    </select>
+
+                    <select class="form-select form-select-sm o_campus_filter_select"
+                            aria-label="Faculty"
+                            t-on-change="onFacultyChange">
+                        <option value="" t-att-selected="!state.facultyId">All Faculties</option>
+                        <t t-foreach="state.data.options.faculties" t-as="fac" t-key="fac.id">
+                            <option t-att-value="fac.id" t-att-selected="state.facultyId === fac.id">
+                                <t t-out="fac.name"/>
+                            </option>
+                        </t>
+                    </select>
+
+                    <select class="form-select form-select-sm o_campus_filter_select"
+                            aria-label="Study Program"
+                            t-on-change="onProgramChange">
+                        <option value="" t-att-selected="!state.programId">All Study Programs</option>
+                        <t t-foreach="state.data.options.programs" t-as="prog" t-key="prog.id">
+                            <option t-att-value="prog.id" t-att-selected="state.programId === prog.id">
+                                <t t-out="prog.name"/>
+                            </option>
+                        </t>
+                    </select>
+
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            t-on-click="onResetFilters" title="Reset Filters">
+                        <i class="fa fa-times me-1"/>Reset
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary"
+                            t-on-click="onRefresh" title="Refresh Data">
+                        <i class="fa fa-refresh me-1"/>Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div t-if="state.loading" class="text-center py-5">
+                <i class="fa fa-spinner fa-spin fa-2x text-primary mb-2"/>
+                <div class="text-muted">Loading campus analytics...</div>
+            </div>
+
+            <t t-elif="state.data">
+                <!-- KPI Cards Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="o_campus_kpi_card o_campus_kpi_blue h-100 p-3"
+                             role="button" tabindex="0"
+                             t-on-click="() => this.openStudents([['student_status', '=', 'active']])">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="o_campus_kpi_label">Active Students</div>
+                                    <div class="o_campus_kpi_value" t-out="state.data.students.active"/>
+                                </div>
+                                <span class="o_campus_kpi_icon"><i class="fa fa-graduation-cap"/></span>
+                            </div>
+                            <div class="o_campus_kpi_meta mt-2">
+                                Total: <strong t-out="state.data.students.total"/>
+                                · Graduated: <strong t-out="state.data.students.graduated"/>
+                                · Leave: <strong t-out="state.data.students.leave"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="o_campus_kpi_card o_campus_kpi_teal h-100 p-3"
+                             role="button" tabindex="0"
+                             t-on-click="() => this.openStudents([['graded_credits', '>', 0]])">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="o_campus_kpi_label">Average CGPA</div>
+                                    <div class="o_campus_kpi_value" t-out="state.data.students.avg_cgpa.toFixed(2)"/>
+                                </div>
+                                <span class="o_campus_kpi_icon"><i class="fa fa-line-chart"/></span>
+                            </div>
+                            <div class="o_campus_kpi_meta mt-2">
+                                Graded: <strong t-out="state.data.students.graded_count"/>
+                                · Probation (&lt;2.0): <strong t-out="state.data.students.probation_count"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="o_campus_kpi_card o_campus_kpi_amber h-100 p-3"
+                             role="button" tabindex="0"
+                             t-on-click="() => this.openKrs()">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="o_campus_kpi_label">KRS Approval Rate</div>
+                                    <div class="o_campus_kpi_value">
+                                        <t t-out="state.data.krs.approval_rate"/>%
+                                    </div>
+                                </div>
+                                <span class="o_campus_kpi_icon"><i class="fa fa-check-square-o"/></span>
+                            </div>
+                            <div class="o_campus_kpi_meta mt-2">
+                                Total: <strong t-out="state.data.krs.total"/>
+                                · Pending Review: <strong t-out="state.data.krs.pending_review"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="o_campus_kpi_card o_campus_kpi_purple h-100 p-3"
+                             role="button" tabindex="0"
+                             t-on-click="() => this.openSchedules()">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="o_campus_kpi_label">Room Occupancy</div>
+                                    <div class="o_campus_kpi_value">
+                                        <t t-out="state.data.schedules.avg_occupancy_pct"/>%
+                                    </div>
+                                </div>
+                                <span class="o_campus_kpi_icon"><i class="fa fa-building-o"/></span>
+                            </div>
+                            <div class="o_campus_kpi_meta mt-2">
+                                <strong t-out="state.data.schedules.total_enrolled"/> /
+                                <strong t-out="state.data.schedules.total_capacity"/> seats
+                                · <strong t-out="state.data.schedules.total_sections"/> sections
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional Module KPIs Row (PMB & Thesis) -->
+                <div class="row g-3 mb-4" t-if="state.data.pmb.installed or state.data.thesis.installed">
+                    <div class="col-12 col-md-6" t-if="state.data.pmb.installed">
+                        <div class="o_campus_kpi_card o_campus_kpi_indigo h-100 p-3"
+                             role="button" tabindex="0"
+                             t-on-click="() => this.openAdmissions()">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="o_campus_kpi_label">Admissions (PMB)</div>
+                                    <div class="o_campus_kpi_value" t-out="state.data.pmb.total"/>
+                                </div>
+                                <span class="o_campus_kpi_icon"><i class="fa fa-user-plus"/></span>
+                            </div>
+                            <div class="o_campus_kpi_meta mt-2">
+                                Accepted: <strong t-out="state.data.pmb.accepted"/>
+                                (<t t-out="state.data.pmb.acceptance_rate"/>%)
+                                · In Review: <strong t-out="state.data.pmb.pending"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6" t-if="state.data.thesis.installed">
+                        <div class="o_campus_kpi_card o_campus_kpi_emerald h-100 p-3"
+                             role="button" tabindex="0"
+                             t-on-click="() => this.openTheses()">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="o_campus_kpi_label">Active Theses</div>
+                                    <div class="o_campus_kpi_value" t-out="state.data.thesis.active"/>
+                                </div>
+                                <span class="o_campus_kpi_icon"><i class="fa fa-book"/></span>
+                            </div>
+                            <div class="o_campus_kpi_meta mt-2">
+                                Avg Progress: <strong t-out="state.data.thesis.avg_progress"/>%
+                                · Graduated: <strong t-out="state.data.thesis.graduated"/>
+                                · Total: <strong t-out="state.data.thesis.total"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Core Charts Row 1 -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-lg-8">
+                        <div class="o_campus_panel p-3 h-100">
+                            <h5 class="o_campus_panel_title mb-3">Active Students by Study Program</h5>
+                            <div class="o_campus_chart_box" t-if="state.data.students.by_program.length">
+                                <canvas t-ref="programChart"/>
+                            </div>
+                            <div t-else="" class="o_campus_empty_state">No student data for the selected filters.</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <div class="o_campus_panel p-3 h-100">
+                            <h5 class="o_campus_panel_title mb-3">KRS Workflow Status</h5>
+                            <div class="o_campus_chart_box" t-if="state.data.krs.total">
+                                <canvas t-ref="krsChart"/>
+                            </div>
+                            <div t-else="" class="o_campus_empty_state">No KRS records for the selected filters.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Core Charts Row 2 -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-lg-6">
+                        <div class="o_campus_panel p-3 h-100">
+                            <h5 class="o_campus_panel_title mb-3">CGPA Distribution</h5>
+                            <div class="o_campus_chart_box" t-if="state.data.students.graded_count">
+                                <canvas t-ref="cgpaChart"/>
+                            </div>
+                            <div t-else="" class="o_campus_empty_state">No graded students yet.</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="o_campus_panel p-3 h-100">
+                            <h5 class="o_campus_panel_title mb-3">Lecturer Teaching Load (Top 8)</h5>
+                            <div class="o_campus_chart_box" t-if="state.data.schedules.lecturer_load.length">
+                                <canvas t-ref="lecturerChart"/>
+                            </div>
+                            <div t-else="" class="o_campus_empty_state">No assigned lecturer schedules yet.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional Charts Row (PMB & Thesis) -->
+                <div class="row g-3 mb-4" t-if="state.data.pmb.installed or state.data.thesis.installed">
+                    <div class="col-12 col-lg-5" t-if="state.data.pmb.installed">
+                        <div class="o_campus_panel p-3 h-100">
+                            <h5 class="o_campus_panel_title mb-3">PMB Admission Funnel</h5>
+                            <div class="o_campus_chart_box" t-if="state.data.pmb.total">
+                                <canvas t-ref="pmbChart"/>
+                            </div>
+                            <div t-else="" class="o_campus_empty_state">No admission applications for the selected filters.</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-7" t-if="state.data.thesis.installed">
+                        <div class="o_campus_panel p-3 h-100">
+                            <h5 class="o_campus_panel_title mb-3">Thesis Lifecycle Distribution</h5>
+                            <div class="o_campus_chart_box" t-if="state.data.thesis.total">
+                                <canvas t-ref="thesisChart"/>
+                            </div>
+                            <div t-else="" class="o_campus_empty_state">No thesis records for the selected filters.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operational Watchlist Row -->
+                <div class="row g-3">
+                    <div class="col-12 col-lg-7">
+                        <div class="o_campus_panel p-3 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="o_campus_panel_title mb-0">High-Occupancy Sections (&gt;= 85%)</h5>
+                                <button type="button" class="btn btn-sm btn-link p-0"
+                                        t-on-click="() => this.openSchedules()">View all</button>
+                            </div>
+                            <div class="table-responsive" t-if="state.data.schedules.near_full_sections.length">
+                                <table class="table table-sm table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Section</th>
+                                            <th>Room</th>
+                                            <th class="text-end">Seats</th>
+                                            <th class="text-end">Fill</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.data.schedules.near_full_sections" t-as="sec" t-key="sec.id">
+                                            <tr>
+                                                <td t-out="sec.name"/>
+                                                <td t-out="sec.room"/>
+                                                <td class="text-end">
+                                                    <t t-out="sec.enrolled"/> / <t t-out="sec.capacity"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span class="badge text-bg-warning" t-if="sec.occupancy_pct &lt; 100">
+                                                        <t t-out="sec.occupancy_pct"/>%
+                                                    </span>
+                                                    <span class="badge text-bg-danger" t-else="">
+                                                        <t t-out="sec.occupancy_pct"/>%
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div t-else="" class="o_campus_empty_state py-3">
+                                All scheduled sections currently have comfortable room capacity.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-5">
+                        <div class="o_campus_panel p-3 h-100">
+                            <h5 class="o_campus_panel_title mb-3">Attention Needed</h5>
+                            <div class="list-group list-group-flush">
+                                <button type="button"
+                                        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0"
+                                        t-on-click="() => this.openKrs([['state', '=', 'submitted']])">
+                                    <span><i class="fa fa-clock-o text-primary me-2"/>KRS Pending Advisor Review</span>
+                                    <span class="badge text-bg-primary rounded-pill"
+                                          t-out="state.data.krs.pending_review"/>
+                                </button>
+                                <button type="button"
+                                        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0"
+                                        t-on-click="() => this.openProbationStudents()">
+                                    <span><i class="fa fa-exclamation-triangle text-danger me-2"/>Students on Academic Probation (CGPA &lt; 2.0)</span>
+                                    <span class="badge text-bg-danger rounded-pill"
+                                          t-out="state.data.students.probation_count"/>
+                                </button>
+                                <button type="button"
+                                        t-if="state.data.pmb.installed"
+                                        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0"
+                                        t-on-click="() => this.openAdmissions()">
+                                    <span><i class="fa fa-inbox text-warning me-2"/>PMB Applicants Awaiting Decision</span>
+                                    <span class="badge text-bg-warning rounded-pill"
+                                          t-out="state.data.pmb.pending"/>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

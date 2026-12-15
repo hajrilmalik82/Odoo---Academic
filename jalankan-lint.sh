@@ -24,6 +24,7 @@ MODUL=(
     campus_portal
     campus_thesis
     campus_website
+    campus_analytics
     campus_portfolio_demo
 )
 

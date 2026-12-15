@@ -736,13 +736,18 @@ class TestStaffPartnerAndEmployeeSecurity(CampusCommon):
     def test_campus_directory_routes_non_hr_users_to_employee_public(self):
         """Opsi B: non-HR Lecturers/Academic Staff open hr.employee.public; Admins open hr.employee."""
         PublicEmp = self.env['hr.employee.public']
-        staff_lec_action = PublicEmp.with_user(self.staff_user)._action_open_campus_directory('lecturer')
-        staff_tu_action = PublicEmp.with_user(self.staff_user)._action_open_campus_directory('academic')
+        act_lecturers = self.env.ref('campus_employees.action_open_campus_lecturers')
+        act_staff = self.env.ref('campus_employees.action_open_campus_academic_staff')
+
+        # Run the actual ir.actions.server records (verifying group_ids bypasses
+        # hr.employee.public's read-only write check in Odoo 19).
+        staff_lec_action = act_lecturers.with_user(self.staff_user).run()
+        staff_tu_action = act_staff.with_user(self.staff_user).run()
         self.assertEqual(staff_lec_action['res_model'], 'hr.employee.public')
         self.assertEqual(staff_tu_action['res_model'], 'hr.employee.public')
 
-        admin_lec_action = PublicEmp._action_open_campus_directory('lecturer')
-        admin_tu_action = PublicEmp._action_open_campus_directory('academic')
+        admin_lec_action = act_lecturers.run()
+        admin_tu_action = act_staff.run()
         self.assertEqual(admin_lec_action['res_model'], 'hr.employee')
         self.assertEqual(admin_tu_action['res_model'], 'hr.employee')
 

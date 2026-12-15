@@ -34,7 +34,7 @@
 set -euo pipefail
 
 SEMUA_MODUL="campus_core,campus_website,campus_employees,campus_pmb,campus_portal,campus_thesis"
-MODUL_OPSIONAL="campus_portfolio_demo"
+MODUL_OPSIONAL="campus_portfolio_demo,campus_analytics"
 
 ODOO_DIR="${ODOO_DIR:-$HOME/odoo-dev/odoo-19}"
 PYTHON="${PYTHON:-$ODOO_DIR/venv-19/bin/python}"
@@ -52,7 +52,7 @@ Pakai: ./jalankan-test.sh -d <database> [-u <modul,modul>] [-p <port>]
   -u  modul yang di-upgrade dan diuji
       bawaan: semua enam modul
       pilihan: campus_core campus_website campus_employees campus_pmb campus_portal campus_thesis
-      opsional: campus_portfolio_demo
+      opsional: campus_portfolio_demo campus_analytics
   -p  port HTTP untuk test (bawaan $PORT)
   -h  tampilkan bantuan ini
 

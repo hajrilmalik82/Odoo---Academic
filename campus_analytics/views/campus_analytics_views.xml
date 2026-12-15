@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_campus_analytics_dashboard" model="ir.actions.client">
+        <field name="name">Campus Executive Dashboard</field>
+        <field name="tag">campus_analytics.dashboard</field>
+    </record>
+
+    <menuitem id="menu_campus_analytics_root"
+              name="Campus Dashboard"
+              sequence="5"
+              web_icon="campus_analytics,static/description/icon.png"
+              action="action_campus_analytics_dashboard"
+              groups="campus_core.group_campus_academic_staff,campus_core.group_campus_administrator"/>
+
+    <menuitem id="menu_campus_analytics_overview"
+              name="Executive Overview"
+              parent="menu_campus_analytics_root"
+              action="action_campus_analytics_dashboard"
+              sequence="10"/>
+</odoo>
